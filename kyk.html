@@ -852,10 +852,12 @@ const A={
   saveend(){if(endLeft().length)return fail();const{co,...e}=draft,L=ofCo(day(0),co);L.forEach(j=>e.ns[j.id]=num(e.ns[j.id]));DB.ends[key(day(0),co)]={...e,n:L.reduce((t,j)=>t+(j.dup?0:e.ns[j.id]),0)};msg=`${co}の、実際の人数を入れました。安全日誌に入ります。`;back()},
   hzall(){go('hzall')},
   form(){draft={text:''};go('form')},
-  formread(){if(formLeft().length)return fail();const{jobs:L,bad}=formRead(draft.text),from=day(-C.keepDays);let add=0,fixd=0,old=0;
-    for(const o of L){if(o.date<from){old++;continue}const j=DB.jobs.find(j=>j.date===o.date&&norm(j.co)===norm(o.co)&&norm(j.name)===norm(o.name));
-      if(!j){DB.jobs.push({...o,id:uid(),at:Date.now()+add++});}else{const a=[sigJ(j),j.n,j.dup,j.boss];if(j.ts&&j.ts!==o.ts)delete j.off;Object.assign(j,o);if(hash(a)!==hash([sigJ(j),j.n,j.dup,j.boss]))fixd++}delete DB.none[key(o.date,o.co)]}
-    msg=`新しい予定を${add}つ入れました。${fixd?`訂正が${fixd}つありました。`:''}${bad?`読めない行が${bad}つありました。`:''}次は、AIに危険予知を聞いてください。`;back()},
+  formread(){if(formLeft().length)return fail();const{jobs:L,bad}=formRead(draft.text),from=day(-C.keepDays);let add=0,fixd=0,same=0;const old=[],far=[];
+    for(const o of L){if(o.date<from){old.push(o.date);continue}if(o.date>day(2))far.push(o.date);const j=DB.jobs.find(j=>j.date===o.date&&norm(j.co)===norm(o.co)&&norm(j.name)===norm(o.name));
+      if(!j){DB.jobs.push({...o,id:uid(),at:Date.now()+add++});}else{const a=[sigJ(j),j.n,j.dup,j.boss];if(j.ts&&j.ts!==o.ts)delete j.off;Object.assign(j,o);if(hash(a)!==hash([sigJ(j),j.n,j.dup,j.boss]))fixd++;else same++}delete DB.none[key(o.date,o.co)]}
+    // 入れた予定がある日の画面を開く。入らなかった予定は、理由を出す
+    const near=L.map(o=>o.date).filter(d=>d>=day(0)&&d<=day(2)).sort(),ds=a=>[...new Set(a)].map(jdate).join('、');if(near.length)gDate=near.find(d=>d>day(0))||near[0];
+    msg=(add?`新しい予定を${add}つ入れました。`:'新しく入った予定はありません。')+(fixd?`訂正が${fixd}つありました。`:'')+(same?`${same}つは、前に入れた予定と同じです。`:'')+(old.length?`作業日が古い予定が${old.length}つあり、入れませんでした（${ds(old)}）。フォームの作業日を確かめてください。`:'')+(far.length?`作業日が明後日より先の予定が${far.length}つあります（${ds(far)}）。その日が近づくと画面に出ます。`:'')+(bad?`読めない行が${bad}つありました。`:'')+(near.length?'次は、AIに危険予知を聞いてください。':'');back()},
   async rulecopy(){let ok=false;try{await navigator.clipboard.writeText(aiRule());ok=true}catch{const a=$('rule');a.focus();a.select();try{ok=document.execCommand('copy')}catch{}}$('rmsg').textContent=ok?'コピーしました。':'下の文を長押しして、全部選んでコピーしてください。'},
   ai(){draft={text:''};go('ai')},
   async aicopy(){const L=aiJobs(),t=aiAsk(L);DB.ask=Object.fromEntries(L.map(j=>[j.id,sigJ(j)]));save();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
