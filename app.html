@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
-<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌の3つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
+<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程の4つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,15 +34,16 @@
 <div class="ph">
   <span class="en">App</span>
   <h1>現場の書類を、スマホで</h1>
-  <p>新規、KYK、日誌。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
+  <p>新規、KYK、日誌、絵工程。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
 </div>
 <section class="blk">
   <ul class="grid apps">
     <li><a href="#shinki"><b>新規</b><em>新規入場者調査票</em>職人さんがスマホで答えると、A4・1枚の調査票ができます。</a></li>
     <li><a href="#kyk"><b>KYK</b><em>安全ミーティング報告書</em>今日の作業を入れると、危険と対策が並んだ用紙ができます。</a></li>
     <li><a href="#nisshi"><b>日誌</b><em>安全日誌</em>作業、危険と対策、搬入出、巡視が、A4横・1枚にまとまります。</a></li>
+    <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
   </ul>
-  <p class="note">入力した内容は、使っているスマホの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票の内容は、どこにも送りません。</p>
+  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。</p>
 </section>
 <section class="blk" id="shinki">
   <h2 class="bh">新規　新規入場者調査票</h2>
@@ -100,13 +101,32 @@
   </div>
   <figure class="sheetfig wide"><a href="img/nisshi-form.png"><img class="pp" src="img/nisshi-form.png" alt="安全日誌の見本" width="1600" height="1132" loading="lazy"></a><figcaption>日誌の記入例。色は説明用で、実際の帳票は全部黒で出ます。</figcaption></figure>
 </section>
+<section class="blk" id="ekoutei">
+  <h2 class="bh">絵工程　3日先までの配置図</h2>
+  <p class="lead">きょう、あした、あさっての車と重機を、図面の上に置いていきます。昼礼で同じ絵を見ながら、搬出入の時間と置き場所を決められます。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/ekoutei-screen.png" alt="絵工程の画面。搬入の車、バックホウ、立入禁止が図面に並んでいる" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>朝から夕方まで動きます</dt><dd>「動かす」を押すと、車が道路から入り、停まって、出ていく様子が流れます。好きな時刻で止めたり、つまんで前後に動かしたりできます。</dd>
+        <dt>重なりを知らせます</dt><dd>搬出入の時間の重なり、重機の作業半径に入る車、架空線に近い所を▲で知らせます。</dd>
+        <dt>クレーンの旋回範囲</dt><dd>隣地や事務所の上にかかる向きは「旋回禁止」にして、左旋回か右旋回かを出します。ブームが建物に届かない所も知らせます。</dd>
+        <dt>車が入れるかの目安</dt><dd>道路から入って出るまでの通り道、切り返しの回数、いちばん狭い所のすき間を計算します。トレーラーは計算できません。</dd>
+        <dt>自分の図面で使う</dt><dd>図面の写真を入れて、縮尺を合わせます。A3かA4の横で、時間割と一緒に印刷できます。</dd>
+      </dl>
+      <a class="btn" href="ekoutei.html">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。開くと架空の現場の見本が出ます。パソコンやタブレットの大きい画面がおすすめです。</p>
+    </div>
+  </div>
+  <figure class="sheetfig wide"><a href="img/ekoutei-form.png"><img class="pp" src="img/ekoutei-form.png" alt="絵工程をA3横に印刷した見本" width="1600" height="1132" loading="lazy"></a><figcaption>鉄骨建て方の日の印刷見本。車と重機の寸法、通り道、旋回範囲は目安です。クレーンの能力や地盤は計算していません。必ず実際の車両の諸元と性能表、現場で確かめてください。</figcaption></figure>
+</section>
 <section class="blk" id="rendou">
   <h2 class="bh">必要な場合は、つなげます</h2>
   <p class="lead">つなぐかどうかは、会社ごとに選べます。今の書類の一部だけを変えたい場合は、単品のままで大丈夫です。</p>
   <ul class="grid">
     <li><b>単品で使う</b>新規だけ、KYKだけ、日誌だけ。今のやり方を変えずに始められます。</li>
     <li><b>一部をつなぐ</b>職長さんの予定からKYK用紙を作り、日誌は今の書式のまま。使う所だけを選べます。</li>
-    <li><b>全部つなぐ</b>職長さんが入れた予定が、KYK用紙にも朝礼メモにも日誌にも入ります。同じことを2回書きません。</li>
+    <li><b>全部つなぐ</b>職長さんが入れた予定が、KYK用紙にも朝礼メモにも日誌にも入ります。搬出入の車は絵工程にも読みこめて、あとの変更も反映します。</li>
   </ul>
   <a class="btn" href="kyk.html#all">つないだ形を試す</a>
   <p class="note">お試し版は、1台のスマホの中で職長と元請の画面を切りかえて試せます。何台ものスマホをつなぐ仕組みは、御社の環境に合わせて作るので、ご相談ください。会社名、人名、現場は、すべて架空です。</p>
