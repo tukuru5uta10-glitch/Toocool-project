@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
-<meta name="description" content="職人さんがスマホで質問に答えると、新規入場者調査票がA4・1枚で完成します。5つの言語に対応し、書類の出し忘れや体調の心配を入場前に知らせます。入力内容は外部に送信しません。">
+<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌の3つを、1つずつでも、つないでも使えます。入力内容は外部に送信しません。">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,47 +33,91 @@
 <main>
 <div class="ph">
   <span class="en">App</span>
-  <h1>新規入場者調査票 かんたん入力</h1>
-  <p>職人さんがスマホで質問に答えると、<br class="sp">調査票がA4・1枚で完成します。<br class="sp">書類の出し忘れや体調の心配は、現場に入る前にわかります。</p>
+  <h1>現場の書類を、スマホで</h1>
+  <p>新規、KYK、日誌。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
 </div>
 <section class="blk">
+  <ul class="grid apps">
+    <li><a href="#shinki"><b>新規</b><em>新規入場者調査票</em>職人さんがスマホで答えると、A4・1枚の調査票ができます。</a></li>
+    <li><a href="#kyk"><b>KYK</b><em>安全ミーティング報告書</em>今日の作業を入れると、危険と対策が並んだ用紙ができます。</a></li>
+    <li><a href="#nisshi"><b>日誌</b><em>安全日誌</em>作業、危険と対策、搬入出、巡視が、A4横・1枚にまとまります。</a></li>
+  </ul>
+  <p class="note">入力した内容は外部に送信しません。使っているスマホの中だけに残ります。AIに聞く機能は、ご自分で文をコピーしてAIに貼る方式です。</p>
+</section>
+<section class="blk" id="shinki">
+  <h2 class="bh">新規　新規入場者調査票</h2>
+  <p class="lead">入場日の朝、詰所で一人ずつ紙に書く時間を減らします。前の日か当日の朝に入力して印刷すれば、現場ではサインするだけです。</p>
   <div class="appw">
-    <div class="phone shot"><img src="img/chosahyo-start.png" alt="最初の画面。日本語、英語、ベトナム語、インドネシア語、中国語から選べる" width="780" height="1500"></div>
+    <div class="phone shot"><img src="img/chosahyo-start.png" alt="調査票の最初の画面。5つの言語から選べる" width="780" height="1500" loading="lazy"></div>
     <div>
-      <div class="ba">
-        <div><span>Before</span>入場日の朝、詰所で一人ずつ紙に記入。字が読めない、書き漏れがある、書類が足りない。</div>
-        <div class="af"><span>After</span>前の日か当日の朝にスマホで入力して印刷。現場ではサインするだけで、すぐ教育に入れる。</div>
-      </div>
       <dl class="pts">
         <dt>押すだけの質問</dt><dd>資格や健康状態はボタンで、日付はカレンダーで選びます。その人に関係のない質問は出ません。</dd>
         <dt>5つの言語</dt><dd>日本語、英語、ベトナム語、インドネシア語、中国語で答えられます。できあがる紙は日本語です。</dd>
-        <dt>書類の出し忘れを防ぐ</dt><dd>一人親方の労災特別加入や在留カードなど、その人に必要な書類だけを確認します。</dd>
-        <dt>体調と熱中症の確認</dt><dd>血圧やめまい、暑い時期の備えを聞き、気をつけることを知らせます。</dd>
-        <dt>データを預からない</dt><dd>入力した内容は外部に送信しません。途中の内容は職人さんのスマホの中だけに残り、いつでも消せます。</dd>
-        <dt>御社に合わせます</dt><dd>会社名、質問、同意文、必要な書類を、御社の決まりに合わせて作ります。</dd>
+        <dt>足りないと出ません</dt><dd>書類の未提出や体調の大きな心配が残る間は、調査票を発行しません。代わりに、だれが何を確認するかを書いた<a href="img/chosahyo-sheet.png">別紙</a>が出ます。</dd>
+        <dt>体調と熱中症</dt><dd>血圧やめまい、暑い時期の備えを聞き、気をつけることを知らせます。</dd>
       </dl>
       <a class="btn" href="chosahyo.html">お試し版を開く</a>
-      <p class="note">登録もログインもいりません。最初の画面の「見本を入れてみる」を押すと、完成までの流れをすぐに見られます。</p>
+      <p class="note">登録もログインもいりません。「見本を入れてみる」を押すと、すぐに試せます。</p>
     </div>
   </div>
+  <figure class="sheetfig"><a href="img/chosahyo-form.png"><img class="pp" src="img/chosahyo-form.png" alt="新規入場者調査票の見本" width="1000" height="1415" loading="lazy"></a><figcaption>調査票の記入例。入場してよいかは、最後に元請の担当者が決めてください。</figcaption></figure>
 </section>
-<section class="blk">
-  <h2 class="bh">足りないものがあれば、調査票は出ません</h2>
-  <p class="lead">書類の未提出や、体調の大きな心配が残っている間は、調査票を発行しません。代わりに、だれが何を確認すればよいかを書いた別紙が出ます。職人さん、下請、元請のみんなを守るための仕組みです。</p>
-  <div class="outs">
-    <figure><div class="phone shot"><img src="img/chosahyo-stop.png" alt="確認の画面。入場できない理由が赤い枠で出ている" width="780" height="1500" loading="lazy"></div><figcaption><b>入場前にわかる</b>解決することを、職人さんのスマホに出します。</figcaption></figure>
-    <figure><a href="img/chosahyo-sheet.png"><img class="pp" src="img/chosahyo-sheet.png" alt="別紙「入場前の報告・確認書」の見本" width="1000" height="1415" loading="lazy"></a><figcaption><b>別紙 報告・確認書</b>報告する相手、確認する役職、見るところ、理由まで書いてあります。</figcaption></figure>
-    <figure><a href="img/chosahyo-form.png"><img class="pp" src="img/chosahyo-form.png" alt="新規入場者調査票の見本" width="1000" height="1415" loading="lazy"></a><figcaption><b>調査票 A4・1枚</b>解決すると発行できます。印刷して、名前だけ手書きします。</figcaption></figure>
+<section class="blk" id="kyk">
+  <h2 class="bh">KYK　安全ミーティング報告書</h2>
+  <p class="lead">職長さん1人で完結します。今日の作業を書くと、起こりそうな危険と対策が自動で並びます。みんなで読み合わせて、直して、印刷します。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/kyk-screen.png" alt="危険と対策を読み合わせる画面" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>危険が先に並びます</dt><dd>作業の内容に合う危険と対策を、約30種類の中から選んで並べます。足りない危険は自分で足せます。</dd>
+        <dt>AIにも聞けます</dt><dd>ボタンで文をコピーして、お使いのAIに貼り、答えを貼り戻します。文に会社名と職長名は入りません。</dd>
+        <dt>リスク評価つき</dt><dd>けがの重さと起こりやすさから、対策の優先度を出します。</dd>
+        <dt>朝から終わりまで1枚</dt><dd>朝は対策の確認と全員のサイン。作業が終わったら、対策を守れたか、足場、退場、不具合を書き、元請の職員がサインします。</dd>
+        <dt>出し直しを知らせます</dt><dd>印刷したあとで作業が変わると、前の紙を捨てて出し直すように知らせます。</dd>
+      </dl>
+      <a class="btn" href="kyk.html#kyk">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。「見本を入れてみる」を押すと、すぐに試せます。</p>
+    </div>
   </div>
-  <p class="note">紙の見本は、押すと大きく見られます。会社名、人名、現場は架空です。入場してよいかは、最後に元請の担当者が決めてください。</p>
+  <figure class="sheetfig"><a href="img/kyk-form.png"><img class="pp" src="img/kyk-form.png" alt="安全ミーティング報告書（KYK）の見本" width="1000" height="1415" loading="lazy"></a><figcaption>全建統一様式 第8号の項目に準じた、自前の書式です。自動で並ぶ危険は目安なので、必ず現場で確かめてください。</figcaption></figure>
+</section>
+<section class="blk" id="nisshi">
+  <h2 class="bh">日誌　安全日誌</h2>
+  <p class="lead">元請の担当者さん1人で完結します。協力会社に入力を頼まなくても使えます。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/nisshi-screen.png" alt="安全日誌を作る画面。まだ終わっていないことが赤い枠で出ている" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>人数と資格がひと目で</dt><dd>1行に1作業。予定と実際の人数、資格と持っている人が横に並びます。人数が違った所は色が付きます。</dd>
+        <dt>搬入出は時刻表で</dt><dd>何時から何時まで、どの車が来るかが、縦の時刻表に並びます。時間が重なる車は▲で知らせます。</dd>
+        <dt>重なりと書き忘れを知らせます</dt><dd>作業の場所の重なり、直っていない所、まだ入れていない確認を知らせます。</dd>
+        <dt>巡視も1枚に</dt><dd>その日の作業に関係のある所だけが出ます。×を付けると、是正事項の欄に入ります。</dd>
+        <dt>朝礼メモも出ます</dt><dd>朝礼で読む危険と指示を、別の紙で出せます。日誌は8作業までA4の1枚です。</dd>
+      </dl>
+      <a class="btn" href="kyk.html#diary">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。「見本を入れてみる」を押すと、すぐに試せます。</p>
+    </div>
+  </div>
+  <figure class="sheetfig wide"><a href="img/nisshi-form.png"><img class="pp" src="img/nisshi-form.png" alt="安全日誌の見本" width="1600" height="1132" loading="lazy"></a><figcaption>日誌の記入例。色は説明用で、実際の帳票は全部黒で出ます。</figcaption></figure>
+</section>
+<section class="blk" id="rendou">
+  <h2 class="bh">必要な場合は、つなげます</h2>
+  <p class="lead">つなぐかどうかは、会社ごとに選べます。今の書類の一部だけを変えたい場合は、単品のままで大丈夫です。</p>
+  <ul class="grid">
+    <li><b>単品で使う</b>新規だけ、KYKだけ、日誌だけ。今のやり方を変えずに始められます。</li>
+    <li><b>一部をつなぐ</b>職長さんの予定からKYK用紙を作り、日誌は今の書式のまま。使う所だけを選べます。</li>
+    <li><b>全部つなぐ</b>職長さんが入れた予定が、KYK用紙にも朝礼メモにも日誌にも入ります。同じことを2回書きません。</li>
+  </ul>
+  <a class="btn" href="kyk.html#all">つないだ形を試す</a>
+  <p class="note">お試し版は、1台のスマホの中で職長と元請の画面を切りかえて試せます。何台ものスマホをつなぐ仕組みは、御社の環境に合わせて作るので、ご相談ください。会社名、人名、現場は、すべて架空です。</p>
 </section>
 <section class="blk">
   <h2 class="bh">導入の流れ</h2>
   <ol class="flow">
-    <li><b>ご相談</b>今お使いの調査票と、困っていることをお聞かせください。</li>
-    <li><b>御社用に仕立てる</b>質問、同意文、必要な書類を御社の決まりに合わせます。</li>
+    <li><b>ご相談</b>今お使いの書類と、困っていることをお聞かせください。</li>
+    <li><b>御社用に仕立てる</b>使う書類と、つなぐかどうかを決めて、御社の決まりに合わせます。</li>
     <li><b>現場で試し使い</b>1現場で使ってみて、気になる所を直します。</li>
-    <li><b>運用開始</b>QRコードを現場に貼って、職人さんに使ってもらいます。</li>
+    <li><b>運用開始</b>QRコードを現場に貼って、使ってもらいます。</li>
   </ol>
   <a class="btn" href="contact.html">相談する</a>
 </section>
