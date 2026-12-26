@@ -1026,7 +1026,7 @@ $('yes').onclick=()=>{$('dlg').close();reset();draw()};$('no').onclick=()=>$('dl
 // ---- A4の紙を描く（画面・PDF・印刷で同じ絵を使う） ----
 let jpg=null,sheetJpg=[],sheetUrls=[];
 async function printOut(urls){$('print').innerHTML=urls.map(u=>`<img src="${u}" alt="">`).join('');await Promise.all([...$('print').children].map(i=>i.decode().catch(()=>{})));print()}
-const M=8,W=210,H=297,L=25,R=198;   // 1mmの点の数、A4の幅と高さ、書く範囲。左25mmはとじ代
+const M=8,W=210,H=297,L=20,R=198;   // 1mmの点の数、A4の幅と高さ、書く範囲。左20mmはとじ代
 function kit(cv){
   // 紙の漢字は、画面やスマホの言語が何語でも、日本の字体で描く（描き終わったら画面の言語に戻す）
   const root=document.documentElement,was=root.lang;if(was!=='ja'){root.lang='ja';queueMicrotask(()=>root.lang=was)}
@@ -1090,9 +1090,9 @@ function paper(){
     x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.textAlign='left';x.textBaseline='alphabetic';
     let y=9;head(y,C.mark,C.title,'初めて現場に入る前に、本人が答えて、元請が確かめる',eY?`${eM}月${eD}日（${'日月火水木金土'[new Date(eY,eM-1,eD).getDay()]}）`:'　　月　　日',`${eY?`入場日　${eY}年`:'入場日'}　　${made}`);y+=13;
     // 現場と本人、元請の確認
-    const IW=135,h1=10.5,h2=12.5,SX=L+IW+2,SW=(R-SX)/2,cell=(a,b,w,h,t,v,o={})=>{tag(a,b,w,t);put(a,b+3.1,w,h-3.4,v,{f:3.6,...o})},I=INK.s;
-    cell(L,y,90,h1,'現場名',C.site,{b:1});cell(L+90,y,45,h1,'元請会社',C.company);line(L,y+h1,L+IW,y+h1);line(L+90,y,L+90,y+h1);
-    cell(L,y+h1,55,h2,up.kana?`氏名（${up.kana}）`:'氏名',up.name,{b:1,f:5.2,c:I});cell(L+55,y+h1,45,h2,'所属会社',up.firm,{b:1,c:I});cell(L+100,y+h1,35,h2,'職長の氏名',up.boss,{c:I});for(const a of[55,100])line(L+a,y+h1,L+a,y+h1+h2);rect(L,y,IW,h1+h2);
+    const IW=139,h1=10.5,h2=12.5,SX=L+IW+2,SW=(R-SX)/2,cell=(a,b,w,h,t,v,o={})=>{tag(a,b,w,t);put(a,b+3.1,w,h-3.4,v,{f:3.6,...o})},I=INK.s;
+    cell(L,y,94,h1,'現場名',C.site,{b:1});cell(L+94,y,45,h1,'元請会社',C.company);line(L,y+h1,L+IW,y+h1);line(L+94,y,L+94,y+h1);
+    cell(L,y+h1,55,h2,up.kana?`氏名（${up.kana}）`:'氏名',up.name,{b:1,f:5.2,c:I});cell(L+55,y+h1,45,h2,'所属会社',up.firm,{b:1,c:I});cell(L+100,y+h1,39,h2,'職長の氏名',up.boss,{c:I});for(const a of[55,100])line(L+a,y+h1,L+a,y+h1+h2);rect(L,y,IW,h1+h2);
     fill(SX,y,R-SX,7,HD);put(SX,y+.2,R-SX,3.4,'元請の確認',{al:1,f:2.4,b:1});['安全','代理人'].forEach((k,m)=>{const a=SX+m*SW;put(a,y+3.4,SW,3.4,C.posts[k].replace(/^元請の/,''),{al:1,f:2});if(demo)put(a,y+7.2,SW,h1+h2-7.6,EX[k]+(eM?`\n${eM}/${eD}`:''),{al:1,f:3,c:INK.e})});line(SX+SW,y+3.6,SX+SW,y+h1+h2);line(SX,y+7,R,y+7);rect(SX,y,R-SX,h1+h2);y+=h1+h2+1.8;
     // 元請が見ること
     {const f=3.3*s,one=v=>{font(f);return x.measureText(v).width<=(WD-32)*M},A=stops.length?wrap('入場前に解決：'+stops.join('、'),f,WD-32,1):[],B=[],b=B,hh=(()=>{   // 1つの知らせが、行の途中で切れないように並べる
@@ -1160,7 +1160,7 @@ function sheets(){
     {const no=red.length||miss.length;if(no)paint(y,13,WARN);ink(L,y,52,13,'#000');put(L,y,52,13,verdict[0],{al:1,c:'#fff',f:no?5.8:4,b:1});put(L+53,y,R-L-54,13,verdict[1],{f:3.4,b:1});rect(L,y,R-L,13,.7)}y+=15.5;if(C.postNote){font(2.9);T(`※ ${C.postNote}`,L,y+1.4);y+=4}
     if(miss.length){const ls=wrap('入力していない質問：'+miss.join('、'),3.2,R-L-4);need(ls.length*4.5+3);lines(ls,L+2,y+3.4,3.2,0,4.5);y+=ls.length*4.5+3}
     // 書類の表。見るところ、理由、確認する役職と記入欄
-    const cols=[[34,'書類'],[61,'見るところ'],[42,'なぜ必要か'],[36,'確認する人']],headRow=()=>{let cx=L;for(const[cw,a]of cols){ink(cx,y,cw,5.4,HD);x.fillStyle='#000';box(cx,y,cw,5.4);font(2.9,1);T(a,cx+1.5,y+3.9);cx+=cw}y+=5.4};
+    const cols=[[34,'書類'],[61,'見るところ'],[42,'なぜ必要か'],[R-L-137,'確認する人']],headRow=()=>{let cx=L;for(const[cw,a]of cols){ink(cx,y,cw,5.4,HD);x.fillStyle='#000';box(cx,y,cw,5.4);font(2.9,1);T(a,cx+1.5,y+3.9);cx+=cw}y+=5.4};
     const table=list=>{
       const rows=list.map(f=>{const g=GUIDE.DOCS[f.id]||{who:['代理人'],see:'・本人の名前と、期限を見る',why:''},c=[wrap(f.label,3.1,31,1),wrap(fill(g.see),3,56),wrap(fill(g.why),3,37)],who=g.who.map(k=>wrap(P[k],2.7,32.5,1));
         return{ks:g.who,st:S[f.id]==='まだ'?'★ 未提出':'★ 未入力',c,who,h:Math.max(c[0].length*4.2+11,c[1].length*4.2,c[2].length*4.2,who.reduce((a,l)=>a+l.length*3.5+6,5))+2.4}});

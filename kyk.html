@@ -487,7 +487,7 @@ const fail=()=>{tried=true;draw(false);const e=$('err');if(e){e.scrollIntoView({
 const back=()=>go(role||'');
 
 /* ---------- 紙 ---------- */
-const M=8,W=210,H=297,PL=16,PR=198,PW=PR-PL;
+const M=8,W=210,H=297,PL=20,PR=198;
 // 紙の色。実際に使う帳票は全部黒（地は灰色の濃淡だけ）、記入例だけ色分けする
 // s=職長 a=自動の予測 g=元請 k=固定 e=手書きの記入例 n=対策後の案の数字（上から書き直せる薄さ） w=重なり・知らせの地 d=搬出入の地
 const COLOR={s:'#1238c8',a:'#0b7a37',g:'#d11313',k:'#000',e:'#6b7278',n:'#7fb596',w:'#ffd966',d:'#dbe7f5'},BLACK={s:'#000',a:'#000',g:'#000',k:'#000',e:'#000',n:'#8c8c8c',w:'#d0d0d0',d:'#f0f0f0'};
@@ -504,42 +504,63 @@ function kit(cv){
 // 紙の色は、KYK用紙・安全日誌と同じ。青=本人の入力 緑=自動の知らせ 黒=固定 灰=手書きの記入例（見本のときだけ） 地は 灰=見出し 黄=解決すること
 // 実際に使う帳票は全部黒（地は灰色の濃淡だけ）。色分けは見本の記入例だけ
 // rows: {s:見出し} / {c:[[項目名, 文, 幅(12で1行), 太字, 文字の色, 地の色]], h:最小の高さ, t:細い行}
-function sheets(title,right,rows,foot){
-  const run=(k,one)=>{
-    const out=[];let cv,K,y;
-    const open=()=>{cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;K=paperKit(cv);const{x,font,T}=K;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle=x.strokeStyle='#000';x.textBaseline='alphabetic';out.push(cv);
-      font(6.4,1);T(title,PL,19);font(3.2);x.textAlign='right';T(right,PR,19);x.textAlign='left';y=23};
-    open();
-    for(const r of rows){
-      const{x,font,T,box,wrap}=K;
-      if(r.s){const h=5.2*k;if(y+h+(r.need||12)>284){if(one)return null;open()}y+=1.6*k;K.x.fillStyle='#eef0f2';K.x.fillRect(PL*M,y*M,PW*M,h*M);K.x.fillStyle='#000';K.box(PL,y,PW,h,.4);K.font(3.4*k,1);K.T(r.s,PL+2,y+3.8*k);K.x.fillStyle='#000';y+=h;continue}
-      const fs=(r.t?3.05:3.6)*k,lh=(r.t?3.9:4.7)*k,cs=r.c.map(([a,b,w,bold,col,bg])=>({a,w:PW*w/12,bold,col,bg,L:wrap(String(b||' '),fs,PW*w/12-(r.t?2:4),bold)})),h=Math.max(r.h||0,...cs.map(c=>(c.a?4.4:r.t?.5:1.8)*k+c.L.length*lh+(r.t?.7:1.2)*k));
-      if(y+h+(r.keep?10:0)>284){if(one)return null;open()}
-      let px=PL;for(const c of cs){if(c.bg){K.x.fillStyle=c.bg;K.x.fillRect(px*M,y*M,c.w*M,h*M);K.x.fillStyle='#000'}K.box(px,y,c.w,h);let ty=y+(r.t?.2:1.2)*k;if(c.a){K.font(2.5*k);K.T(c.a,px+2,ty+2.2*k);ty+=3.2*k}K.font(fs,c.bold);K.x.fillStyle=c.col||'#000';for(const l of c.L){ty+=lh;K.T(l,px+(r.t?1:2),ty-(r.t?.8:1))}K.x.fillStyle='#000';px+=c.w}
-      y+=h;
-    }
-    out.forEach((c,i)=>{const{x,font,T}=kit(c);x.fillStyle='#000';font(2.7);T(foot,PL,290);x.textAlign='right';T(`${i+1} / ${out.length}`,PR,290);x.textAlign='left';if(DB.sample){x.save();x.translate(W*M/2,H*M/2);x.rotate(-.5);x.globalAlpha=.08;x.textAlign='center';font(60,1);x.fillText('見本',0,20*M);x.restore()}});
-    return out;
-  };
-  for(const k of[1,.92,.84,.77,.72]){const o=run(k,true);if(o)return o}
-  return run(.84,false);
+// 紙の部品。KYK用紙・朝礼メモ・安全日誌・調査票で、見た目をそろえる
+const THIN='#9aa0a6',BIND=20;   // BIND＝左の長辺でとじるための余白（mm）
+function pen({x,font,T,wrap}){
+  const fill=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a*M,b*M,w*M,h*M)};
+  const line=(a,b,c,d,w=.15,col=THIN)=>{x.strokeStyle=col;x.lineWidth=w*M;x.beginPath();x.moveTo(a*M,b*M);x.lineTo(c*M,d*M);x.stroke()};
+  const rect=(a,b,w,h,lw=.35,col='#000')=>{x.strokeStyle=col;x.lineWidth=lw*M;x.strokeRect(a*M,b*M,w*M,h*M)};
+  // 枠に入るまで字を小さくする。al：0=左 1=中央 2=右
+  const put=(a,b,w,h,t,{al=0,c='#000',f=3,b:bold=0,min=1.7}={})=>{t=String(t??'');if(!t)return;let l;const wi=w-(al===1?.6:2);
+    // 少しはみ出すだけなら、折り返さずに字を小さくする
+    font(f,bold);const one=wi*M/x.measureText(t).width;if(one<1&&one>.8&&f*one>2.3&&!t.includes('\n'))f=f*one-.02;
+    for(;;f-=.1){l=wrap(t,f,wi,bold);if(l.length*f*1.2<=h-.3||f<=min)break}
+    l.forEach((v,k)=>{if(l[k+1]&&/[［（「【]$/.test(v)){l[k]=v.slice(0,-1);l[k+1]=v.slice(-1)+l[k+1]}});
+    const base=x.textBaseline;x.textBaseline='middle';const y=b+h/2-(l.length-1)*f*.6;x.fillStyle=c;x.textAlign=['left','center','right'][al];l.forEach((s,k)=>T(s,a+[1,w/2,w-1][al],y+k*f*1.2));x.textAlign='left';x.textBaseline=base};
+  const tag=(a,b,w,t)=>put(a,b+.3,w,3,t,{f:2.1,c:'#444'});
+  // 評価の札。4以上は塗りつぶし、3は地を付け、2以下は枠だけ。draft＝案なので薄く、枠だけ
+  const badge=(a,b,h,v,c,draft,s=1)=>{const w=5.6*s,z=4.4*s,l=a-w/2,t=b+(h-z)/2,hi=v>3&&!draft;if(hi)fill(l,t,w,z,c);else if(v===3&&!draft)fill(l,t,w,z,'#d9dcdf');rect(l,t,w,z,.25,c);put(l,t,w,z,v,{al:1,c:hi?'#fff':c,f:3.4*s,b:!draft})};
+  const sample=()=>{if(!DB.sample)return;x.save();x.translate(x.canvas.width/2,x.canvas.height/2);x.rotate(-.5);x.globalAlpha=.05;x.fillStyle='#000';x.textAlign='center';font(60,1);x.fillText('見本',0,0);x.restore()};
+  return{fill,line,rect,put,tag,badge,sample};
 }
-const LEG='文字の色　青：職長が入力　緑：自動の危険予知　赤：元請が記入　黒：固定・自動計算';
 const colR=r=>r.src==='g'?INK.g:r.src==='s'?INK.s:INK.a;
+// 朝礼メモ。上の太い枠に全員へ伝えること、下に作業ごとの危険と安全の指示を全部並べる
 function memoSheet(dt,ex){
   INK=ex?COLOR:BLACK;
-  const J=jobs(dt),q=dayOf(dt),K=(a,h,m,o={})=>({t:1,c:[['',a,1.25,0],['',h,4.75,o.b,o.c,o.bg],['',m,4.45,o.b,o.c,o.bg],['',o.p||'',.65,o.b,o.c],['',ex?'✓':'',.9,1,INK.e]]});
-  return sheets('朝礼メモ（危険予知・安全指示）',jdate(dt),[{c:[['現場名',C.site,7,1],['作業',`${J.length}作業　${heads(J)}人`,2.5,1],['話した人',ex?C.staff:'',2.5,0,INK.e]]},
-    {t:1,c:[['区分',1.25],['予測される危険',4.75],['安全の指示',4.45],['評価',.65],['伝えた',.9]].map(([t,w])=>['',t,w,1,'#000','#eef0f2'])},
-    ...J.flatMap((j,i)=>[{keep:1,...K(String(i+1),`${j.co}（${j.boss}）　${j.name}`,`${j.n}人　${j.kind}${j.fire?'　火気':''}　${j.quals.join('、')}`,{b:1,c:INK.s,bg:'#e8eaec'})},
-      ...(hz(j).length?hz(j).map((r,n)=>K(n?'ほか':'最重要',maru(r.a)+r.h,`→ ${maru(r.b)}${r.m}`,{b:!n,c:colR(r),p:pri(r)})):[K('','※予測なし（手で記入）','',{c:INK.g})])]),
-    {s:'全員に伝えること'},{h:16,c:[['作業どうしの調整',[...clashes(dt),q.adj&&`→ ${q.adj}`].filter(Boolean).join('\n')||'重なりなし',12,0,INK.g]]},{h:14,c:[['ほかに伝えること',q.tell,12,0,INK.g]]}],ex?LEG+'　グレー：手書きの記入例':'');
+  const J=jobs(dt),q=dayOf(dt),WD=PR-PL,[Y,Mo,D]=dt.split('-').map(Number),wd='日月火水木金土'[new Date(Y,Mo-1,D).getDay()],HEAD='#eef0f2',BOT=287;
+  const adj=[...clashes(dt),q.adj&&`→ ${q.adj}`].filter(Boolean),COL=[14,72,68,12,12],at=c=>PL+COL.slice(0,c).reduce((a,b)=>a+b,0);
+  const run=(k,one)=>{
+    const out=[];let U,y;
+    const open=()=>{const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;const K=paperKit(cv);U=pen(K);K.x.fillStyle='#fff';K.x.fillRect(0,0,cv.width,cv.height);out.push(cv);
+      if(out.length>1){U.fill(PL,9,16,6,'#000');U.put(PL,9,16,6,'朝礼',{al:1,c:'#fff',f:3.8,b:1});U.put(PL+17,9,80,6,'朝礼メモ（つづき）',{f:3.8,b:1});U.put(PR-60,9,60,6,`${Mo}月${D}日（${wd}）`,{al:2,f:3.8,b:1});y=16.5;return}
+      U.fill(PL,9,28,11,'#000');U.put(PL,9,28,11,'朝礼',{al:1,c:'#fff',f:7.4,b:1});U.put(PL+30,8.7,80,7.4,'朝礼メモ',{f:6.2,b:1});U.put(PL+30,16,88,3.8,'危険と安全の指示を、作業を始める前に全員へ伝える',{f:2.6,c:'#444'});U.put(PR-62,9,62,7.6,`${Mo}月${D}日（${wd}）`,{al:2,f:6.4,b:1});U.put(PR-62,16.2,62,3.8,`${Y}年`,{al:2,f:2.5,c:'#444'});
+      let a=PL;for(const[t,v,w,o]of[['現場名',C.site,84,{b:1}],['作業',`${J.length}作業`,24,{b:1}],['予定の人数',`${heads(J)}人`,24,{b:1}],['話した人',ex?C.staff:'',WD-132,{c:INK.e}]]){U.tag(a,22,w,t);U.put(a,25,w,7,v,{f:3.8,...o});if(a>PL)U.line(a,22,a,32.5);a+=w}U.rect(PL,22,WD,10.5);y=34.5;
+      // 全員に伝えること
+      const lines=[[adj.length?adj.join('\n'):'作業どうしの重なりはありません。','作業どうしの調整'],[q.tell||'','ほかに伝えること']].map(([t,n])=>({n,L:K.wrap(t||' ',3.5*k,WD-35)})),hs=lines.map(l=>Math.max(l.n==='ほかに伝えること'?10:8,3.6+l.L.length*4.6*k+1)),hh=hs[0]+hs[1];
+      U.fill(PL,y,28,hh,'#000');U.put(PL,y+hh/2-5,28,6,'全員に伝える',{al:1,c:'#fff',f:4,b:1});U.put(PL,y+hh/2+1,28,3.6,'ここを先に話す',{al:1,c:'#fff',f:2.2});let z=y;lines.forEach((l,i)=>{U.tag(PL+29,z,60,l.n);K.font(3.5*k,0);K.x.fillStyle=INK.g;K.x.textBaseline='middle';l.L.forEach((s,m)=>K.T(s,PL+30,z+3.4+(m+.5)*4.6*k));z+=hs[i];if(!i)U.line(PL+28,z,PR,z)});U.rect(PL,y,WD,hh,.7);y+=hh};
+    open();
+    for(const[i,j]of J.entries()){
+      const L=hz(j),hT=5.2*k,hR=5*k,need=2*k+hT+3.6*k+hR*Math.max(1,Math.min(2,L.length));if(y+need>BOT){if(one)return null;open()}
+      const head=()=>{y+=2*k;U.fill(PL,y,5*k,5*k,'#000');U.put(PL,y,5*k,5*k,i+1,{al:1,c:'#fff',f:3.4*k,b:1});U.put(PL+5.4*k,y,102,5*k,`${j.name}　${j.co}（${j.boss}）`,{f:3.6*k,b:1,c:INK.s});U.put(PL+108,y,WD-108,5*k,`${j.n}人　${j.kind}${j.fire?'　火気':''}${j.quals.length?'　'+j.quals.map(z=>C.short[z]||z).join('・'):''}`,{al:2,f:2.9*k,c:INK.s,b:j.fire});y+=hT;U.line(PL,y,PR,y,.5,'#000');
+        U.fill(PL,y,WD,3.6*k,HEAD);['区分','予測される危険','安全の指示','評価','伝えた'].forEach((t,c)=>U.put(at(c),y,COL[c],3.6*k,t,{f:2.1*k,b:1,al:c===1||c===2?0:1}));y+=3.6*k};
+      head();
+      if(!L.length){U.put(at(1),y,140,hR*1.4,'※予測なし（手で記入）',{f:3*k,c:INK.g});y+=hR*1.4;U.line(PL,y,PR,y);continue}
+      for(const[n,r]of L.entries()){if(y+hR>BOT){if(one)return null;open();head()}const c=colR(r);
+        U.put(at(0),y,14,hR,n?'ほか':'◎最重要',{al:1,f:2.7*k,b:!n});U.put(at(1),y,72,hR,maru(r.a)+r.h,{f:3.1*k,c,b:!n});U.put(at(2),y,68,hR,maru(r.b)+r.m,{f:3.1*k,c,b:!n});U.badge(at(3)+6,y,hR,pri(r),c,0,.86*k);
+        if(ex)U.put(at(4),y,12,hR,'✓',{al:1,f:3.4*k,c:INK.e});else U.rect(at(4)+4.3,y+hR/2-1.6*k,3.2*k,3.2*k,.2);y+=hR;U.line(PL,y,PR,y,n===L.length-1?.3:.12,n===L.length-1?'#000':undefined)}
+    }
+    if(y>BOT+.1&&one)return null;
+    out.forEach((c,i)=>{const K=paperKit(c),V=pen(K);if(ex){let a=PL;K.x.textBaseline='middle';for(const[t,col]of[['【記入例】','#000'],['青：職長',INK.s],['緑：自動の危険予知',INK.a],['赤：元請',INK.g],['黒：自動・固定','#000'],['グレー：手書きの記入例',INK.e]]){K.font(2.2);K.x.fillStyle=col;K.T(t,a,291);a+=K.x.measureText(t).width/M+3}}else V.put(PL-1,289,150,4,'丸数字は「安全の決まり」の番号。伝えたら□に✓を付ける。',{f:2.3,c:'#444'});V.put(PR-30,289,30,4,`${i+1} / ${out.length}`,{al:2,f:2.6});V.sample()});
+    return out;
+  };
+  for(const k of[1.08,1,.93,.86,.8])if(J.length||k===1){const o=run(k,true);if(o)return o}
+  return run(.93,false);
 }
 const F8={lines:[[0,65,10,19,1],[0,65,20,37,1],[0,0,0,11,1],[0,2,0,11,1],[0,4,15,37,1],[0,5,28,37,1],[0,6,15,37,1],[0,8,15,28,1],[0,9,28,37,1],[0,10,0,37,1],[0,11,33,37,1],[0,12,0,37,1],[0,14,0,37,1],[0,16,0,37,1],[0,18,0,37,1],[0,20,0,37,1],[0,22,0,37,1],[0,24,4,37,1],[0,26,0,37,1],[0,27,0,37,1],[0,29,4,37,1],[0,31,4,37,1],[0,33,0,37,1],[0,34,0,37,1],[0,37,1,37,1],[0,39,1,37,1],[0,41,1,37,1],[0,43,1,37,1],[0,45,1,37,1],[0,47,0,37,1],[0,49,3,37,1],[0,51,3,37,1],[0,52,0,37,1],[0,54,7,37,1],[0,56,0,37,1],[0,57,0,9,1],[0,57,10,19,1],[0,57,20,37,1],[0,58,0,9,1],[0,58,10,19,1],[0,58,20,37,1],[0,59,0,9,1],[0,59,10,19,1],[0,59,20,37,1],[0,60,0,9,1],[0,61,0,9,1],[0,61,10,19,1],[0,61,20,37,1],[0,62,0,9,1],[0,62,20,37,1],[0,63,10,19,1],[0,63,20,37,1],[0,64,20,37,1],[0,69,7,19,1],[1,0,0,2,1],[1,0,10,26,1],[1,0,27,33,1],[1,0,34,56,1],[1,0,57,62,1],[1,1,34,47,1],[1,2,12,22,1],[1,3,47,52,1],[1,4,10,26,1],[1,4,27,33,1],[1,7,52,56,1],[1,7,58,62,1],[1,8,10,26,1],[1,8,47,49,1],[1,9,57,62,1],[1,10,57,65,1],[1,11,0,2,1],[1,12,22,26,1],[1,12,52,56,1],[1,14,34,47,1],[1,15,4,10,1],[1,15,34,47,1],[1,16,22,26,1],[1,16,34,47,1],[1,17,34,47,1],[1,17,52,56,1],[1,17,58,65,1],[1,18,34,47,1],[1,19,4,22,1],[1,19,57,65,1],[1,20,22,26,1],[1,20,57,65,1],[1,22,52,56,1],[1,24,22,26,1],[1,24,59,65,1],[1,25,58,65,1],[1,26,58,65,1],[1,27,52,56,1],[1,28,4,10,1],[1,28,22,26,1],[1,30,34,47,1],[1,31,5,10,1],[1,31,34,47,1],[1,31,59,65,1],[1,32,34,47,1],[1,32,52,56,1],[1,32,58,65,1],[1,33,10,26,1],[1,33,34,47,1],[1,34,5,10,1],[1,34,34,47,1],[1,35,11,26,1],[1,37,4,26,1],[1,37,27,33,1],[1,37,34,56,1],[1,37,57,65,1]],
   cells:[[0,0,11,2,"全建統一様式第８号",10,1],[12,0,25,4,"安全ミーティング報告書",16,1],[15,4,19,6,"一次請負\n会 社 名",9,1],[28,4,37,5,"元　請　確　認　欄",9,1],[28,5,31,6,"統責者",9,1],[31,5,34,6,"元管者",9,1],[34,5,37,6,"工事担当者",9,1],[15,6,19,8,"施工会社名",9,1],[0,8,4,10,"打合せ日",9,1],[6,8,7,10,"年",9,1],[8,8,9,10,"月",9,1],[10,8,11,10,"日",9,1],[11,8,12,10,"（",9,2],[13,8,14,10,"）",9,0],[15,8,19,10,"職長氏名",9,1],[28,9,31,10,"・",9,1],[31,9,34,10,"・",9,1],[34,9,37,10,"・",9,1],[0,10,4,12,"作業日\n（いつ）",9,1],[4,10,8,12,"作業場所\n（どこで）",9,1],[8,10,19,12,"作　業　内　容\n（なにを……）",9,1],[19,10,33,12,"作　業　方　法\n（どのようにして…設備・機材を使用して）",9,1],[33,10,37,11,"作業人員",9,1],[33,11,35,12,"予定",9,1],[35,11,37,12,"実施",9,1],[0,22,4,26,"作業に必\n要な資格\n及び配置",9,1],[4,22,8,24,"作業主任者",9,1],[12,22,16,24,"玉掛者",9,1],[4,24,8,26,"作業指揮者",9,1],[12,24,16,26,"合図者",9,1],[0,27,4,33,"元請からの\n連絡調整事項",9,1],[0,33,37,34,"リスクアセスメント作業手順書の内容を確認して記入の事（判定が＜５、４＞⇒最優先の対策実施判定が＜３＞⇒優先的対策実施のこと）",8,0],[0,34,1,47,"実施したリスクアセスメント",9,1],[1,34,14,37,"予定作業に対して　こんな危険がある\n（「～するとき、～になる。」と記載する）",9,1],[14,34,15,37,"重篤度",9,1],[15,34,16,37,"可能性",9,1],[16,34,17,37,"評価点",9,1],[17,34,18,37,"評　価",9,1],[18,34,30,37,"危険に対してこのようにする\n（リスク低減措置）",9,1],[30,34,31,37,"重篤度",9,1],[31,34,32,37,"可能性",9,1],[32,34,33,37,"評価点",9,1],[33,34,34,37,"評　価",9,1],[34,34,37,37,"実施の\n確　認",9,1],[1,37,2,39,"①",9,1],[1,39,2,41,"②",9,1],[1,41,2,43,"③",9,1],[1,43,2,45,"④",9,1],[1,45,2,47,"⑤",9,1],[0,47,3,52,"職長の\n確認事項",9,1],[3,47,8,49,"高齢者、年少者\n特別指示",9,0],[3,49,37,50,"作業場所≪作業床・手すり・通路・開口部養生・立入禁止措置・その他（　　　　　　　）≫の確認を【した、しない】",8,0],[3,50,37,51,"足場の作業前の点検（手摺、中さん、幅木）について、異常が【あった、なかった】異常があったとき修理【した、しない】",8,0],[3,51,37,52,"体調不良者≪寝不足・顔色・目の玉・二日酔い・病気等≫の確認を【した、しない】",8,0],[0,52,7,56,"　に自分の危険予知\n番号を記入する事\n安全ミーティング\n出席者サイン",9,0],[0,57,9,58,"重篤度の見積り基準",7,1],[10,57,19,58,"可能性の見積り基準",7,1],[20,57,37,58,"危険性又は有害性の評価と危険度の判断基準",7,1],[0,58,7,59,"受傷程度の重篤度の見積基準",7,0],[7,58,9,59,"点数",7,1],[10,58,17,59,"災害発生の可能性の見積基準",7,1],[17,58,19,59,"点数",7,1],[20,58,25,59,"評価点の見積り",7,1],[26,58,32,59,"評価",7,1],[32,58,37,59,"判定",7,1],[0,59,7,60,"極めて重大（死亡・障害）",7,0],[7,59,9,60,"3",7,1],[10,59,17,61,"極めて高い（よほど注意力がないと負傷する）",7,0],[17,59,19,61,"3",7,1],[20,59,24,61,"3＋3",7,1],[24,59,25,61,"6",7,1],[25,59,26,61,"⇒",7,1],[26,59,31,61,"直ちに解決すべき問題がある",7,0],[31,59,32,61,"５",7,1],[32,59,37,61,"即座に対策が必要",7,0],[0,60,7,61,"重大（休業災害）",7,0],[7,60,9,61,"2",7,1],[0,61,7,62,"軽微（不休災害）",7,0],[7,61,9,62,"1",7,1],[10,61,17,63,"可能性がある（注意していないと負傷する）",7,0],[17,61,19,63,"2",7,1],[20,61,24,62,"3＋2、2＋3",7,1],[24,61,25,62,"5",7,1],[25,61,26,62,"⇒",7,1],[26,61,31,62,"重大な問題がある",7,0],[31,61,32,62,"４",7,1],[32,61,37,62,"抜本的対策が必要",7,0],[20,62,24,63,"2＋2、1＋3、3＋1",7,1],[24,62,25,63,"4",7,1],[25,62,26,63,"⇒",7,1],[26,62,31,63,"かなり問題がある",7,0],[31,62,32,63,"３",7,1],[32,62,37,63,"何らかの対策が必要",7,0],[10,63,17,65,"ほとんどない（注意しなくてもほとんど負傷しない）",7,0],[17,63,19,65,"1",7,1],[20,63,24,64,"1＋2、2＋1",7,1],[24,63,25,64,"3",7,1],[25,63,26,64,"⇒",7,1],[26,63,31,64,"多少問題がある",7,0],[31,63,32,64,"２",7,1],[32,63,37,64,"現時点では必要なし",7,0],[20,64,24,65,"1＋1",7,1],[24,64,25,65,"2",7,1],[25,64,26,65,"⇒",7,1],[26,64,31,65,"問題少ない",7,0],[31,64,32,65,"１",7,1],[32,64,37,65,"対策の必要なし",7,0],[0,65,37,67,"本日の作業を安全に終了しました",9,0],[0,67,7,69,"氏名",9,2]]};
 // 全建統一様式 第8号「安全ミーティング報告書」と同じ形の用紙。枠と文言（F8）は原本のExcelから読み取ったもの。
 // 予定、危険、指示、最初の評価を印刷し、ほかは空けて手で書く。作業は1枚に5つ、サインは12人分
-const X8=13,Y8=13,CW8=4.97,RH8=3.95;
+const X8=20.4,Y8=13,CW8=4.8,RH8=3.95;
 // 記入例：手で書く所に入れる仮の内容（見本の会社だけ。人はすべて架空）
 const EX8={
   '見本解体工業':{crew:['見本 次郎','見本 四郎','見本 五郎','見本 七郎','見本 九郎','見本 十郎'],lead:'見本 次郎',flag:'見本 七郎',fix:[{h:'電動工具',k:2,m:'革手袋を着け、材料を2人で支える'}],old:'九郎（68歳）は高い所に上がらず、下で見張りをする。',scaf:1},
@@ -614,27 +635,17 @@ function kykSheet(dt,co,ex){
   const[Y,Mo,D]=dt.split('-').map(Number),wd='日月火水木金土'[new Date(Y,Mo-1,D).getDay()],up=[...new Set(L.map(j=>j.up).filter(Boolean))].join('、')||co,boss=[...new Set(L.map(j=>j.boss))].join('、');
   const mine=deliveries(dt).filter(d=>norm(d.co)===norm(co)),tell=[q.adj&&['調整',q.adj,INK.g],q.tell&&['連絡',q.tell,INK.g],mine.length&&['搬出入',mine.map(d=>(d.hit?'▲':'')+carT(d)).join('／'),INK.s,mine.some(d=>d.hit)]].filter(Boolean);
   if(!tell.length)tell.push(['連絡','なし',INK.g]);
-  const X=12,R=198,WD=R-X,HEAD='#eef0f2',LINE='#9aa0a6',V=INK.e;
+  const X=12,R=198,WD=R-X,Z=(R-BIND)/WD,FOOT=9+282/Z,HEAD='#eef0f2',LINE=THIN,V=INK.e;
   for(let i=0;i<n;i++){
-    const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;const{x,font,T,wrap}=paperKit(cv);out.push(cv);
+    const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;const K=paperKit(cv),{x,font,T,wrap}=K;out.push(cv);
     const J=L.slice(i*PER,i*PER+PER),per=Math.max(2,Math.floor(C.kykRisks/Math.max(1,J.length))),S=J.flatMap((j,k)=>hz(j).slice(0,per).map((r,m)=>({r,top:!m,j:i*PER+k+1}))).map((o,k)=>({...o,no:k+1,af:afterOf(o.r,E?.fix)}));
     x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.textBaseline='middle';
-    const fill=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a*M,b*M,w*M,h*M)};
-    const line=(a,b,c,d,w=.15,col=LINE)=>{x.strokeStyle=col;x.lineWidth=w*M;x.beginPath();x.moveTo(a*M,b*M);x.lineTo(c*M,d*M);x.stroke()};
-    const rect=(a,b,w,h,lw=.35,col='#000')=>{x.strokeStyle=col;x.lineWidth=lw*M;x.strokeRect(a*M,b*M,w*M,h*M)};
-    // 枠に入るまで字を小さくする。al：0=左 1=中央 2=右
-    const put=(a,b,w,h,t,{al=0,c='#000',f=3,b:bold=0,min=1.7}={})=>{t=String(t??'');if(!t)return;let l;const wi=w-(al===1?.6:2);
-      // 少しはみ出すだけなら、折り返さずに字を小さくする
-      font(f,bold);const one=wi*M/x.measureText(t).width;if(one<1&&one>.8&&f*one>2.3&&!t.includes('\n'))f=f*one-.02;
-      for(;;f-=.1){l=wrap(t,f,wi,bold);if(l.length*f*1.2<=h-.3||f<=min)break}
-      l.forEach((v,k)=>{if(l[k+1]&&/[［（「【]$/.test(v)){l[k]=v.slice(0,-1);l[k+1]=v.slice(-1)+l[k+1]}});
-      const y=b+h/2-(l.length-1)*f*.6;x.fillStyle=c;x.textAlign=['left','center','right'][al];l.forEach((s,k)=>T(s,a+[1,w/2,w-1][al],y+k*f*1.2));x.textAlign='left'};
-    const tag=(a,b,w,t)=>put(a,b+.3,w,3,t,{f:2.1,c:'#444'});
-    // 評価の札。4以上は塗りつぶし、3は地を付け、2以下は枠だけ
-    const badge=(a,b,h,v,c,draft)=>{const w=5.6,z=4.4,l=a-w/2,t=b+(h-z)/2,hi=v>3&&!draft;if(hi)fill(l,t,w,z,c);else if(v===3&&!draft)fill(l,t,w,z,'#d9dcdf');rect(l,t,w,z,.25,c);put(l,t,w,z,v,{al:1,c:hi?'#fff':c,f:3.4,b:!draft})};
+    const{fill,line,rect,put,tag,badge,sample}=pen(K);
+    // とじる余白を空けて、残りの幅に合わせる
+    x.setTransform(Z,0,0,Z,(BIND-X*Z)*M,9*(1-Z)*M);
     const ring=(a,b,w,h)=>{x.strokeStyle=V;x.lineWidth=.35*M;x.beginPath();x.ellipse((a+w/2)*M,(b+h/2)*M,w/2*M,h/2*M,0,0,7);x.stroke()};
     // 高さの割りふり。作業や危険が少ない日は、余った分で行を広げる
-    const rows=J.length*6.4+S.length*6+2*7+24+12,fixed=13+21+5*5.4+5*1.8+4+7.5+tell.length*4.4+7+5+4*4.8+7+7,k=Math.min(1.6,(278.5-fixed)/rows),hJ=6.4*k,hS=6*k,hB=7*k,hC=12*k,hK=12*k;
+    const rows=J.length*6.4+S.length*6+2*7+24+12,fixed=13+21+5*5.4+5*1.8+4+7.5+tell.length*4.4+7+5+4*4.8+7+7,k=Math.min(1.6,(278.5/Z-fixed)/rows),hJ=6.4*k,hS=6*k,hB=7*k,hC=12*k,hK=12*k;
     let y=9;
     const title=(no,t,note)=>{y+=1.8;fill(X,y+.3,4.8,4.8,'#000');put(X,y+.3,4.8,4.8,no,{al:1,c:'#fff',f:3.4,b:1});put(X+5.2,y+.3,110,4.8,t,{f:3.7,b:1});if(note)put(X+90,y+.5,WD-90,4.6,note,{al:2,f:2.2,c:'#444'});y+=5.4;line(X,y,R,y,.5,'#000')};
     const heads8=(cols,h)=>{fill(X,y,WD,h,HEAD);let a=X;for(const[t,w]of cols){put(a,y,w,h,t,{al:w<12?1:0,f:2.2,b:1});a+=w}y+=h;line(X,y,R,y,.25,'#000')};
@@ -688,75 +699,80 @@ function kykSheet(dt,co,ex){
     for(let m=1;m<6;m++)line(X+m*gw,y,X+m*gw,y+hK*2);line(X,y+hK,R,y+hK);y+=hK*2;line(X,y,R,y,.35,'#000');
     fill(X,y,WD-62,7,HEAD);put(X,y,WD-62,7,'作業が終わったら　今日の作業は、安全に終わりました。',{f:3.1,b:1});tag(R-62,y,30,'職長のサイン');if(ex)put(R-44,y,44,7,E.crew[0],{al:1,f:3.8,c:V});y+=7;rect(X,y-7,WD,7);
     // 下の説明
-    if(ex){let a=X;font(2.2);for(const[t,c]of[['【記入例】','#000'],['青：職長',INK.s],['緑：自動の危険予知',INK.a],['赤：元請',INK.g],['黒：自動・固定','#000'],['黄色の地：重なり・知らせ','#000'],['グレー：手書きの記入例',V]]){font(2.2);x.fillStyle=c;T(t,a,292);a+=x.measureText(t).width/M+3}}
-    else put(X-1,290,WD,4,`全建統一様式 第8号の項目に準じた書式。${isK()?'':'ほかの危険は朝礼メモ。'}体調が心配な人は、始める前に元請へ伝える。`,{f:2.2,c:'#444'});
-    if(DB.sample){x.save();x.translate(W*M/2,H*M/2);x.rotate(-.5);x.globalAlpha=.05;x.fillStyle='#000';x.textAlign='center';font(60,1);x.fillText('見本',0,0);x.restore()}
+    if(ex){let a=X;font(2.2);for(const[t,c]of[['【記入例】','#000'],['青：職長',INK.s],['緑：自動の危険予知',INK.a],['赤：元請',INK.g],['黒：自動・固定','#000'],['黄色の地：重なり・知らせ','#000'],['グレー：手書きの記入例',V]]){font(2.2);x.fillStyle=c;T(t,a,FOOT+.6);a+=x.measureText(t).width/M+3}}
+    else put(X-1,FOOT-1.4,WD,4,`全建統一様式 第8号の項目に準じた書式。${isK()?'':'ほかの危険は朝礼メモ。'}体調が心配な人は、始める前に元請へ伝える。`,{f:2.2,c:'#444'});
+    x.setTransform(1,0,0,1,0,0);sample();
   }
   return out;
 }
 // 安全日誌。A4横に8作業。入らない日は同じ形のA3横
+// とじる側：A4横は上の長辺（90度回すと左になる）、A3横は左の辺（A4に折ってとじる）
 function diarySheet(dt,ex){
   INK=ex?COLOR:BLACK;
-  const J=jobs(dt),q=dayOf(dt),big=J.length>C.jobsA4,per=big?C.jobsA3:C.jobsA4,U=big?1.4142:1,g=big?1.2:1,w=297*U,h=210*U,X0=6*U,TW=285*U,out=[],pages=Math.max(1,Math.ceil(J.length/per)),D=deliveries(dt),pw=TW/1236;
+  const J=jobs(dt),q=dayOf(dt),big=J.length>C.jobsA4,per=big?C.jobsA3:C.jobsA4,U=big?1.4142:1,g=big?1.2:1,w=297*U,h=210*U,X0=big?BIND:8,YT=big?8:BIND,TW=w-X0-8,out=[],pages=Math.max(1,Math.ceil(J.length/per)),D=deliveries(dt),pw=TW/1236;
   const [yy4,mm4]=dt.split('-').map(Number),HD='#eef0f2';
   for(let pg=0;pg<pages;pg++){
-    const cv=document.createElement('canvas');cv.width=Math.round(w*M);cv.height=Math.round(h*M);out.push(cv);const K=paperKit(cv),{x,wrap,font,T}=K;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.textBaseline='alphabetic';x.strokeStyle='#000';
-    const px=n=>X0+n*pw,box=(a,b,c,d,lw=.15)=>K.box(a,b,c,d,lw),fill=(a,b,c,d,col)=>{x.fillStyle=col;x.fillRect(a*M,b*M,c*M,d*M);x.fillStyle='#000'};
+    const cv=document.createElement('canvas');cv.width=Math.round(w*M);cv.height=Math.round(h*M);out.push(cv);const K=paperKit(cv),{x,wrap,font,T}=K,P0=pen(K);x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.textBaseline='alphabetic';x.strokeStyle='#000';
+    const px=n=>X0+n*pw,box=(a,b,c,d,lw=.15)=>P0.rect(a,b,c,d,lw,lw<.4?THIN:'#000'),fill=(a,b,c,d,col)=>{x.fillStyle=col;x.fillRect(a*M,b*M,c*M,d*M);x.fillStyle='#000'};
     // 枠に合わせて文字を小さくする。入らないときは … で切る
     const put=(s,a,b,c,d,o={})=>{s=String(s??'');if(!s)return;const pad=o.pad??.6;let mm=(o.mm||3)*g,ls;const min=(o.min||1.7)*g;for(;;){ls=wrap(s,mm,c-pad*2,o.b);if(ls.length*mm*1.25<=d-.2||mm<=min)break;mm-=.1}
       const fit=Math.max(1,Math.floor((d-.1)/(mm*1.25)));if(ls.length>fit){ls=ls.slice(0,fit);const e=o.more||'…';ls[fit-1]=o.more?e:ls[fit-1].slice(0,-1)+e}
       font(mm,o.b);x.fillStyle=o.c||'#000';x.textAlign=o.al||'left';const lh=mm*1.25,y0=o.top?b+.3:b+(d-ls.length*lh)/2,tx=o.al==='center'?a+c/2:o.al==='right'?a+c-pad:a+pad;ls.forEach((l,i)=>T(l,tx,y0+lh*i+mm*.96));x.textAlign='left';x.fillStyle='#000'};
     const cell=(s,p0,p1,y,d,o={})=>{const a=px(p0),c=px(p1)-a;if(o.bg)fill(a,y,c,d,o.bg);box(a,y,c,d);put(s,a,y,c,d,o)},ce=(s,p0,p1,y,d,o={})=>cell(s,p0,p1,y,d,{al:'center',...o});
-    let y=6*U;
+    // 番号札つきの見出しと、黒地の見出し
+    const bar=(no,s,p0,p1,y,d,o={})=>{const a=px(p0),z=d-.8*g;cell('',p0,p1,y,d,{bg:HD});fill(a+.4*g,y+.4*g,z,z,'#000');put(String(no),a+.4*g,y+.4*g,z,z,{al:'center',c:'#fff',b:1,mm:z*.78/g,pad:0,min:1});put(s,a+d,y,px(p1)-a-d,d,{b:1,mm:3.1,...o})},dark=(s,p0,p1,y,d,mm)=>ce(s,p0,p1,y,d,{bg:'#000',c:'#fff',b:1,mm});
+    let y=YT;
     // 見出しと確認印
-    const st=8*g,r1=5*g;put('工事打合せ・安全指示・安全日誌',px(0),y,430*pw,st,{mm:6,b:1,pad:0});put(`〈令和${yy4-2018}年${mm4}月度〉${pages>1?`　${pg+1}／${pages}枚`:''}`,px(440),y,250*pw,st,{mm:3.7,al:'center'});if(DB.sample)put('見本（すべて架空の内容）',px(680),y,190*pw,st,{mm:3.7});
-    C.stamps.forEach((t,i,L)=>{const e=[873,946,1015,1098,1169,1236],a=e[i],b=e[i+1];if(b){ce(t,a,b,y,3.4*g,{mm:t.length>5?1.9:2.4});ce(t==='担当'?C.staff:ex?['見本 京子','見本 一郎','','見本 次郎','見本 京子'][i]:'',a,b,y+3.4*g,st+r1*2-3.4*g,{mm:3.1,c:ex&&t!=='担当'?INK.e:'#000'})}});y+=st;
+    const st=8*g,r1=4.8*g;fill(px(0),y,88*pw,st-.8*g,'#000');put('日誌',px(0),y,88*pw,st-.8*g,{al:'center',c:'#fff',mm:5.4,b:1,pad:0});put('工事打合せ・安全指示・安全日誌',px(94),y,370*pw,st-.8*g,{mm:5.4,b:1,pad:0});put(`〈令和${yy4-2018}年${mm4}月度〉${pages>1?`　${pg+1}／${pages}枚`:''}`,px(468),y,220*pw,st,{mm:3.4,al:'center'});if(DB.sample)put('見本（すべて架空の内容）',px(690),y,180*pw,st,{mm:3});
+    C.stamps.forEach((t,i,L)=>{const e=[873,946,1015,1098,1169,1236],a=e[i],b=e[i+1];if(b){ce(t,a,b,y,3.4*g,{mm:t.length>5?1.9:2.4,bg:HD});ce(t==='担当'?C.staff:ex?['見本 京子','見本 一郎','','見本 次郎','見本 京子'][i]:'',a,b,y+3.4*g,st+r1*2-3.4*g,{mm:3.1,c:ex&&t!=='担当'?INK.e:'#000'})}});box(px(873),y,363*pw,st+r1*2,.5);y+=st;const yh=y;
     const bg={bg:HD,mm:2.8};
     ce('作業日',0,110,y,r1,bg);ce(jdate(dt),110,385,y,r1,{mm:4,b:1});ce('天候',385,440,y,r1,bg);ce(q.weather,440,599,y,r1,{mm:3.3,c:INK.g});ce('現場名',599,654,y,r1,bg);ce(C.site,654,873,y,r1,{mm:3.1,b:1});y+=r1;
     ce('巡視時間',0,110,y,r1,bg);ce(`午前　${q.am||'　　：　　'}`,110,385,y,r1,{mm:3.4,c:q.am?INK.g:'#000'});ce(`午後　${q.pm||'　　：　　'}`,385,599,y,r1,{mm:3.4,c:q.pm?INK.g:'#000'});ce('巡視者',599,654,y,r1,bg);ce(q.by||'',654,873,y,r1,{mm:3.1,c:INK.g});y+=r1;
-    const fh=3.4*g;ce('重点対策',0,110,y,fh*2,{b:1,bg:HD,mm:3.2});C.focus.slice(0,6).forEach((t,i)=>cell(t,[110,505,875][i%3],[505,875,1236][i%3],y+(i>2?fh:0),fh,{mm:2.35,min:1.6}));y+=fh*2;
-    put('実施の状況は、作業のあと、協力会社の責任者が働いた人数と、不具合・事故がないことを確かめて報告する',px(0),y,(ex?690:1100)*pw,3*g,{mm:2.1,pad:0});if(ex)[['青：職長（スマホ入力）',INK.s],['緑：自動の危険予知',INK.a],['赤：元請が記入',INK.g],['黒：自動・固定','#000'],['グレー：手書きの記入例',INK.e]].forEach(([t,c],i)=>put(t,px(700+i*107),y,107*pw,3*g,{mm:2.1,c,b:1}));y+=3.1*g;
+    const fh=3.4*g;dark('重点対策',0,110,y,fh*2,3.4);C.focus.slice(0,6).forEach((t,i)=>cell(t,[110,505,875][i%3],[505,875,1236][i%3],y+(i>2?fh:0),fh,{mm:2.35,min:1.6}));box(px(0),yh,873*pw,r1*2,.5);box(px(0),y,TW,fh*2,.5);y+=fh*2+1*g;
     // 作業の表
     const yT=y,H1=3.8*g,H2=4*g,H3=5.6*g,HH=H1+H2+H3,cs=[0,109,133,385,440,476,503,598,625,653,985,1015,1053,1110,1145,1192,1236],R0=y+H1,RH=H2+H3;
-    ce('協力会社名\n（担当職長）',0,109,y,HH,{mm:3,bg:HD});ce(`${sdate(dt)}の作業予定・打合せ事項`,109,1053,y,H1,{b:1,mm:3.3,bg:HD});
+    ce('協力会社名\n（担当職長）',0,109,y,HH,{mm:3,bg:HD});bar(1,`${sdate(dt)}の作業予定・打合せ事項`,109,1053,y,H1);
     [['№',1],['作　業　名\n（場所・内容・使う機械）',2],['当てはまる\n決まり番号',3],['予定\n人員',4],['手順\n区分',5],['必要資格\n（持っている人）',6],['火気\n使用',7]].forEach(([t,i])=>ce(t,cs[i],cs[i+1],R0,RH,{mm:i===6?2.5:2.9,bg:HD}));
     ce('予 測 災 害 及 び 安 全 指 示 事 項',625,1015,R0,H2,{b:1,mm:3.2,bg:HD});ce('決まり\n番号',625,653,R0+H2,H3,{mm:2.2,bg:HD});cell('上：予測される災害（【　】が危ない所）\n下：→ 安全の指示（朝礼で発表する）',653,985,R0+H2,H3,{mm:2.4,bg:HD});ce('評価',985,1015,R0+H2,H3,{mm:2.6,bg:HD});ce('担当\n職員',1015,1053,R0,RH,{mm:2.6,bg:HD});
     ce('協力会社\n責任者\nサイン',1053,1110,y,HH,{mm:2.7,bg:HD});ce('作業後の確認',1110,1236,y,H1+2.2*g,{mm:2.9,bg:HD});{const a=y+H1+2.2*g,b=HH-H1-2.2*g;ce('稼働\n人員',1110,1145,a,b,{mm:2.7,bg:HD});ce('退場確認',1145,1192,a,b/2,{mm:2.3,bg:HD});ce('足場点検',1145,1192,a+b/2,b/2,{mm:2.3,bg:HD});ce('実施\n状況',1192,1236,a,b,{mm:2.7,bg:HD})}
     y+=HH;
-    const SUM=4*g,NX=5.7*g,BH=66*g,RU=3.5*g,rowsH=h-5*U-(3*g+RU*2+BH+NX*2+SUM)-y,rh=rowsH/per,P=J.slice(pg*per,pg*per+per);
+    const SUM=4*g,NX=5.7*g,BH=(big?66:60)*g,RU=3.5*g,rowsH=h-7-(3*g+RU*2+BH+NX*2+SUM)-y,rh=rowsH/per,P=J.slice(pg*per,pg*per+per),rules=[];   // rules＝作業の区切りの線
     // 決まり番号は、番号が一番多い作業に合わせて、全部の行を同じ大きさにする
     const nc=Math.max(3,...J.map(j=>Math.ceil(ruleNos(j).length/2))),nmm=Math.min(3.2,((cs[4]-cs[3])*pw/g-.6)/nc);
-    for(let i=0;i<per;i++){const j=P[i],hf=rh/2,B=INK.s,c=(k,s,o={})=>ce(s,cs[k],cs[k+1],y,rh,{c:B,mm:3,...o});
+    for(let i=0;i<per;i++){if(i)rules.push(y);const j=P[i],hf=rh/2,B=INK.s,c=(k,s,o={})=>ce(s,cs[k],cs[k+1],y,rh,{c:B,mm:3,...o});
       if(!j){for(let k=0;k<16;k++)if(![8,9,14].includes(k))ce('',cs[k],cs[k+1],y,rh);for(const k of[8,9,14]){ce('',cs[k],cs[k+1],y,hf);ce('',cs[k],cs[k+1],y+hf,hf)}y+=rh;continue}
       const e=DB.ends[key(dt,j.co)],first=P.findIndex(z=>norm(z.co)===norm(j.co))===i,R=hz(j)[0],nm=ruleNos(j);
       c(0,`${first?j.co:'〃'}\n（ ${j.boss} ）`,{mm:3.1});c(1,String(pg*per+i+1),{c:'#000',mm:3.2});
       c(2,'');put(j.name,px(cs[2]),y,(cs[3]-cs[2])*pw,rh*.4,{al:'center',c:B,mm:3.3,b:1});put(`${j.place}：${j.detail}${j.machine?`　［${j.machine}］`:''}`,px(cs[2]),y+rh*.37,(cs[3]-cs[2])*pw,rh*.63,{c:B,mm:2.4,min:1.6,al:'center'});
       c(3,nm.replace(new RegExp(`(.{${nc}})(?=.)`,'g'),'$1\n'),{c:INK.a,mm:nmm,pad:.2,min:1.5});c(4,j.dup?`(${j.n})`:j.n,{mm:4});c(5,j.kind[0],{mm:3.4,b:j.kind==='変更'});c(6,j.quals.length?`${j.quals.map(z=>C.short[z]||z).join('・')}\n（${j.leader||'　　'}）`:'-',{mm:2.6,min:1.5});c(7,j.fire?'有':'無',{mm:3.4,b:j.fire});
-      const cr=R?colR(R):INK.g;ce(R?maru(R.a):'',625,653,y,hf,{c:cr,mm:nmm});ce(R?maru(R.b):'',625,653,y+hf,hf,{c:cr,mm:nmm});cell(R?R.h:'※予測なし（手で記入）',653,985,y,hf,{c:cr,mm:3.3});cell(R?`→${R.m}`:'',653,985,y+hf,hf,{c:cr,mm:3.3});c(10,R?pri(R):'',{c:cr,mm:3.8,b:R&&pri(R)>3});
+      const cr=R?colR(R):INK.g;ce(R?maru(R.a):'',625,653,y,hf,{c:cr,mm:nmm});ce(R?maru(R.b):'',625,653,y+hf,hf,{c:cr,mm:nmm});cell(R?R.h:'※予測なし（手で記入）',653,985,y,hf,{c:cr,mm:3.3});cell(R?`→${R.m}`:'',653,985,y+hf,hf,{c:cr,mm:3.3});c(10,'');if(R)P0.badge((px(cs[10])+px(cs[11]))/2,y,rh,pri(R),cr,0,g);
       c(11,C.staff.split(/[\s　]/)[0],{c:'#000',mm:2.9});c(12,e?e.sign:'',{mm:e?.sign.length>4?2.5:3});c(13,e?first?e.n:`(${e.n})`:'',{mm:4});ce(e?e.exit==='全員の退場を確かめた'?'○':'×':'',1145,1192,y,hf,{c:B,mm:3});ce(e?e.scaf==='点検した'?'○':'-':'',1145,1192,y+hf,hf,{c:B,mm:3});
       c(15,e&&!first&&e.trouble==='あった'?'〃':e?e.trouble==='あった'?`報告あり\n${e.troubleText}`:e.did==='指示どおりにした'?'指示通り\n実施':`変更\n${e.didText}`:'',{mm:2.5,min:1.4,b:e?.trouble==='あった'});y+=rh}
-    const E=cos(dt).map(c=>DB.ends[key(dt,c)]);ce('人員　計',0,385,y,SUM,{b:1,mm:3.2});ce('予定',385,440,y,SUM,{mm:2.6});ce(heads(J),440,476,y,SUM,{mm:3.8,b:1});cell('（　）は、ほかの作業と同じ人。合計に入れない',476,1053,y,SUM,{mm:2.4});ce('稼働',1053,1110,y,SUM,{mm:2.6});ce(E.some(Boolean)?E.reduce((s,e)=>s+(e?.n||0),0):'',1110,1145,y,SUM,{mm:3.8,b:1});cell(E.some(Boolean)&&!E.every(Boolean)?'未報告の会社あり':'',1145,1236,y,SUM,{mm:2.2,c:INK.g});y+=SUM;
+    const yS=y,E=cos(dt).map(c=>DB.ends[key(dt,c)]);ce('人員　計',0,385,y,SUM,{b:1,mm:3.2});ce('予定',385,440,y,SUM,{mm:2.6});ce(heads(J),440,476,y,SUM,{mm:3.8,b:1});cell('（　）は、ほかの作業と同じ人。合計に入れない',476,1053,y,SUM,{mm:2.4});ce('稼働',1053,1110,y,SUM,{mm:2.6});ce(E.some(Boolean)?E.reduce((s,e)=>s+(e?.n||0),0):'',1110,1145,y,SUM,{mm:3.8,b:1});cell(E.some(Boolean)&&!E.every(Boolean)?'未報告の会社あり':'',1145,1236,y,SUM,{mm:2.2,c:INK.g});y+=SUM;
     [1,2].forEach(n=>{const d2=add(dt,n),J2=jobs(d2),V2=deliveries(d2),s=sdate(d2);ce(n===1?'翌日':'翌々日',0,38,y,NX,{b:1,mm:2.3,bg:HD});ce(s,38,133,y,NX,{b:1,mm:2.6});
       cell(`【作業】${J2.map(j=>`${j.co} ${j.name} ${j.n}人`).join('／')||'まだ入っていない'}`,133,625,y,NX,{mm:2.4,min:1.5,c:INK.s});cell(`【搬出入】${V2.map(d=>`${d.hit?'▲':''}${d.from}〜${d.to} ${d.co} ${d.io} ${d.mat} ${d.car}×${d.count}`).join('／')||'なし'}`,625,1236,y,NX,{mm:2.4,min:1.5,c:INK.s});y+=NX});
-    box(px(0),yT,TW,y-yT,.5);
+    for(const v of rules)P0.line(px(0),v,px(1236),v,.3,'#444');for(const v of[yT+HH,yS,yS+SUM])P0.line(px(0),v,px(1236),v,.4,'#000');box(px(0),yT,TW,y-yT,.5);
     // 下の段：左=搬出入の時刻表、中=朝礼の指示伝達、右=巡視の記録
     const y0=y,hh=3.8*g,[ha,hb]=C.hours,ns=(hb-ha)*2,sh=(BH-hh)/ns,ty=t=>y0+hh+(t-ha*60)/30*sh;
-    ce('時刻',0,72,y,hh,{b:1,mm:3,bg:HD});ce('搬出入予定（何時から何時まで）',72,283,y,hh,{b:1,mm:2.9,bg:HD});ce('時間が重なる搬出入',283,475,y,hh,{mm:2.8,bg:HD});
+    bar(2,'搬出入の予定（何時から何時まで）',0,283,y,hh,{mm:2.9});ce('時間が重なる搬出入',283,475,y,hh,{mm:2.8,bg:HD});
     for(let i=0;i<ns;i++){const yy=y0+hh+i*sh;if(i%2===0)ce(`${ha+i/2}時`,0,35,yy,sh*2,{b:1,mm:3});ce(i%2?':30':':00',35,72,yy,sh,{mm:2.4});box(px(72),yy,211*pw,sh,.1);box(px(283),yy,192*pw,sh,.1)}
     const lanes=[];for(const d of D){let l=lanes.findIndex(e=>e<=d.a);if(l<0)l=lanes.length;lanes[l]=d.b;d.l=l}const nl=Math.max(1,lanes.length-1);
     for(const d of D){const a=d.l?px(283)+(d.l-1)*192*pw/nl:px(72),c=d.l?192*pw/nl:211*pw,b=ty(d.a),e=(d.b-d.a)/30*sh;fill(a,b,c,e,d.hit?INK.w:INK.d);box(a,b,c,e,.2);put(`${d.hit?'▲':''}${d.from}〜${d.to} ${d.co}${e>sh*1.5?'\n　':' '}${d.io} ${d.mat} ${d.car}×${d.count}`,a,b,c,e,{mm:2.7,min:1.35,b:d.hit,c:INK.s,top:e>sh*2.5})}
-    const FX=3*4.7*g+3.6*g,MH=7.6*g,TH=BH-hh-FX-MH;ce('朝礼時の指示伝達',475,873,y0,hh,{b:1,mm:3.3,bg:HD});box(px(475),y0+hh,398*pw,TH);
+    const FX=3*4.3*g+3.6*g,MH=7*g,TH=BH-hh-FX-MH;bar(3,'朝礼時の指示伝達',475,873,y0,hh);box(px(475),y0+hh,398*pw,TH);
     const pl=C.places.map(p=>[p,[...new Set(J.filter(j=>j.place===p).map(j=>j.co))]]).filter(z=>z[1].length>1).map(([p,L])=>`${p}（${L.join('・')}）`),ad=[...clashes(dt).filter(t=>t.includes('搬出入')),pl.length&&`▲ 場所の重なり：${pl.join('、')}`,q.adj&&`【調整】${q.adj}`,q.tell&&`【連絡】${q.tell}`].filter(Boolean),ls=2.95*g,ah=Math.min(TH*.4,ad.reduce((s,t)=>s+wrap(t,2.3*g,398*pw-1.2).length,0)*ls+(ad.length?.4:0));put(ad.join('\n'),px(475),y0+hh,398*pw,ah,{mm:2.4,min:1.6,c:INK.g,top:1});
     // 全部の作業が入るように、1作業あたりの数を減らしていく（1つだけのときは1行に詰める）
     const say2=r=>`${maru(r.a)}${r.h} → ${r.m}`,mk=n=>P.flatMap((j,i)=>{const L=hz(j).slice(1,1+n),no=pg*per+i+1;return!L.length?[]:n===1?[`${no}　${say2(L[0])}`]:[`${no} ${j.co}（${j.name}）`,...L.map(r=>`　${say2(r)}`)]}),room=Math.floor((TH-ah)/(1.9*g*1.25));let nr=C.diaryRisks;while(nr>1&&mk(nr).length>room)nr--;
     put([...mk(nr),'※ほかの危険は「朝礼メモ」に全部あります'].join('\n'),px(475),y0+hh+ah,398*pw,TH-ah,{mm:2.5,min:1.75,c:INK.a,top:1,more:'※枠に入りきらない分は「朝礼メモ」に全部あります'});
-    let yy=y0+hh+TH;ce('要是正、指示、注意事項',475,727,yy,3.6*g,{mm:2.7,bg:HD});ce('指示相手',727,801,yy,3.6*g,{mm:2.7,bg:HD});ce('確認',801,873,yy,3.6*g,{mm:2.7,bg:HD});yy+=3.6*g;for(let i=0;i<3;i++){const z=q.fixes[i],o={mm:2.9,min:1.5,c:INK.g};cell(z?.what,475,727,yy,4.7*g,o);ce(z?.who,727,801,yy,4.7*g,o);ce(z?z.done?'済':'まだ':'',801,873,yy,4.7*g,o);yy+=4.7*g}
+    let yy=y0+hh+TH;bar(4,'要是正・指示・注意事項',475,727,yy,3.6*g,{mm:2.7});ce('指示相手',727,801,yy,3.6*g,{mm:2.7,bg:HD});ce('確認',801,873,yy,3.6*g,{mm:2.7,bg:HD});yy+=3.6*g;for(let i=0;i<3;i++){const z=q.fixes[i],o={mm:2.9,min:1.5,c:INK.g};cell(z?.what,475,727,yy,4.3*g,o);ce(z?.who,727,801,yy,4.3*g,o);ce(z?z.done?'済':'まだ':'',801,873,yy,4.3*g,o);yy+=4.3*g}
     ce('統括管理\n記録',475,534,yy,MH,{mm:2.7,bg:HD});cell(q.memo,534,873,yy,MH,{mm:3,min:1.6,c:INK.g});
-    ce('巡視記録　良好○　要是正×　該当無／',873,1236,y0,hh,{b:1,mm:3.1,bg:HD});const G=C.patrol.map(p=>p[1].length),N=G.reduce((s,n)=>s+n,0);let hN=0,cut=0;while(cut<G.length&&hN<N/2)hN+=G[cut++];const pr=(BH-hh-MH)/Math.max(hN,N-hN);let k=0,py=y0+hh;C.patrol.forEach(([t,L],gi)=>{if(gi===cut)py=y0+hh;const rt=gi>=cut,[a,b,c,d]=rt?[1056,1097,1200,1236]:[873,918,1020,1056];ce(t,a,b,py,pr*L.length,{mm:2.5,min:1.5});for(const s of L){const m=q.marks[k++];cell(s,b,c,py,pr,{mm:2.55,min:1.5});ce(m,c,d,py,pr,{mm:3.2,c:INK.g,b:m==='×'});py+=pr}});
+    bar(5,'巡視記録　良好○　要是正×　該当無／',873,1236,y0,hh,{mm:2.9});const G=C.patrol.map(p=>p[1].length),N=G.reduce((s,n)=>s+n,0);let hN=0,cut=0;while(cut<G.length&&hN<N/2)hN+=G[cut++];const pr=(BH-hh-MH)/Math.max(hN,N-hN);let k=0,py=y0+hh;C.patrol.forEach(([t,L],gi)=>{if(gi===cut)py=y0+hh;const rt=gi>=cut,[a,b,c,d]=rt?[1056,1097,1200,1236]:[873,918,1020,1056];ce(t,a,b,py,pr*L.length,{mm:2.5,min:1.5});for(const s of L){const m=q.marks[k++];cell(s,b,c,py,pr,{mm:2.55,min:1.5});ce(m,c,d,py,pr,{mm:3.2,c:INK.g,b:m==='×'});py+=pr}});
     ce('その他',873,918,y0+BH-MH,MH,{mm:2.6});cell(q.other,918,1236,y0+BH-MH,MH,{mm:2.8,min:1.6,c:INK.g});box(px(0),y0,475*pw,BH,.5);box(px(475),y0,398*pw,BH,.5);box(px(873),y0,363*pw,BH,.5);y=y0+BH;
     // 安全の決まり
-    ce(C.rulesName,0,110,y,RU*2,{mm:3,b:1,bg:HD});const n5=Math.ceil(C.rules.length/2),rw=1126/n5;C.rules.forEach((r,i)=>cell(`${maru(i+1)} ${r}`,110+(i%n5)*rw,110+(i%n5+1)*rw,y+(i<n5?0:RU),RU,{mm:2.5,min:1.5}));box(px(0),y,TW,RU*2,.5);y+=RU*2;
-    put(`評価＝けがの重さ（1〜3）＋起こりやすさ（1〜3）−1。${[5,4,3,2,1].map(n=>`${n}：${C.priority[n-1]}`).join('　')}`,px(0),y+.2,TW,3*g,{mm:2.1,pad:0});
+    dark(C.rulesName,0,110,y,RU*2,3.2);const n5=Math.ceil(C.rules.length/2),rw=1126/n5;C.rules.forEach((r,i)=>cell(`${maru(i+1)} ${r}`,110+(i%n5)*rw,110+(i%n5+1)*rw,y+(i<n5?0:RU),RU,{mm:2.5,min:1.5}));box(px(0),y,TW,RU*2,.5);y+=RU*2;
+    put(`評価＝けがの重さ（1〜3）＋起こりやすさ（1〜3）−1。${[5,4,3,2,1].map(n=>`${n}：${C.priority[n-1]}`).join('　')}`,px(0),y+.2,660*pw,3*g,{mm:2.1,pad:0});
+    if(ex)[['青：職長（スマホ入力）',INK.s],['緑：自動の危険予知',INK.a],['赤：元請が記入',INK.g],['黒：自動・固定','#000'],['グレー：手書きの記入例',INK.e]].forEach(([t,c],i)=>put(t,px(690+i*110),y+.2,110*pw,3*g,{mm:2.1,c}));
+    else put('作業のあと、協力会社の責任者が、働いた人数と、不具合・事故がないことを確かめて報告する',px(664),y+.2,572*pw,3*g,{mm:2.1,pad:0,al:'right'});
+    P0.sample();
   }
   return out;
 }
