@@ -554,7 +554,7 @@ V.g=()=>{
   <div class="row">${btn('adj','調整と、朝礼伝達事項を書く','s')}</div>
   ${J.length?`<h2>紙を出す</h2><div class="row">${btn('memo','朝礼メモ','s')}${isD()?'':btn('kyk','KYK用紙・安全ミーティング報告書（全社分）','s')}${past?btn('fix','巡視の記録を書く','s'):''}${btn('diary','安全日誌','s '+(past?'go':''))}</div>${DB.sample?`<p style="margin-top:18px"><strong>記入例</strong>　手で書く所に、グレーで仮の内容を入れてあります。</p><div class="row">${btn('ex','朝礼メモの記入例','s','data-d="memo"')}${!isD()?btn('ex','KYK用紙の記入例','s','data-d="kyk"'):''}${btn('ex','安全日誌の記入例','s','data-d="diary"')}</div>`:''}`:''}
   ${dt===day(0)&&J.length?`<h2>${isD()?'実際の人数':'KYK用紙の受け取り'}</h2>${isD()?'':'<p>作業が終わったら、職長が用紙を持って来ます。職員がサインして、人数を入れてください。</p>'}<div class="row">${cos(dt).map(c=>btn('endco',`${esc(c)}　${DB.ends[key(dt,c)]?'入力ずみ（直す）':isD()?'を入れる':'を受け取る'}`,'s',`data-co="${esc(c)}"`)).join('')}</div>`:''}
-  <h2>作業と危険予知</h2>${J.length?aiBtn():''}${J.map((j,i)=>`<div class="card"><h3>${i+1}. ${esc(j.name)}</h3><p>${esc(j.co)}（${esc(j.boss)}）　${j.n}人　${j.kind}${j.fire?'　火気':''}</p>${risks(j)}<p class="${hzOK(j)?'':'err'}">${hzOK(j)?'元請が決めました。':'まだ決めていません。'}</p><details><summary>${isD()?'入れた内容を見る':'職長が入れた内容を見る'}</summary>${jobSum(j)}</details><div class="row">${btn('hz','危険予知を直す・決める','s',`data-id="${j.id}"`)}</div>${use==='all'&&dt>day(0)?`<button class="x" data-a="off" data-id="${j.id}">中止になったので外す</button>`:''}${isD()?`<div class="row two">${btn('edit','直す','s',`data-id="${j.id}"`)}${btn('off','取り消す','s',`data-id="${j.id}"`)}</div>${dt<day(2)?`<div class="row">${btn('copy','次の日も同じ作業をする','s',`data-id="${j.id}"`)}</div>`:''}`:''}</div>`).join('')||'<p>まだ入っていません。</p>'}
+  <h2>作業と危険予知</h2>${J.length?aiBtn():''}${J.map((j,i)=>`<div class="card"><h3>${i+1}. ${esc(j.name)}</h3><p>${esc(j.co)}（${esc(j.boss)}）　${j.n}人　${j.kind}${j.fire?'　火気':''}</p><p><small>${aiOK(j)?'AIの危険予知':'アプリの予測'}</small></p>${risks(j)}<p class="${hzOK(j)?'':'err'}">${hzOK(j)?'元請が決めました。':'まだ決めていません。'}</p><details><summary>${isD()?'入れた内容を見る':'職長が入れた内容を見る'}</summary>${jobSum(j)}</details><div class="row">${btn('hz','危険予知を直す・決める','s',`data-id="${j.id}"`)}</div>${use==='all'&&dt>day(0)?`<button class="x" data-a="off" data-id="${j.id}">中止になったので外す</button>`:''}${isD()?`<div class="row two">${btn('edit','直す','s',`data-id="${j.id}"`)}${btn('off','取り消す','s',`data-id="${j.id}"`)}</div>${dt<day(2)?`<div class="row">${btn('copy','次の日も同じ作業をする','s',`data-id="${j.id}"`)}</div>`:''}`:''}</div>`).join('')||'<p>まだ入っていません。</p>'}
   ${isD()?'':C.companies.filter(c=>DB.none[key(dt,c)]&&!ofCo(dt,c).length).map(c=>`<p>${esc(c)}：作業なし</p>`).join('')}
   ${isD()?'':DB.jobs.filter(j=>j.date===dt&&j.off).map(j=>`<p>中止：${esc(j.co)}「${esc(j.name)}」</p>`).join('')}`};
 
@@ -584,13 +584,16 @@ let AI=null,aiBusy=false,aiMsg='',aiSt=typeof window.claude?.use==='function'?'w
 (async()=>{try{AI=await window.claude?.use('sample')||null}catch{}if(aiSt!=='off')aiSt=AI?'ok':'no';if(aiSt!=='off'&&['g','s','hzall',''].includes(view[0]))redraw()})();
 const aiCan=()=>!!AI||!isK();
 const aiNow=()=>!isK()?aiJobs():view[0]==='hzall'?todo():ofCo(gDate,me.co);
+// アプリの予測のうち、命にかかわるものをAIにも渡して、もれを防ぐ
+const mustAsk=L=>{const t=L.map(j=>[aiCode(j),predict({...j,ai:null}).filter(x=>x.s===3).map(x=>x.h).join('、')]).filter(x=>x[1]);return t.length?`\n・次は、別の方法で見つけた命にかかわる危険。作業の内容に合うものは必ず入れる（同じ意味のものは1つにまとめる）。合わないものは入れない。\n${t.map(([c,h])=>`　記号 ${c}：${h}`).join('\n')}`:''};
 const aiAskJ=L=>aiAsk(L).split('【答え方】')[0]+`【答え方】
 JSONだけを返す。形は {"works":[{"code":"記号","risks":[{"danger":"予測される危険","action":"安全対策","severity":3,"likelihood":2}]}]}
 ・作業ごとに、危険を5〜8個。いちばん大事な危険を最初に置き、大事な順に並べる。
 ・danger は「【作業や物】による〜」の形で18字以内。action は、すぐできる具体的なことを2つまで、24字以内。どちらも、現場で使う安全用語の体言止めで書く（例：【重機旋回】による接触・巻き込まれ／旋回範囲の立入禁止、合図者の配置）。
 ・severity は 1＝軽いけが 2＝休むけが 3＝命の危険。likelihood は 1＝ほとんどない 2＝ある 3＝高い。
 ・likelihood は、対策をする前の状態で見て、この作業の危険どうしを比べて差を付ける。3＝作業中ずっと、または何度もさらされる。2＝一部の時間だけさらされる。1＝いくつかの悪い条件が重なったときだけ起こる。全部を同じ数字にしない。
-・作業の内容に合ったものだけにする。分からないことを、事実のように書かない。`;
+・作業の内容に合ったものだけにする。分からないことを、事実のように書かない。
+・「安全帯」とは書かず「フルハーネス」と書く。${mustAsk(L)}`;
 const aiOne=(L=aiNow(),n='')=>{const done=L.length&&L.every(aiOK),wait=aiSt==='wait',here=!isK()||n===''||day(+n)===gDate;
   if(aiSt==='no')return'<div class="note"><strong>今はAIにつながりません</strong><p>ページを読み込み直すと、つながることがあります。今出ている予測のままでも、用紙は出せます。</p></div>';
   return`<div class="note"><strong>${done?'AIの危険予知が入っています':'AIが、見落としやすい危険まで探します'}</strong><p>作業の内容だけをAIに送ります。会社名と職長の名前は送りません。</p><div class="row">${btn('aigo',wait?'AIを準備しています…':aiBusy&&here?'AIが考えています。このままお待ちください…':done?'AIにもう一度聞く':'AIで危険予知をする',aiBusy||done||wait?'s':'go',(aiBusy||wait?'disabled ':'')+(n===''?'':`data-n="${n}"`))}</div>${aiMsg&&here?`<p class="err" role="status">${esc(aiMsg)}</p>`:''}</div>`};
@@ -604,14 +607,14 @@ V.ai=()=>{const L=aiJobs();return`<h2 tabindex="-1">AIに危険予知を聞く</
   <h3 style="margin-top:22px">3. 返ってきた表を、全部ここに貼る</h3><p>Excelで返ってきたときは、開いて全部選んで（Ctrl＋A、Ctrl＋C）貼ってください。</p><textarea id="i-text" data-p="text" rows="7" aria-label="返ってきた表">${esc(draft.text)}</textarea>${err(aiLeft())}
   <div class="nav">${btn('airead','この答えを入れる','go')}${btn('back','やめる')}</div>`};
 // AIの答えを、作業に入れる
-function aiTake(t,L=aiNow()){const {got,bad,named}=aiRead(t);let n=0,old=0;
+function aiTake(t,L=aiNow()){t=t.replace(/安全帯/g,'フルハーネス');const {got,bad,named}=aiRead(t);let n=0,old=0;
     for(const[j,list]of got){if(!named.has(j)&&DB.ask?.[j.id]&&DB.ask[j.id]!==sigJ(j)){old++;continue}j.ai={sig:sigJ(j),list};const own=j.hz?.list.filter(r=>r.src!=='a')||[];j.hz=own.length?{sig:'',list:[...own,...list]}:null;n++}
     const miss=L.filter(j=>!got.has(j)).length;msg=[`${n}作業に、AIの危険予知を入れました。読み合わせて、直してから決めてください。`,miss&&`答えがなかった作業が${miss}つあります。`,old&&`聞いたあとで内容が変わった作業が${old}つあります。もう一度聞いてください。`,bad.length&&'今の予定にない作業の答えは、入れていません。'].filter(Boolean).join('');}
 const aiLeft=()=>!draft.text.trim()?['AIの答えを貼ってください']:aiRead(draft.text).got.size?[]:['今の予定に合う作業が見つかりません。表を、見出しから最後の行まで全部コピーして貼ってください'];
 const todo=()=>jobs(gDate).filter(j=>isK()?norm(j.co)===norm(me.co)&&!hzOK(j):(!j.hz||!j.hz.sig)&&merged(j).length);
 V.hzall=()=>`<h2 tabindex="-1">${isK()?'危険と対策を読み合わせる':'危険予知をまとめて確かめる'}</h2><p>${jdate(gDate)}</p><p>${isK()?`よければ、下のボタンで用紙を出してください。用紙には、作業全部の中から大事な順に${perSheet()}つまで入ります。`:'昼礼で読み合わせて、よければ下のボタンで決めてください。直したい作業は、1つずつ開けます。'}</p>
   ${AI||isK()&&aiSt!=='off'?aiOne():aiCan()&&todo().some(j=>!aiOK(j))?`<div class="note"><strong>まだAIに聞いていない作業があります</strong><p>今出ているのは、言葉に合わせて選んだ簡易の予測です。AIに聞くと、見落としやすい危険まで出ます。</p>${aiBtn()}</div>`:''}
-  ${todo().map(j=>{const L=merged(j);return`<div class="card"><h3>${esc(j.name)}</h3><p><small>${aiOK(j)?'AIの危険予知':isK()&&!AI?'アプリの予測':'簡易の予測'}</small></p>${isK()?'':`<p>${esc(j.co)}</p>`}<p>${esc(j.detail)}</p>${L.length?risks(j,L):'<p class="err">この作業は、危険を予測できませんでした。下のボタンから書いてください。</p>'}<div class="row">${btn('hz',L.length?'この作業を直す':'危険と対策を書く','s',`data-id="${j.id}"`)}</div></div>`}).join('')}
+  ${todo().map(j=>{const L=merged(j);return`<div class="card"><h3>${esc(j.name)}</h3><p><small>${aiOK(j)?'AIの危険予知':'アプリの予測'}</small></p>${isK()?'':`<p>${esc(j.co)}</p>`}<p>${esc(j.detail)}</p>${L.length?risks(j,L):'<p class="err">この作業は、危険を予測できませんでした。下のボタンから書いてください。</p>'}<div class="row">${btn('hz',L.length?'この作業を直す':'危険と対策を書く','s',`data-id="${j.id}"`)}</div></div>`}).join('')}
   <div class="nav">${todo().every(j=>merged(j).length)?btn('okall',isK()?'この内容で用紙を出す':'この内容で全部決める','go'):''}${btn('back','戻る')}</div>`;
 V.hz=id=>{const lv=(p,i,L)=>`<select id="${i}" data-p="${p}" data-num data-re>${L.map((t,n)=>`<option value="${n+1}" ${+val(p)===n+1?'selected':''}>${n+1} ${t}</option>`).join('')}</select>`,j=DB.jobs.find(x=>x.id===id);
   return`<h2 tabindex="-1">危険予知</h2><p>${esc(j.co)}　${sdate(j.date)}</p><div class="card"><h3>${esc(j.name)}</h3>${jobSum(j)}</div>${err(hzLeft())}
