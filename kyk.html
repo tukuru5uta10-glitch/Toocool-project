@@ -757,7 +757,7 @@ function diarySheet(dt,ex){
         put(at(1),b+.3,COL[1],h-.3,j.co,{f:2.7,b:1,...s});put(at(1),b+h,COL[1],h-.3,j.boss,{f:2.4,...s});
         put(at(2),b+.3,COL[2],h-.3,j.name,{f:2.9,b:1,...s});put(at(2),b+h-.1,COL[2],h,[j.detail,j.place,j.machine].filter(Boolean).join('／'),{min:1.6,...s});
         put(at(3),b,COL[3],rh,j.kind,{al:1,b:j.kind!=='継続',...s});if(j.fire)U.fill(at(4),b,COL[4],rh,INK.w);put(at(4),b,COL[4],rh,j.fire?'有':'無',{al:1,b:j.fire,...s});
-        if(diff)U.fill(at(6),b,COL[6],rh,INK.w);put(at(5),b,COL[5],rh,par(j.n)+'人',{al:1,H:1,b:1,...s});put(at(6),b,COL[6],rh,real==null?'　人':par(real)+'人',{al:real==null?2:1,H:real!=null,b:real!=null,c:real==null?'#000':INK.g});
+        if(diff)U.fill(at(6),b,COL[6],rh,INK.w);put(at(5),b,COL[5],rh,par(j.n)+'人',{al:1,b:1,...s});put(at(6),b,COL[6],rh,real==null?'　人':par(real)+'人',{al:real==null?2:1,b:real!=null,c:real==null?'#000':INK.g});
         if(j.quals.length){put(at(7),b+.4,COL[7],j.leader?h-.1:rh-.8,j.quals.map(z=>C.short[z]||z).join('・'),{f:2.7,min:1.5,b:1,...s});if(j.leader)put(at(7),b+h,COL[7],h-.3,j.leader,{f:2.4,min:1.5,...s})}else put(at(7),b,COL[7],rh,'なし',{f:2.4,...s});
         if(!R.length)put(at(8),b,COL[8],h,'※予測なし（手で書く）',{f:2.6,c:INK.g});
         R.slice(0,2).forEach((r,m)=>{const c=colR(r),o={f:m?2.4:2.7,b:!m,c};put(at(8),b+m*h,COL[8],h,r.h,o);put(at(9),b+m*h,COL[9],h,r.m,o);});if(R.length>1)U.line(at(8),b+h,X1,b+h,.12);
@@ -785,7 +785,7 @@ function diarySheet(dt,ex){
       for(const d of D){const a=d.l?TX+(d.l-1)*44/nl:T1,w=d.l?44/nl:TX-T1,b=ty(d.a),h=(d.b-d.a)/30*sh,free=!D.some(e=>e!==d&&e.l===d.l&&e.a>=d.b&&e.a<d.a+60)&&d.a+60<=hb*60,th=h<sh*1.5&&free?sh*2:h;if(th>h)U.fill(a,b,w,th,'#fff');U.fill(a,b,w,h,d.hit?INK.w:INK.d);U.rect(a,b,w,th,.2,THIN);put(a,b,w,th,`${d.hit?'▲':''}${d.from}〜${d.to} ${d.co}${th>sh*1.5?'\n':' '}${d.io} ${d.mat} ${d.car}×${d.count}`,{f:2.6,min:1.4,b:d.hit,c:INK.s})}
       U.rect(X0,z,A,BOT-z,.35);
       // 中：朝礼で伝えること、直すこと
-      const say=[...clashes(dt),q.adj&&`→ ${q.adj}`,q.tell&&`・${q.tell}`].filter(Boolean),MR=13;z=title(2,'朝礼伝達事項',XB,B,y,'ほかの危険は朝礼メモ',34);{const t=say.join('\n')||'作業間の重複なし。',av=BOT-MR-2-z;put(XB,z+.8,B,Math.min(av-.8,wrap(t,3.3,B-2).length*4.3+.4),t,{H:1,b:0,min:1.8,c:INK.g});U.rect(XB,z,B,av,.15,THIN)}
+      const say=[...clashes(dt),q.adj&&`→ ${q.adj}`,q.tell&&`・${q.tell}`].filter(Boolean),MR=13;z=title(2,'朝礼伝達事項',XB,B,y,'ほかの危険は朝礼メモ',34);{const t=say.join('\n')||'作業間の重複なし。',av=BOT-MR-2-z;put(XB,z+.8,B,Math.min(av-.8,wrap(t,2.5,B-2).length*3+.4),t,{min:1.6,c:INK.g});U.rect(XB,z,B,av,.15,THIN)}
       z=BOT-MR;U.fill(XB,z,B,3.6,HEAD);put(XB,z,B,3.6,'管理責任者記録',{b:1});put(XB,z+3.6,B,MR-3.6,q.memo,{min:1.5,c:INK.g});U.rect(XB,z,B,MR,.35);
       // 右：翌日と翌々日の予定、元請の記録
       z=y;const RH=30,nx=[1,2].map(m=>{const dd=add(dt,m);return cos(dd).map(c=>{const L=ofCo(dd,c),v=L.flatMap(j=>j.cars).reduce((t,k)=>t+ +k.count,0),t=`${c} ${heads(L)}人：${L.map(j=>j.name).join('、')}${v?`（車${v}台）`:''}`;return{t,h:wrap(t,2.5,CW-2).length*3+1.2}})}),need=nx.reduce((t,l)=>t+Math.max(4,l.reduce((k,v)=>k+v.h,0)),0),fit=Math.min(1,(BOT-y-RH-12)/need);
