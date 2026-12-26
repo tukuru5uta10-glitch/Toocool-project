@@ -181,6 +181,7 @@ const CONFIG = {
   short: {'車両系建設機械（解体用）':'車両系', '小型移動式クレーン':'小型クレーン', '移動式クレーン運転士':'クレーン運転士', '鉄骨の組立て等作業主任者':'鉄骨主任', '足場の組立て等作業主任者':'足場主任', '石綿作業主任者':'石綿主任', 'フルハーネス特別教育':'ハーネス'},
   // AIに渡す文に入れる、現場の情報。会社名と人の名前は書かない
   formMark: '商用版',                                // フォームのスクリプトの mark と同じにする。AIが、ほかの現場の回答シートを読まないための印
+  formSheet: '',                                     // 回答シートのID（アドレスの /d/ と /edit の間）。入れると、つながる場所では「フォームの予定を読みこむ」ボタンが出る
   siteInfo: ['木造2階建て住宅の解体工事。まわりは住宅地で、道が狭い。', '前の道路は通学路。朝と夕方は子どもと自転車が多い。', '電気・水道・ガスの切り離しは済んでいるが、残った配線や配管があるかもしれない。', '給水管の正確な位置は、まだ分かっていない。'],
   // 巡視で見る所。w の言葉が、その日の作業（作業名・内容・機械・場所・資格・車）にあるときだけ出る。w がない行は毎日出る。数の決まりはないので、足しても減らしてもよい（日誌に入るのは16まで）
   patrol: [
@@ -546,7 +547,7 @@ V.g=()=>{
   return`<h2 tabindex="-1">${isD()?'安全日誌を作る':'元請の画面'}</h2><div class="trio" style="margin-top:14px">${[0,1,2].map(n=>`<button class="btn s ${day(n)===dt?'go':''}" data-a="gday" data-n="${n}" aria-pressed="${day(n)===dt}">${rel(day(n))}</button>`).join('')}</div>
   <p class="date">${jdate(dt)}</p><p>${cos(dt).length}社　${J.length}作業　予定 ${heads(J)}人</p>
   ${isD()?`<div class="row">${btn('add',J.length?'もう1つ作業を入れる':'作業を入れる',J.length?'s':'s go',`data-n="${[0,1,2].find(n=>day(n)===dt)}"`)}</div>`:''}
-  ${use==='all'?`<div class="row">${btn('form','フォームの回答を入れる','s')}</div>`:''}
+  ${use==='all'?(MCP?`<div class="note"><strong>職長がフォームで入れた予定</strong><p>${shAt?`${shAt}に読みこみました。`:'ボタンを押すと、新しい予定と訂正が入ります。'}</p><div class="row">${btn('sheet',shBusy?'読みこんでいます…':'フォームの予定を読みこむ',shBusy?'s':'go',shBusy?'disabled':'')}</div>${shMsg?`<p class="err" role="status">${esc(shMsg)}</p>`:''}<div class="row">${btn('form','貼り付けて入れる','s')}</div></div>`:`<div class="row">${btn('form','フォームの回答を入れる','s')}</div>`):''}
   ${isD()&&!J.length?'<p>協力会社ごとに、作業を1つずつ入れてください。前の日に入れた作業は「次の日も同じ作業をする」で写せます。</p>':R.length?`<div class="odds stop"><strong>まだ終わっていないこと（${R.length}）</strong><ul>${R.map(li).join('')}</ul></div>`:'<div class="note"><strong>抜けも食い違いもありません。</strong></div>'}
   ${Y.length?`<div class="odds"><strong>確かめること（${Y.length}）</strong><ul>${Y.map(li).join('')}</ul></div>`:''}
   <h2>搬入出の時間</h2>${chart(dt)}${q.adj?`<div class="note"><strong>決めた調整</strong><p>${esc(q.adj)}</p></div>`:''}
@@ -561,7 +562,22 @@ V.form=()=>`<h2 tabindex="-1">フォームの回答を入れる</h2><p>職長が
   <ol style="padding-left:1.4em"><li>Googleドライブの「【${esc(C.formMark)}】作業予定の回答」を開き、下のタブで「${esc(C.formMark)}_回答_予定」を選ぶ</li><li>全部選んでコピーする（Ctrl＋A、Ctrl＋C）</li><li>下の欄に貼る（Ctrl＋V）。前に入れた分と重なってもかまいません</li></ol>
   <textarea id="i-text" data-p="text" rows="7" aria-label="フォームの回答">${esc(draft.text)}</textarea>${err(formLeft())}
   <div class="nav">${btn('formread','この回答を入れる','go')}${btn('back','やめる')}</div>`;
+// フォームの回答を、予定に入れる
+function formTake(t){const{jobs:L,bad}=formRead(t),from=day(-C.keepDays);let add=0,fixd=0,same=0;const old=[],far=[];
+    for(const o of L){if(o.date<from){old.push(o.date);continue}if(o.date>day(2))far.push(o.date);const j=DB.jobs.find(j=>j.date===o.date&&norm(j.co)===norm(o.co)&&norm(j.name)===norm(o.name));
+      if(!j){DB.jobs.push({...o,id:uid(),at:Date.now()+add++});}else{const a=[sigJ(j),j.n,j.dup,j.boss];if(j.ts&&j.ts!==o.ts)delete j.off;Object.assign(j,o);if(hash(a)!==hash([sigJ(j),j.n,j.dup,j.boss]))fixd++;else same++}delete DB.none[key(o.date,o.co)]}
+    // 入れた予定がある日の画面を開く。入らなかった予定は、理由を出す
+    const near=L.map(o=>o.date).filter(d=>d>=day(0)&&d<=day(2)).sort(),ds=a=>[...new Set(a)].map(jdate).join('、');if(near.length)gDate=near.find(d=>d>day(0))||near[0];
+    msg=(add?`新しい予定を${add}つ入れました。`:'新しく入った予定はありません。')+(fixd?`訂正が${fixd}つありました。`:'')+(same?`${same}つは、前に入れた予定と同じです。`:'')+(old.length?`作業日が古い予定が${old.length}つあり、入れませんでした（${ds(old)}）。フォームの作業日を確かめてください。`:'')+(far.length?`作業日が明後日より先の予定が${far.length}つあります（${ds(far)}）。その日が近づくと画面に出ます。`:'')+(bad?`読めない行が${bad}つありました。`:'')+(near.length?'次は、AIに危険予知を聞いてください。':'');}
 const formLeft=()=>!draft.text.trim()?['回答を貼ってください']:formRead(draft.text).jobs.length?[]:['「作業日」と「作業名」の見出しが見つかりません。見出しの行から全部コピーしてください'];
+// 回答シートを直接読む（Google Sheets のコネクタがつながる場所だけ。読むだけで、シートは変えない）
+let MCP=null,shBusy=false,shMsg='',shAt='';
+(async()=>{if(!C.formSheet)return;try{MCP=await window.claude?.use('mcp')||null}catch{}if(MCP&&view[0]==='g')redraw()})();
+// 返事の中から、表（行の並び）を探す
+function rowsOf(v,d=0){if(v==null||d>6)return null;if(typeof v==='string'){if(!/^\s*[\[{]/.test(v))return null;try{return rowsOf(JSON.parse(v),d+1)}catch{return null}}
+  if(typeof v!=='object')return null;if(Array.isArray(v)&&v.length&&v.every(Array.isArray))return v;for(const x of Object.values(v)){const f=rowsOf(x,d+1);if(f)return f}return null}
+const tsv=R=>{const n=Math.max(...R.map(x=>x.length));return R.map(x=>Array.from({length:n},(_,i)=>`"${String(x[i]??'').replace(/"/g,'""')}"`).join('\t')).join('\n')};
+const SHERR={needs_reauth:'Googleへのログインが切れています。Claudeの設定の「コネクタ」で、Google Sheets をつなぎ直してください。',server_not_connected:'Google Sheets がClaudeにつながっていません。Claudeの設定の「コネクタ」でつないでください。',approval_required:'読みこむ許可がありませんでした。もう一度押して、許可してください。',cancelled:'読みこむ許可がありませんでした。もう一度押して、許可してください。',tool_error:'回答シートを開けませんでした。Claudeにつないだ Google アカウントに、回答シートが共有されているか確かめてください。',rate_limited:'混み合っています。少し待って、もう一度押してください。'};
 // AIに聞く：文をコピーして、いつも使っているAIに貼り、答えを貼り戻す
 // ボタン1つで聞ける場所（window.claude がある所）では、その場で聞く。ない所では、KYK単品はアプリの予測だけ、ほかは貼り付け方式
 let AI=null,aiBusy=false,aiMsg='',aiSt=typeof window.claude?.use==='function'?'wait':'off';   // off＝AIのない場所 wait＝準備中 ok no＝つながらない
@@ -915,12 +931,13 @@ const A={
   saveend(){if(endLeft().length)return fail();const{co,...e}=draft,L=ofCo(day(0),co);L.forEach(j=>e.ns[j.id]=num(e.ns[j.id]));DB.ends[key(day(0),co)]={...e,n:L.reduce((t,j)=>t+(j.dup?0:e.ns[j.id]),0)};msg=`${co}の、実際の人数を入れました。安全日誌に入ります。`;back()},
   hzall(){go('hzall')},
   form(){draft={text:''};go('form')},
-  formread(){if(formLeft().length)return fail();const{jobs:L,bad}=formRead(draft.text),from=day(-C.keepDays);let add=0,fixd=0,same=0;const old=[],far=[];
-    for(const o of L){if(o.date<from){old.push(o.date);continue}if(o.date>day(2))far.push(o.date);const j=DB.jobs.find(j=>j.date===o.date&&norm(j.co)===norm(o.co)&&norm(j.name)===norm(o.name));
-      if(!j){DB.jobs.push({...o,id:uid(),at:Date.now()+add++});}else{const a=[sigJ(j),j.n,j.dup,j.boss];if(j.ts&&j.ts!==o.ts)delete j.off;Object.assign(j,o);if(hash(a)!==hash([sigJ(j),j.n,j.dup,j.boss]))fixd++;else same++}delete DB.none[key(o.date,o.co)]}
-    // 入れた予定がある日の画面を開く。入らなかった予定は、理由を出す
-    const near=L.map(o=>o.date).filter(d=>d>=day(0)&&d<=day(2)).sort(),ds=a=>[...new Set(a)].map(jdate).join('、');if(near.length)gDate=near.find(d=>d>day(0))||near[0];
-    msg=(add?`新しい予定を${add}つ入れました。`:'新しく入った予定はありません。')+(fixd?`訂正が${fixd}つありました。`:'')+(same?`${same}つは、前に入れた予定と同じです。`:'')+(old.length?`作業日が古い予定が${old.length}つあり、入れませんでした（${ds(old)}）。フォームの作業日を確かめてください。`:'')+(far.length?`作業日が明後日より先の予定が${far.length}つあります（${ds(far)}）。その日が近づくと画面に出ます。`:'')+(bad?`読めない行が${bad}つありました。`:'')+(near.length?'次は、AIに危険予知を聞いてください。':'');back()},
+  async sheet(){if(shBusy||!MCP)return;shBusy=true;shMsg='';redraw();
+    try{const x=await MCP.callTool('Google Sheets','get_values',{spreadsheetId:C.formSheet,range:`${C.formMark}_回答_予定!A1:BZ3000`}),R=rowsOf(x?.payload)||rowsOf((x?.content||[]).map(c=>c.text));
+      shBusy=false;const t=R?tsv(R):'';if(!t||formRead(t).jobs.length===0&&R.length>1)throw{code:'shape'};
+      shAt=new Date().toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'});if(R.length<2){shMsg='回答シートは開けましたが、予定がまだ1つも入っていません。';return view[0]==='g'?redraw():0}
+      formTake(t);view[0]==='g'?go('g'):save()}
+    catch(e){shBusy=false;shMsg=(SHERR[e?.code]||'読みこめませんでした。もう一度押してください。')+' 下の「貼り付けて入れる」でも入れられます。';if(view[0]==='g')redraw()}},
+  formread(){if(formLeft().length)return fail();formTake(draft.text);back()},
   async rulecopy(){let ok=false;try{await navigator.clipboard.writeText(aiRule());ok=true}catch{const a=$('rule');a.focus();a.select();try{ok=document.execCommand('copy')}catch{}}$('rmsg').textContent=ok?'コピーしました。':'下の文を長押しして、全部選んでコピーしてください。'},
   ai(){draft={text:''};go('ai')},
   async aicopy(){const L=aiJobs(),t=aiAsk(L);DB.ask=Object.fromEntries(L.map(j=>[j.id,sigJ(j)]));save();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
