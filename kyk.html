@@ -506,6 +506,7 @@ const kykHome=()=>`<h2 tabindex="-1">KYK用紙を作る</h2><p>${esc(canon(me.co
   ${[0,1].map(n=>{const dt=day(n),L=ofCo(dt,me.co),q=dayOf(dt),p=DB.prints[key(dt,me.co)],N=`data-n="${n}"`;return`<h2 style="border-top:4px solid var(--ink);padding-top:16px;margin-top:34px">${rel(dt)}　${sdate(dt)}</h2>
   ${p&&L.length&&(p!==sigK(dt,me.co)||!L.every(hzOK))?'<div class="odds stop"><ul><li>用紙を出したあとで、内容が変わりました。前の紙を捨てて、出し直してください。</li></ul></div>':''}
   ${L.map(j=>`<div class="card"><h3>${esc(j.name)}</h3>${jobSum(j)}<details><summary>危険と対策を見る</summary>${risks(j,merged(j))}</details><div class="row">${btn('hz','危険と対策を直す','s',`data-id="${j.id}"`)}</div><div class="row two">${btn('edit','作業を直す','s',`data-id="${j.id}"`)}${btn('off','取り消す','s',`data-id="${j.id}"`)}</div>${n?'':`<div class="row">${btn('copy','明日も同じ作業をする','s',`data-id="${j.id}"`)}</div>`}</div>`).join('')||'<p>作業がまだ入っていません。</p>'}
+  ${L.length&&aiSt!=='off'?aiOne(L,n):''}
   <div class="row">${btn('add',L.length?'もう1つ作業を入れる':'作業を入れる',L.length?'s':'s go',N)}</div>
   ${L.length?`${q.adj||q.tell?`<div class="note"><strong>元請からの連絡・調整</strong><p>${esc([q.adj,q.tell].filter(Boolean).join('\n')).replace(/\n/g,'<br>')}</p></div>`:''}<div class="row">${btn('adj',q.adj||q.tell?'元請からの連絡を直す':'元請からの連絡を書く','s',N)}</div><div class="nav">${btn('kyk',`${rel(dt)}のKYK用紙を出す`,'go',N)}${DB.sample?btn('ex','記入例を見る','',N+' data-d="kyk"'):''}</div>`:''}`}).join('')}`;
 
@@ -563,10 +564,10 @@ V.form=()=>`<h2 tabindex="-1">フォームの回答を入れる</h2><p>職長が
 const formLeft=()=>!draft.text.trim()?['回答を貼ってください']:formRead(draft.text).jobs.length?[]:['「作業日」と「作業名」の見出しが見つかりません。見出しの行から全部コピーしてください'];
 // AIに聞く：文をコピーして、いつも使っているAIに貼り、答えを貼り戻す
 // ボタン1つで聞ける場所（window.claude がある所）では、その場で聞く。ない所では、KYK単品はアプリの予測だけ、ほかは貼り付け方式
-let AI=null,aiBusy=false,aiMsg='';
-(async()=>{try{AI=await window.claude?.use('sample')||null}catch{}if(AI&&['g','s','hzall',''].includes(view[0]))redraw()})();
+let AI=null,aiBusy=false,aiMsg='',aiSt=typeof window.claude?.use==='function'?'wait':'off';   // off＝AIのない場所 wait＝準備中 ok no＝つながらない
+(async()=>{try{AI=await window.claude?.use('sample')||null}catch{}if(aiSt!=='off')aiSt=AI?'ok':'no';if(aiSt!=='off'&&['g','s','hzall',''].includes(view[0]))redraw()})();
 const aiCan=()=>!!AI||!isK();
-const aiNow=()=>isK()?todo():aiJobs();
+const aiNow=()=>!isK()?aiJobs():view[0]==='hzall'?todo():ofCo(gDate,me.co);
 const aiAskJ=L=>aiAsk(L).split('【答え方】')[0]+`【答え方】
 JSONだけを返す。形は {"works":[{"code":"記号","risks":[{"danger":"予測される危険","action":"安全対策","severity":3,"likelihood":2}]}]}
 ・作業ごとに、危険を5〜8個。いちばん大事な危険を最初に置き、大事な順に並べる。
@@ -574,7 +575,9 @@ JSONだけを返す。形は {"works":[{"code":"記号","risks":[{"danger":"予�
 ・severity は 1＝軽いけが 2＝休むけが 3＝命の危険。likelihood は 1＝ほとんどない 2＝ある 3＝高い。
 ・likelihood は、対策をする前の状態で見て、この作業の危険どうしを比べて差を付ける。3＝作業中ずっと、または何度もさらされる。2＝一部の時間だけさらされる。1＝いくつかの悪い条件が重なったときだけ起こる。全部を同じ数字にしない。
 ・作業の内容に合ったものだけにする。分からないことを、事実のように書かない。`;
-const aiOne=()=>`<div class="note"><strong>${aiNow().length&&aiNow().every(aiOK)?'AIの危険予知が入っています':'AIが、見落としやすい危険まで探します'}</strong><p>作業の内容だけをAIに送ります。会社名と職長の名前は送りません。</p><div class="row">${btn('aigo',aiBusy?'AIが考えています。このままお待ちください…':aiNow().length&&aiNow().every(aiOK)?'AIにもう一度聞く':'AIで危険予知をする',aiBusy||aiNow().every(aiOK)?'s':'go',aiBusy?'disabled':'')}</div>${aiMsg?`<p class="err" role="status">${esc(aiMsg)}</p>`:''}</div>`;
+const aiOne=(L=aiNow(),n='')=>{const done=L.length&&L.every(aiOK),wait=aiSt==='wait',here=!isK()||n===''||day(+n)===gDate;
+  if(aiSt==='no')return'<div class="note"><strong>今はAIにつながりません</strong><p>ページを読み込み直すと、つながることがあります。今出ている予測のままでも、用紙は出せます。</p></div>';
+  return`<div class="note"><strong>${done?'AIの危険予知が入っています':'AIが、見落としやすい危険まで探します'}</strong><p>作業の内容だけをAIに送ります。会社名と職長の名前は送りません。</p><div class="row">${btn('aigo',wait?'AIを準備しています…':aiBusy&&here?'AIが考えています。このままお待ちください…':done?'AIにもう一度聞く':'AIで危険予知をする',aiBusy||done||wait?'s':'go',(aiBusy||wait?'disabled ':'')+(n===''?'':`data-n="${n}"`))}</div>${aiMsg&&here?`<p class="err" role="status">${esc(aiMsg)}</p>`:''}</div>`};
 const aiBtn=()=>AI?aiOne():isK()?'':`<div class="row">${btn('ai',aiJobs().length&&aiJobs().every(aiOK)?'AIにもう一度聞く':'AIに危険予知を聞く','s')}</div>`;
 V.ai=()=>{const L=aiJobs();return`<h2 tabindex="-1">AIに危険予知を聞く</h2><p>${[...new Set(L.map(j=>sdate(j.date)))].join('と')}の${L.length}作業</p>
   <h3 style="margin-top:22px">1. 下の文をコピーする</h3><div class="row">${btn('aicopy','AIに渡す文をコピー','go')}</div><p id="cmsg" role="status"></p>
@@ -585,13 +588,13 @@ V.ai=()=>{const L=aiJobs();return`<h2 tabindex="-1">AIに危険予知を聞く</
   <h3 style="margin-top:22px">3. 返ってきた表を、全部ここに貼る</h3><p>Excelで返ってきたときは、開いて全部選んで（Ctrl＋A、Ctrl＋C）貼ってください。</p><textarea id="i-text" data-p="text" rows="7" aria-label="返ってきた表">${esc(draft.text)}</textarea>${err(aiLeft())}
   <div class="nav">${btn('airead','この答えを入れる','go')}${btn('back','やめる')}</div>`};
 // AIの答えを、作業に入れる
-function aiTake(t){const L=aiNow(),{got,bad,named}=aiRead(t);let n=0,old=0;
+function aiTake(t,L=aiNow()){const {got,bad,named}=aiRead(t);let n=0,old=0;
     for(const[j,list]of got){if(!named.has(j)&&DB.ask?.[j.id]&&DB.ask[j.id]!==sigJ(j)){old++;continue}j.ai={sig:sigJ(j),list};const own=j.hz?.list.filter(r=>r.src!=='a')||[];j.hz=own.length?{sig:'',list:[...own,...list]}:null;n++}
     const miss=L.filter(j=>!got.has(j)).length;msg=[`${n}作業に、AIの危険予知を入れました。読み合わせて、直してから決めてください。`,miss&&`答えがなかった作業が${miss}つあります。`,old&&`聞いたあとで内容が変わった作業が${old}つあります。もう一度聞いてください。`,bad.length&&'今の予定にない作業の答えは、入れていません。'].filter(Boolean).join('');}
 const aiLeft=()=>!draft.text.trim()?['AIの答えを貼ってください']:aiRead(draft.text).got.size?[]:['今の予定に合う作業が見つかりません。表を、見出しから最後の行まで全部コピーして貼ってください'];
 const todo=()=>jobs(gDate).filter(j=>isK()?norm(j.co)===norm(me.co)&&!hzOK(j):(!j.hz||!j.hz.sig)&&merged(j).length);
 V.hzall=()=>`<h2 tabindex="-1">${isK()?'危険と対策を読み合わせる':'危険予知をまとめて確かめる'}</h2><p>${jdate(gDate)}</p><p>${isK()?`よければ、下のボタンで用紙を出してください。用紙には、作業全部の中から大事な順に${perSheet()}つまで入ります。`:'昼礼で読み合わせて、よければ下のボタンで決めてください。直したい作業は、1つずつ開けます。'}</p>
-  ${AI?aiOne():aiCan()&&todo().some(j=>!aiOK(j))?`<div class="note"><strong>まだAIに聞いていない作業があります</strong><p>今出ているのは、言葉に合わせて選んだ簡易の予測です。AIに聞くと、見落としやすい危険まで出ます。</p>${aiBtn()}</div>`:''}
+  ${AI||isK()&&aiSt!=='off'?aiOne():aiCan()&&todo().some(j=>!aiOK(j))?`<div class="note"><strong>まだAIに聞いていない作業があります</strong><p>今出ているのは、言葉に合わせて選んだ簡易の予測です。AIに聞くと、見落としやすい危険まで出ます。</p>${aiBtn()}</div>`:''}
   ${todo().map(j=>{const L=merged(j);return`<div class="card"><h3>${esc(j.name)}</h3><p><small>${aiOK(j)?'AIの危険予知':isK()&&!AI?'アプリの予測':'簡易の予測'}</small></p>${isK()?'':`<p>${esc(j.co)}</p>`}<p>${esc(j.detail)}</p>${L.length?risks(j,L):'<p class="err">この作業は、危険を予測できませんでした。下のボタンから書いてください。</p>'}<div class="row">${btn('hz',L.length?'この作業を直す':'危険と対策を書く','s',`data-id="${j.id}"`)}</div></div>`}).join('')}
   <div class="nav">${todo().every(j=>merged(j).length)?btn('okall',isK()?'この内容で用紙を出す':'この内容で全部決める','go'):''}${btn('back','戻る')}</div>`;
 V.hz=id=>{const lv=(p,i,L)=>`<select id="${i}" data-p="${p}" data-num data-re>${L.map((t,n)=>`<option value="${n+1}" ${+val(p)===n+1?'selected':''}>${n+1} ${t}</option>`).join('')}</select>`,j=DB.jobs.find(x=>x.id===id);
@@ -922,9 +925,9 @@ const A={
   ai(){draft={text:''};go('ai')},
   async aicopy(){const L=aiJobs(),t=aiAsk(L);DB.ask=Object.fromEntries(L.map(j=>[j.id,sigJ(j)]));save();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
     if(!ok){const a=$('askt');a.closest('details').open=true;a.focus();a.select();try{ok=document.execCommand('copy')}catch{}}$('cmsg').textContent=ok?'コピーしました。AIのチャットに貼ってください。':'自動でコピーできませんでした。下の文を長押しして、全部選んでコピーしてください。'},
-  async aigo(){if(aiBusy||!AI)return;const L=aiNow();if(!L.length)return;aiBusy=true;aiMsg='';const at=view.join();redraw();DB.ask=Object.fromEntries(L.map(j=>[j.id,sigJ(j)]));
+  async aigo(b){if(aiBusy||!AI)return;if(b.dataset.n)gDate=day(+b.dataset.n);const L=aiNow(),gd=gDate;if(!L.length)return;aiBusy=true;aiMsg='';const at=view.join();redraw();DB.ask=Object.fromEntries(L.map(j=>[j.id,sigJ(j)]));
     try{const r=await AI.json(aiAskJ(L)),c=v=>String(v??'').replace(/[\t\r\n"|]+/g,' ').trim(),t=(r?.works||[]).flatMap(w=>(w.risks||[]).map(x=>[c(w.code),c(x.danger),c(x.action),c(x.severity),c(x.likelihood)].join('\t'))).join('\n');
-      if(!aiRead(t).got.size)throw{code:'empty'};aiBusy=false;aiTake(t);if(view.join()===at)redraw();else save()}
+      const now=gDate;gDate=gd;try{if(!aiRead(t).got.size)throw{code:'empty'};aiTake(t,L)}finally{gDate=now}aiBusy=false;if(view.join()!==at)save();else if(isK()&&at!=='hzall'){gDate=gd;go('hzall')}else redraw()}
     catch(e){aiBusy=false;aiMsg=e?.code==='not_granted'?'AIを使う許可がありませんでした。今出ている予測のままでも、用紙は出せます。':e?.code==='rate_limited'?'AIが混み合っています。少し待って、もう一度押してください。今出ている予測のままでも、用紙は出せます。':'AIから答えをもらえませんでした。もう一度押してください。今出ている予測のままでも、用紙は出せます。';if(view.join()===at)redraw()}},
   airead(){if(aiLeft().length)return fail();aiTake(draft.text);back()},
   okall(){todo().forEach(j=>{const L=merged(j);if(L.length)j.hz={sig:sigJ(j),list:L}});if(isK())return A.kyk({dataset:{co:me.co}});msg=isD()?'危険予知を決めました。朝礼メモと安全日誌に入ります。':'危険予知を決めました。朝礼メモ、KYK用紙、安全日誌に入ります。';back()},
