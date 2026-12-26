@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Hiragino Sans","BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Hiragino Sans","BIZ UDPGothic","Meiryo","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-wrap:anywhere}
 .in{max-width:640px;margin:auto;padding-inline:18px}
 h1,h2{line-height:1.3;margin:0;outline:0}
 h2{font-size:28px;margin-block:26px 6px}
@@ -1027,9 +1027,12 @@ let jpg=null,sheetJpg=[],sheetUrls=[];
 async function printOut(urls){$('print').innerHTML=urls.map(u=>`<img src="${u}" alt="">`).join('');await Promise.all([...$('print').children].map(i=>i.decode().catch(()=>{})));print()}
 const M=8,W=210,H=297,L=25,R=198;   // 1mmの点の数、A4の幅と高さ、書く範囲。左25mmはとじ代
 function kit(cv){
-  const x=cv.getContext('2d'),font=(mm,b)=>x.font=`${b?700:400} ${mm*M}px "Hiragino Sans","BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif`;
+  // 紙の漢字は、画面やスマホの言語が何語でも、日本の字体で描く（描き終わったら画面の言語に戻す）
+  const root=document.documentElement,was=root.lang;if(was!=='ja'){root.lang='ja';queueMicrotask(()=>root.lang=was)}
+  cv.lang='ja';
+  const x=cv.getContext('2d');if('lang'in x)x.lang='ja';const font=(mm,b)=>x.font=`${b?700:400} ${mm*M}px "Hiragino Sans","BIZ UDPGothic","Meiryo","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif`;
   const T=(s,px,py)=>x.fillText(s,px*M,py*M),box=(a,b,w,h,lw=.2)=>{x.lineWidth=lw*M;x.strokeRect(a*M,b*M,w*M,h*M)};
-  const wrap=(s,mm,w,b)=>{font(mm,b);const out=[];for(const para of s.split('\n')){let l='';for(const u of para.match(/□[^　]+|[\p{Script=Latin}\p{M}0-9\-()./,;:+'’]+|[\s\S]/gu)||['']){const parts=x.measureText(u).width>w*M?[...u]:[u];for(const c of parts){if(l&&x.measureText(l+c).width>w*M&&!/^[、。）」ー]$/.test(c)){out.push(l);l=c}else l+=c}}out.push(l)}return out};
+  const wrap=(s,mm,w,b)=>{font(mm,b);const out=[];for(const para of s.split('\n')){let l='';for(const u of para.match(/□[^　]+|[\p{Script=Latin}\p{M}0-9\-()./,;:+'’]+|[\s\S]/gu)||['']){const parts=x.measureText(u).width>w*M?[...u]:[u];for(const c of parts){if(l&&x.measureText(l+c).width>w*M&&!/^[、。）」ー］】』]$/.test(c)){out.push(l);l=c}else l+=c}}out.push(l)}return out};
   return{x,font,T,box,wrap};
 }
 // 紙の色は、KYK用紙・安全日誌と同じ。青=本人の入力 緑=自動の知らせ 黒=固定 灰=手書きの記入例（見本のときだけ） 地は 灰=見出し 黄=解決すること
@@ -1045,7 +1048,7 @@ function exFill(K,l,px,py,mm,date){
   for(const m of l.matchAll(/：([^・／（：]+)・/g)){const a=at(m.index+1),b=at(m.index+1+m[1].length);x.lineWidth=.3*M;x.beginPath();x.ellipse((a+b)/2*M,(py-mm*.36)*M,((b-a)/2+.8)*M,mm*.68*M,0,0,7);x.stroke()}
   x.fillStyle=x.strokeStyle='#000';
 }
-const stamp=x=>{if(!demo)return;x.save();x.translate(W*M/2+40,H*M/2);x.rotate(-.5);x.globalAlpha=.1;x.textAlign='center';x.font=`700 ${60*M}px sans-serif`;x.fillText('見本',0,20*M);x.restore()};
+const stamp=x=>{if(!demo)return;x.save();x.translate(W*M/2+40,H*M/2);x.rotate(-.5);x.globalAlpha=.1;x.textAlign='center';x.font=`700 ${60*M}px "Hiragino Sans","BIZ UDPGothic","Meiryo","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif`;x.fillText('見本',0,20*M);x.restore()};
 const jpeg=cv=>({w:cv.width,h:cv.height,b:Uint8Array.from(atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),c=>c.charCodeAt())});
 function paper(){
   const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;
