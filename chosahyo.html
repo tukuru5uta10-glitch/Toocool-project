@@ -1036,8 +1036,10 @@ function kit(cv){
   return{x,font,T,box,wrap};
 }
 // 紙の色は、KYK用紙・安全日誌と同じ。青=本人の入力 緑=自動の知らせ 黒=固定 灰=手書きの記入例（見本のときだけ） 地は 灰=見出し 黄=解決すること
-const INK={s:'#1238c8',a:'#0b7a37',k:'#000',e:'#6b7278'},HD='#eef0f2',WARN='#ffd966';
-const legend=(K,list,y)=>{let px=L;K.font(2.5,1);for(const[t,c]of list){K.x.fillStyle=c;K.T(t,px,y);px+=K.x.measureText(t).width/M+5}K.x.fillStyle='#000'};
+// 実際に使う帳票は全部黒（地は灰色の濃淡だけ）。色分けは見本の記入例だけ
+const HD='#eef0f2',inks=()=>{[INK,WARN]=demo?[{s:'#1238c8',a:'#0b7a37',k:'#000',e:'#6b7278'},'#ffd966']:[{s:'#000',a:'#000',k:'#000',e:'#000'},'#d0d0d0']};
+let INK,WARN;
+const legend=(K,list,y)=>{if(!demo)return;let px=L;K.font(2.5,1);for(const[t,c]of list){K.x.fillStyle=c;K.T(t,px,y);px+=K.x.measureText(t).width/M+5}K.x.fillStyle='#000'};
 // 見本のとき、手で書く所に入れる仮の名前と内容
 const EX={安全:'見本 一郎',代理人:'見本 京子',会社:'見本 三郎',職長:'見本 次郎',作業:'50',休けい:'60',最高:'138',最低:'86',体温:'36.5',教えた人:'見本 一郎',声をかける人:'見本 次郎',休む場所:'日かげの詰所',言葉を伝える人:'見本 四郎',合図の方法:'笛と手の合図',外す作業:'重機の合図',症状:'せき',条件:'重い物を持たない',させる作業:'1階の片付け',正しい内容:'入力した年を直した',条件つき:'',あり:''};
 // 結果の欄：空いた所に仮の内容を重ね、選ぶ所は最初の1つを○で囲む
@@ -1051,7 +1053,7 @@ function exFill(K,l,px,py,mm,date){
 const stamp=x=>{if(!demo)return;x.save();x.translate(W*M/2+40,H*M/2);x.rotate(-.5);x.globalAlpha=.1;x.textAlign='center';x.font=`700 ${60*M}px "Hiragino Sans","BIZ UDPGothic","Meiryo","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif`;x.fillText('見本',0,20*M);x.restore()};
 const jpeg=cv=>({w:cv.width,h:cv.height,b:Uint8Array.from(atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),c=>c.charCodeAt())});
 function paper(){
-  const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;
+  inks();const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;
   const{x,font,T,box,wrap}=kit(cv);
   const blank=f=>f.type==='choice'?f.options.map(o=>'□'+o).join('　'):f.type==='calendar'?'　　　　年　　月　　日':f.type==='birth'?'　　　　年　　月　　日（　　歳）':f.type==='ym'?'　　　　年　　月':f.type==='bp'?'最高　　　　／ 最低':f.type==='quals'&&f.groups['']?[...Object.values(f.groups).flat(),...(f.other?['その他']:[]),...[f.none].flat()].map(o=>'□'+o).join('　'):'';
   const same=f=>!active(f)&&f.elseSame&&C.fields.find(x=>x.id===f.elseSame);
@@ -1083,7 +1085,7 @@ function paper(){
     y+=1.5*s;const sh=17;box(L,y,120,sh,.6);font(3.2,1);T('氏名（自署）',L+2,y+5);font(2.6);T('印刷したあと、本人が手書きしてください',L+27,y+5);
     box(L+123,y,R-L-123,sh);font(2.8);T('元請確認欄',L+125,y+5);
     if(demo){x.fillStyle=INK.e;font(6);T(S.name||'',L+8,y+13.2);font(4);T(EX.代理人,L+127,y+12.8);font(3.2);const[,m,d]=(S.entry||'').split('-').map(Number);if(d)T(`${m}月${d}日`,R-16,y+12.8);x.fillStyle='#000'}
-    legend({x,font,T},[['青：本人が入力',INK.s],['緑：自動の知らせ',INK.a],['黒：固定','#000'],['黄色の地：入場前に解決すること','#000'],...(demo?[['グレー：手で書く所の記入例',INK.e]]:[])],H-4.6);end=y+sh;limit=H-9;
+    legend({x,font,T},[['青：本人が入力',INK.s],['緑：自動の知らせ',INK.a],['黒：固定','#000'],['黄色の地：入場前に解決すること','#000'],['グレー：手で書く所の記入例',INK.e]],H-4.6);end=y+sh;limit=H-9;
     if(end<=limit)break;
   }
   stamp(x);jpg=jpeg(cv);
@@ -1102,11 +1104,11 @@ function sheets(){
     c.names.push(o.stop?o.ja:o.mind||o.talk||ja[i].m);if(was!=='ja')c.own.push(o.m)});
   for(const[k,c]of cards){if(k==='talk')c.names=[`本人から直接聞く：${c.names.join('、')}`];if(k==='x_doc'){c.doc=true;c.names=[`まだ出ていない書類（${c.names.length}件）`];c.own=[]}}
   const all=[...cards].sort((a,b)=>(b[0]==='x_doc')-(a[0]==='x_doc')).map(c=>c[1]),red=all.filter(c=>c.red),yellow=all.filter(c=>!c.red),miss=used.filter(f=>active(f)&&!f.doc&&check(f)).map(f=>f.label),late=used.filter(f=>f.doc&&active(f)&&S[f.id]!=='提出した');
-  const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;const{x,font,T,box,wrap}=kit(cv),B=H-15,n=new Date();
+  inks();const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;const{x,font,T,box,wrap}=kit(cv),B=H-15,n=new Date();
   let out=[],total=0;
   for(const dry of[true,false]){   // 1回目は枚数を数えるだけ
     let y=0,page=0;
-    const close=()=>{legend({x,font,T},[['青：本人が入力',INK.s],['緑：自動の知らせ',INK.a],['黒：固定','#000'],['黄色の地：解決すること','#000'],...(demo?[['グレー：手で書く所の記入例',INK.e]]:[])],H-9.6);font(2.8);x.textAlign='right';T(`${page} / ${total}`,R,H-6);x.textAlign='left';T('健康などの個人情報が入っています。関係する人だけが見て、鍵のかかる所に保管してください。',L,H-6);stamp(x);if(!dry)out.push(jpeg(cv))};
+    const close=()=>{legend({x,font,T},[['青：本人が入力',INK.s],['緑：自動の知らせ',INK.a],['黒：固定','#000'],['黄色の地：解決すること','#000'],['グレー：手で書く所の記入例',INK.e]],H-9.6);font(2.8);x.textAlign='right';T(`${page} / ${total}`,R,H-6);x.textAlign='left';T('健康などの個人情報が入っています。関係する人だけが見て、鍵のかかる所に保管してください。',L,H-6);stamp(x);if(!dry)out.push(jpeg(cv))};
     const open=()=>{if(page)close();page++;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle=x.strokeStyle='#000';x.textBaseline='alphabetic';x.textAlign='left';font(page>1?4:6.4,1);T('入場前の報告・確認書',L,15);
       font(3);x.textAlign='right';T(`作成日 ${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日　／　${S.name||'氏名 未記入'}`,R,15);x.textAlign='left';y=19};
     const need=h=>{if(y+h>B)open()};
