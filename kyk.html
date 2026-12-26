@@ -162,7 +162,7 @@ const CONFIG = {
     {w:'ラフター|ラフテレーン|レッカー', q:'移動式クレーン運転士', t:'つり上げ荷重5t以上の運転には、移動式クレーン運転士免許がいります'},
     {w:'鉄骨.*建て?方|建て?方.*鉄骨', q:'鉄骨の組立て等作業主任者', t:'骨組みの高さが5m以上なら、作業主任者がいります'},
   ],
-  cars: ['軽トラ・バン', '2tダンプ', '3t車', '4tダンプ', '4t車（平）', '4tユニック', '10t回送車', 'トレーラー'],
+  cars: ['軽トラ・バン', '2tダンプ', '3t車', '4tダンプ', '10tダンプ', '4t車（平）', '4tユニック', '生コン車', 'コンクリートポンプ車', 'ラフタークレーン', '高所作業車', '10t回送車', 'トレーラー', '産廃収集車'],   // 車の候補。ここにない車も自由に書ける
   hours: [7, 18],                                    // 搬入出の時刻を選べる範囲（時）
   weather: ['晴れ', 'くもり', '雨', '雪', '強い風', '晴れのちくもり', 'くもりのち雨'],
   jobsA4: 8,                                         // 日誌の1枚目に入る作業の数（9作業目からは2枚目に続く）
@@ -181,6 +181,7 @@ const CONFIG = {
   short: {'車両系建設機械（解体用）':'車両系', '小型移動式クレーン':'小型クレーン', '移動式クレーン運転士':'クレーン運転士', '鉄骨の組立て等作業主任者':'鉄骨主任', '足場の組立て等作業主任者':'足場主任', '石綿作業主任者':'石綿主任', 'フルハーネス特別教育':'ハーネス'},
   // AIに渡す文に入れる、現場の情報。会社名と人の名前は書かない
   formMark: '商用版',                                // フォームのスクリプトの mark と同じにする。AIが、ほかの現場の回答シートを読まないための印
+  formSheet: '',                                     // 回答シートのID（アドレスの /d/ と /edit の間）。入れると、つながる場所では「フォームの予定を読みこむ」ボタンが出る
   siteInfo: ['木造2階建て住宅の解体工事。まわりは住宅地で、道が狭い。', '前の道路は通学路。朝と夕方は子どもと自転車が多い。', '電気・水道・ガスの切り離しは済んでいるが、残った配線や配管があるかもしれない。', '給水管の正確な位置は、まだ分かっていない。'],
   // 巡視で見る所。w の言葉が、その日の作業（作業名・内容・機械・場所・資格・車）にあるときだけ出る。w がない行は毎日出る。数の決まりはないので、足しても減らしてもよい（日誌に入るのは16まで）
   patrol: [
@@ -210,6 +211,35 @@ const CONFIG = {
   risks: [
     {w:'建て?方', p:10, s:3, k:2, h:'【梁・柱上】からの墜落', m:'親綱の先行設置、フルハーネス使用'},
     {w:'建て?方', p:9, s:3, k:2, h:'【建て方中】の部材の倒壊', m:'仮ボルト本数の確認、控えワイヤ設置'},
+    {w:'コンクリート|生コン|打設|ポンプ車|土間打', p:9, s:3, k:2, h:'【ポンプ車】の転倒・ブーム接触', m:'アウトリガー最大張出し、敷板の設置'},
+    {w:'コンクリート|生コン|打設|ポンプ車', p:8, s:2, k:2, h:'【圧送ホース】の振れによる打撲', m:'先端ホースの保持、筒先前方の立入禁止'},
+    {w:'生コン|打設|アジテータ|ミキサー車', p:7, s:3, k:2, h:'【生コン車】の後退時の接触・はさまれ', m:'誘導員の配置、車両後方の立入禁止'},
+    {w:'モルタル|左官|コンクリート|生コン|セメント', p:4, s:2, k:2, h:'【セメント】による皮膚・目の炎症', m:'ゴム手袋・保護メガネの着用'},
+    {w:'型枠|支保工', p:9, s:3, k:2, h:'【型枠・支保工】の倒壊', m:'組立図どおりの施工、打設前の緊結点検'},
+    {w:'型枠|脱型|ばらし', p:6, s:2, k:2, h:'【型枠解体材】の落下による受傷', m:'直下の立入禁止、材料の投下禁止'},
+    {w:'鉄筋|配筋', p:7, s:2, k:2, h:'【差し筋】への転倒による刺傷', m:'鉄筋キャップの取付け、歩み板の設置'},
+    {w:'アーク|電気溶接|溶接', p:8, s:3, k:2, h:'【溶接機】による感電', m:'自動電撃防止装置と絶縁手袋の点検'},
+    {w:'アーク|溶接', p:5, s:2, k:2, h:'【溶接ヒューム】の吸入、目の炎症', m:'防じんマスク・遮光面の着用'},
+    {w:'塗装|吹付|防水|シンナー|接着剤|プライマー|ウレタン', p:9, s:3, k:2, h:'【有機溶剤】による中毒・引火', m:'換気の確保、防毒マスク着用、火気厳禁'},
+    {w:'防水|改質|トーチ|アスファルト', p:7, s:2, k:2, h:'【高温材・トーチ】によるやけど', m:'革手袋の着用、消火器の設置'},
+    {w:'左官|塗り壁|漆喰|タイル', p:5, s:2, k:2, h:'【足場板・脚立】上での踏み外し', m:'作業床の幅の確認、身の乗り出し禁止'},
+    {w:'高所作業車', p:9, s:3, k:2, h:'【高所作業車】からの墜落・はさまれ', m:'フルハーネス使用、上部障害物の確認'},
+    {w:'クレーン|ラフター|レッカー|ユニック', p:8, s:3, k:1, h:'【クレーン】の転倒', m:'地盤の確認、アウトリガー最大張出し'},
+    {w:'クレーン|ラフター|レッカー|ポンプ車|高所作業車', p:7, s:3, k:1, h:'【架空線】への接触による感電', m:'離隔距離の確保、監視人の配置'},
+    {w:'フォークリフト|リフト', p:9, s:3, k:2, h:'【フォークリフト】との接触・はさまれ', m:'走行範囲の立入禁止、誘導員の配置'},
+    {w:'ピット|マンホール|槽|地下|酸欠|暗渠', p:10, s:3, k:2, h:'【酸欠・硫化水素】による中毒', m:'作業前の濃度測定、送風機による換気'},
+    {w:'杭|地盤改良|柱状改良', p:9, s:3, k:2, h:'【杭打機】の転倒・巻き込まれ', m:'敷鉄板の設置、旋回範囲の立入禁止'},
+    {w:'山留|土留|矢板', p:9, s:3, k:2, h:'【土留め】の崩壊による埋没', m:'支保工の点検、掘削底への単独立入禁止'},
+    {w:'ガラス|サッシ|建具', p:7, s:2, k:2, h:'【ガラス・サッシ】の落下による切創', m:'2人での運搬、耐切創手袋の着用'},
+    {w:'石こうボード|クロス|軽鉄|LGS|造作|大工|木工事', p:5, s:2, k:2, h:'【切断工具・カッター】による切創', m:'刃の交換時の電源遮断、手袋の着用'},
+    {w:'ガス管|都市ガス|プロパン', p:9, s:3, k:2, h:'【ガス漏れ】による引火・爆発', m:'元栓の閉止、ガス検知器での確認'},
+    {w:'活線|受電|キュービクル|盤|結線', p:9, s:3, k:2, h:'【充電部】への接触による感電', m:'停電・検電の確認、投入禁止札の掲示'},
+    {w:'伐採|草刈|チェーンソー|植栽', p:8, s:3, k:2, h:'【刈払機・チェーンソー】による切創', m:'作業半径内の立入禁止、保護衣の着用'},
+    {w:'アンカー|コア|穿孔|削孔', p:6, s:2, k:2, h:'【穿孔工具】の振れによる手首の受傷', m:'両手での保持、埋設物の事前確認'},
+    {w:'清掃|片付|美装', p:5, s:2, k:2, h:'【床の段差・残材】によるつまずき', m:'通路の先行整理、照明の確保'},
+    {w:'雨|ぬれ|ぬかる', p:5, s:2, k:2, h:'【濡れた足元】での滑り・転倒', m:'水分の除去、滑りにくい靴の着用'},
+    {w:'強風|風が', p:6, s:3, k:2, h:'【強風】による資材の飛散・落下', m:'資材の結束、10分平均10m/s以上で中止'},
+    {w:'夜間|暗い|照度', p:6, s:2, k:2, h:'【暗所作業】での踏み外し・接触', m:'投光器の設置、反射ベストの着用'},
     {w:'重機|バックホ|ユンボ|車両系', p:9, s:3, k:2, h:'【重機旋回】による接触・巻き込まれ', m:'旋回範囲の立入禁止、合図者の配置'},
     {w:'重機|バックホ|ユンボ', p:6, s:3, k:2, h:'【重機死角】への立入りによる接触', m:'合図後、重機の停止を確認して接近'},
     {w:'外壁|柱|梁|建物|建屋|重機.*解体|壁を倒', p:8, s:3, k:2, h:'【壁・柱】の不意の倒壊による下敷き', m:'上部から順に解体、倒壊側の立入禁止'},
@@ -224,7 +254,7 @@ const CONFIG = {
     {w:'内装|ボード|はが|こわ|解体|はつり|粉', p:4, s:2, k:2, h:'【粉じん】の吸入', m:'散水、防じんマスクの着用'},
     {w:'内装|はが|くぎ|木くず|解体', p:3, s:1, k:2, h:'【残存釘】の踏み抜き', m:'釘の先行除去、踏抜き防止靴の着用'},
     {w:'石綿|アスベスト', p:10, s:3, k:2, h:'【石綿】の吸入・飛散', m:'作業主任者の指揮、湿潤化後の除去'},
-    {w:'ダンプ|トラック|ユニック|回送|トレーラー|車（平）|3t車', p:8, s:3, k:2, h:'【車両後退】時の第三者接触', m:'誘導員の配置、第三者の通行優先'},
+    {w:'@車|ダンプ|トラック|ユニック|回送|トレーラー', p:8, s:3, k:2, h:'【車両後退】時の第三者接触', m:'誘導員の配置、第三者の通行優先'},
     {w:'積|運び出|搬出', p:6, s:2, k:2, h:'【積込み】時の荷の落下', m:'荷台付近の立入禁止、過積載の禁止'},
     {w:'積|運び出|搬出|搬入|荷', p:4, s:2, k:2, h:'【荷台】からの転落', m:'昇降設備の使用、荷台端部の作業禁止'},
     {w:'ユニック|クレーン|玉掛|つり荷|つり上|つって', p:9, s:3, k:2, h:'【吊荷】の振れ・落下による受傷', m:'吊荷下の立入禁止、介錯ロープの使用'},
@@ -312,7 +342,7 @@ const sigJ=j=>hash([j.name,j.detail,j.machine,j.place,j.kind,j.fire,j.quals,j.ca
 const aiOK=j=>j.ai&&j.ai.sig===sigJ(j);
 function predict(j){
   if(aiOK(j))return j.ai.list;
-  const mo=+j.date.slice(5,7),t=[j.name,j.detail,j.machine,j.place,...j.quals,j.fire?'火気':'',...j.cars.map(c=>`${c.car} ${c.io} ${c.mat}`),`@${j.kind}`,j.newN?'@新人':'',mo>=12||mo<=2?'@冬':'',mo>=5&&mo<=9?'@夏':''].join('\n'),main=`${j.name}\n${j.detail}\n${j.machine||''}`;
+  const mo=+j.date.slice(5,7),t=[j.name,j.detail,j.machine,j.place,...j.quals,j.fire?'火気':'',...j.cars.map(c=>`@車 ${c.car} ${c.io} ${c.mat}`),`@${j.kind}`,j.newN?'@新人':'',mo>=12||mo<=2?'@冬':'',mo>=5&&mo<=9?'@夏':''].join('\n'),main=`${j.name}\n${j.detail}\n${j.machine||''}`;
   return C.risks.map((x,i)=>({x,i,s:new RegExp(x.w).test(t)?x.p+(new RegExp(x.w).test(main)?2:0):0})).filter(o=>o.s).sort((a,b)=>b.s+3*(b.x.s+b.x.k)-a.s-3*(a.x.s+a.x.k)||a.i-b.i).slice(0,C.maxRisks).map(({x})=>({h:x.h,m:x.m,s:x.s,k:x.k,src:'a'}));
 }
 const pri=r=>(+r.s||2)+(+r.k||2)-1;   // 評価 1〜5
@@ -331,10 +361,10 @@ function aiAsk(L){
   return `あなたは建設現場の安全管理のベテランです。協力会社の職長が書いた作業予定から、起こりうる労働災害と第三者災害を危険予知（KY）してください。
 言われれば当たり前でも、うっかり見落としやすい危険（通行人、残った配線や配管、石綿やほこり、音とゆれ、雨や寒さ・暑さ、搬入出、手順の変更、臨時の作業、狭い場所、疲れ、同じ日のほかの作業との重なり）も必ず考えてください。
 
-【現場の情報】
+${C.demo&&!DB.sample?'':`【現場の情報】
 ${C.siteInfo.map(t=>'・'+t).join('\n')}
 
-【作業予定】
+`}【作業予定】
 ${L.map(j=>[`記号 ${aiCode(j)}`,`作業日：${jdate(j.date)}`,`作業名：${j.name}`,`くわしい内容：${j.detail}`,`場所：${j.place}`,`人数：${j.n}人${j.newN?`（初めて入る人 ${j.newN}人）`:''}`,`手順：${j.kind}`,j.machine&&`使う機械：${j.machine}`,`資格：${j.quals.join('、')||'なし'}`,`火気：${j.fire?'使う'+(j.fireK?`（${j.fireK}）`:''):'使わない'}`,...j.cars.map(c=>`${c.io}：${c.mat} ${c.car} ${c.count}台 ${c.from}〜${c.to}`)].filter(Boolean).join('\n')).join('\n\n')}
 
 ${AIFMT}`}
@@ -447,7 +477,7 @@ const chart=dt=>{const L=deliveries(dt),[a,b]=C.hours,W=(b-a)*60;return L.length
 const V={};
 const USE=[['kyk','KYK用紙だけ','職長1人で完結。作業を入れると、KYK用紙が出る'],['diary','安全日誌だけ','元請1人で完結。協力会社の入力はいらない'],['all','全部つなぐ','職長の予定から、KYK用紙も朝礼メモも日誌も出る']];
 const useBox=()=>C.demo?`<fieldset class="q"><legend>使い方を選ぶ</legend>${USE.map(([k,t,x])=>`<label class="opt"><input type="radio" name="use" data-use="${k}" ${use===k?'checked':''}><span>${t}<small>${x}</small></span></label>`).join('')}</fieldset>`:'';
-const homeNote=()=>`<div class="note"><strong>${C.demo?'お試し版の内容は':'入力した内容は'}、このスマホの中だけに残ります。</strong><p>どこにも送りません。${C.keepDays}日を過ぎると、次に開いたときに消えます。${use==='all'?'実際に使う版では、全社の入力が1か所に集まります。':''}</p></div>`;
+const homeNote=()=>`<div class="note"><strong>${C.demo?'お試し版の内容は':'入力した内容は'}、このスマホの中だけに残ります。</strong><p>${AI?'「AIで危険予知をする」を押したときだけ、作業の内容をAIに送ります。':'どこにも送りません。'}${C.keepDays}日を過ぎると、次に開いたときに消えます。${use==='all'?'実際に使う版では、全社の入力が1か所に集まります。':''}</p></div>`;
 const homeNav=()=>`${C.demo?btn('demo','見本を入れてみる',use==='all'?'go':''):''}${DB.jobs.length?btn('erase','このスマホの内容を消す'):''}</div>`;
 V['']=()=>use==='all'?homeAll():`${useBox()}<h2 tabindex="-1">${isK()?'作業を入れると、KYK用紙ができる':'1人で入れて、安全日誌ができる'}</h2>
   <p>${isK()?'今日の作業を書くと、起こりそうな危険と対策が自動で並びます。読み合わせて直したら、A4で印刷。朝に手で書くのは、人数の確認や対策後の確認、全員のサイン、終わりの確認などです。':'作業と搬入出を入れると、危険と安全対策が自動で並び、A4・1枚の日誌になります。朝礼で読むメモも出せます。'}</p>
@@ -477,6 +507,7 @@ const kykHome=()=>`<h2 tabindex="-1">KYK用紙を作る</h2><p>${esc(canon(me.co
   ${[0,1].map(n=>{const dt=day(n),L=ofCo(dt,me.co),q=dayOf(dt),p=DB.prints[key(dt,me.co)],N=`data-n="${n}"`;return`<h2 style="border-top:4px solid var(--ink);padding-top:16px;margin-top:34px">${rel(dt)}　${sdate(dt)}</h2>
   ${p&&L.length&&(p!==sigK(dt,me.co)||!L.every(hzOK))?'<div class="odds stop"><ul><li>用紙を出したあとで、内容が変わりました。前の紙を捨てて、出し直してください。</li></ul></div>':''}
   ${L.map(j=>`<div class="card"><h3>${esc(j.name)}</h3>${jobSum(j)}<details><summary>危険と対策を見る</summary>${risks(j,merged(j))}</details><div class="row">${btn('hz','危険と対策を直す','s',`data-id="${j.id}"`)}</div><div class="row two">${btn('edit','作業を直す','s',`data-id="${j.id}"`)}${btn('off','取り消す','s',`data-id="${j.id}"`)}</div>${n?'':`<div class="row">${btn('copy','明日も同じ作業をする','s',`data-id="${j.id}"`)}</div>`}</div>`).join('')||'<p>作業がまだ入っていません。</p>'}
+  ${L.length&&aiSt!=='off'?aiOne(L,n):''}
   <div class="row">${btn('add',L.length?'もう1つ作業を入れる':'作業を入れる',L.length?'s':'s go',N)}</div>
   ${L.length?`${q.adj||q.tell?`<div class="note"><strong>元請からの連絡・調整</strong><p>${esc([q.adj,q.tell].filter(Boolean).join('\n')).replace(/\n/g,'<br>')}</p></div>`:''}<div class="row">${btn('adj',q.adj||q.tell?'元請からの連絡を直す':'元請からの連絡を書く','s',N)}</div><div class="nav">${btn('kyk',`${rel(dt)}のKYK用紙を出す`,'go',N)}${DB.sample?btn('ex','記入例を見る','',N+' data-d="kyk"'):''}</div>`:''}`}).join('')}`;
 
@@ -496,11 +527,11 @@ V.job=()=>{const D=draft;return`<h2 tabindex="-1">${D.id?(use==='all'?'予定の
   ${D.quals.length?F('leader','その資格を持っていて、作業する人の名前',inp('leader',24)):''}
   <fieldset class="q"><legend>火を使いますか</legend><div class="row two">${[['使わない',false],['使う',true]].map(([t,v])=>`<label class="opt"><input type="radio" name="fire" data-fire="${v?1:0}" ${D.fire===v?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
 
-  <h2>搬入・搬出</h2>${D.cars.map((c,i)=>{const p=`cars.${i}.`;return`<div class="item"><strong>${i+1}件目</strong>${radios(p+'io','どちらですか',['搬入','搬出'])}${F(p+'mat','運ぶ物',inp(p+'mat',14,'placeholder="例：木くず、足場材"'))}${F(p+'car','車',sel(p+'car',C.cars))}${F(p+'count','台数',`<div class="unit">${inp(p+'count',2,'inputmode="numeric" data-n')}台</div>`)}${F(p+'from','着く時刻',sel(p+'from',times.slice(0,-1)))}${F(p+'to','出ていく時刻',sel(p+'to',times.slice(1)),'何台か続けて来るときは、最後の車が出る時刻。')}<button class="x" data-a="delcar" data-i="${i}">この搬入出を消す</button></div>`}).join('')}
+  <h2>搬入・搬出</h2><datalist id="cars">${C.cars.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${D.cars.map((c,i)=>{const p=`cars.${i}.`;return`<div class="item"><strong>${i+1}件目</strong>${radios(p+'io','どちらですか',['搬入','搬出'])}${F(p+'mat','運ぶ物',inp(p+'mat',14,'placeholder="例：木くず、足場材"'))}${F(p+'car','車',inp(p+'car',16,'list="cars" placeholder="例：生コン車、4tダンプ"'),'自由に書けます。候補から選んでもかまいません。')}${F(p+'count','台数',`<div class="unit">${inp(p+'count',2,'inputmode="numeric" data-n')}台</div>`)}${F(p+'from','着く時刻',sel(p+'from',times.slice(0,-1)))}${F(p+'to','出ていく時刻',sel(p+'to',times.slice(1)),'何台か続けて来るときは、最後の車が出る時刻。')}<button class="x" data-a="delcar" data-i="${i}">この搬入出を消す</button></div>`}).join('')}
   ${D.cars.length<2?`<div class="row">${btn('addcar',D.cars.length?'もう1件入れる':'搬入・搬出がある','s')}</div>`:''}
   ${use==='all'?F('note','元請への連絡 <span class="tag">なければ空欄</span>',area('note',60)):''}
   <div class="nav">${btn('savejob',use==='all'?'この予定を届ける':'この作業を決める','go')}${btn('back','やめる')}</div>`};
-const jobLeft=()=>{const D=draft,W=who();return[...(isD()?[[W.co,'協力会社名を書いてください'],[W.boss,'職長名を書いてください']]:[]),[D.name.trim(),'作業名を書いてください'],[D.detail.trim(),'作業の内容をくわしく書いてください'],[!DB.jobs.some(j=>!j.off&&j.id!==D.id&&j.date===D.date&&norm(j.co)===norm(W.co)&&norm(j.name)===norm(D.name)),`同じ作業名がもう入っています。変わったときは、前に入れた作業の「${use==='all'?'訂正する':isD()?'直す':'作業を直す'}」を押してください`],[D.place,'場所を選んでください'],[num(D.n)>0,'人数を書いてください'],[num(D.newN)<=num(D.n),'初めての人の数が、人数より多くなっています'],[D.kind,'作業のやり方を選んでください'],[!D.quals.length||D.leader.trim(),'資格を持っている人の名前を書いてください'],[D.fire!==null,'火を使うかを選んでください'],...D.cars.flatMap((c,i)=>[[c.io&&c.mat.trim()&&c.car&&num(c.count)>0&&c.from&&c.to,`搬入・搬出の${i+1}件目に、入れていない所があります`],[!c.from||!c.to||mins(c.to)>mins(c.from),`搬入・搬出の${i+1}件目は、出ていく時刻を着く時刻より後にしてください`]])].filter(x=>!x[0]).map(x=>x[1])};
+const jobLeft=()=>{const D=draft,W=who();return[...(isD()?[[W.co,'協力会社名を書いてください'],[W.boss,'職長名を書いてください']]:[]),[D.name.trim(),'作業名を書いてください'],[D.detail.trim(),'作業の内容をくわしく書いてください'],[!DB.jobs.some(j=>!j.off&&j.id!==D.id&&j.date===D.date&&norm(j.co)===norm(W.co)&&norm(j.name)===norm(D.name)),`同じ作業名がもう入っています。変わったときは、前に入れた作業の「${use==='all'?'訂正する':isD()?'直す':'作業を直す'}」を押してください`],[D.place,'場所を選んでください'],[num(D.n)>0,'人数を書いてください'],[num(D.newN)<=num(D.n),'初めての人の数が、人数より多くなっています'],[D.kind,'作業のやり方を選んでください'],[!D.quals.length||D.leader.trim(),'資格を持っている人の名前を書いてください'],[D.fire!==null,'火を使うかを選んでください'],...D.cars.flatMap((c,i)=>[[c.io&&c.mat.trim()&&c.car.trim()&&num(c.count)>0&&c.from&&c.to,`搬入・搬出の${i+1}件目に、入れていない所があります`],[!c.from||!c.to||mins(c.to)>mins(c.from),`搬入・搬出の${i+1}件目は、出ていく時刻を着く時刻より後にしてください`]])].filter(x=>!x[0]).map(x=>x[1])};
 
 V.end=()=>{const e=draft,L=ofCo(day(0),e.co);return`<h2 tabindex="-1">${isD()?'実際の人数':'KYK用紙を受け取る'}</h2><p>${esc(e.co)}　${jdate(day(0))}</p>${isD()?'':'<p>持って来てもらった紙を見ながら入れてください。職員のサインは、紙の6番に書きます。</p>'}${err(endLeft())}
   ${isD()?'':radios('paper','6番「作業終了時の確認」とサイン',['全部書いてある','足りない所がある'])}
@@ -516,14 +547,14 @@ V.g=()=>{
   return`<h2 tabindex="-1">${isD()?'安全日誌を作る':'元請の画面'}</h2><div class="trio" style="margin-top:14px">${[0,1,2].map(n=>`<button class="btn s ${day(n)===dt?'go':''}" data-a="gday" data-n="${n}" aria-pressed="${day(n)===dt}">${rel(day(n))}</button>`).join('')}</div>
   <p class="date">${jdate(dt)}</p><p>${cos(dt).length}社　${J.length}作業　予定 ${heads(J)}人</p>
   ${isD()?`<div class="row">${btn('add',J.length?'もう1つ作業を入れる':'作業を入れる',J.length?'s':'s go',`data-n="${[0,1,2].find(n=>day(n)===dt)}"`)}</div>`:''}
-  ${use==='all'?`<div class="row">${btn('form','フォームの回答を入れる','s')}</div>`:''}
+  ${use==='all'?(MCP?`<div class="note"><strong>職長がフォームで入れた予定</strong><p>${shAt?`${shAt}に読みこみました。`:'ボタンを押すと、新しい予定と訂正が入ります。'}</p><div class="row">${btn('sheet',shBusy?'読みこんでいます…':'フォームの予定を読みこむ',shBusy?'s':'go',shBusy?'disabled':'')}</div>${shMsg?`<p class="err" role="status">${esc(shMsg)}</p>`:''}<div class="row">${btn('form','貼り付けて入れる','s')}</div></div>`:`<div class="row">${btn('form','フォームの回答を入れる','s')}</div>`):''}
   ${isD()&&!J.length?'<p>協力会社ごとに、作業を1つずつ入れてください。前の日に入れた作業は「次の日も同じ作業をする」で写せます。</p>':R.length?`<div class="odds stop"><strong>まだ終わっていないこと（${R.length}）</strong><ul>${R.map(li).join('')}</ul></div>`:'<div class="note"><strong>抜けも食い違いもありません。</strong></div>'}
   ${Y.length?`<div class="odds"><strong>確かめること（${Y.length}）</strong><ul>${Y.map(li).join('')}</ul></div>`:''}
   <h2>搬入出の時間</h2>${chart(dt)}${q.adj?`<div class="note"><strong>決めた調整</strong><p>${esc(q.adj)}</p></div>`:''}
   <div class="row">${btn('adj','調整と、朝礼伝達事項を書く','s')}</div>
   ${J.length?`<h2>紙を出す</h2><div class="row">${btn('memo','朝礼メモ','s')}${isD()?'':btn('kyk','KYK用紙・安全ミーティング報告書（全社分）','s')}${past?btn('fix','巡視の記録を書く','s'):''}${btn('diary','安全日誌','s '+(past?'go':''))}</div>${DB.sample?`<p style="margin-top:18px"><strong>記入例</strong>　手で書く所に、グレーで仮の内容を入れてあります。</p><div class="row">${btn('ex','朝礼メモの記入例','s','data-d="memo"')}${!isD()?btn('ex','KYK用紙の記入例','s','data-d="kyk"'):''}${btn('ex','安全日誌の記入例','s','data-d="diary"')}</div>`:''}`:''}
   ${dt===day(0)&&J.length?`<h2>${isD()?'実際の人数':'KYK用紙の受け取り'}</h2>${isD()?'':'<p>作業が終わったら、職長が用紙を持って来ます。職員がサインして、人数を入れてください。</p>'}<div class="row">${cos(dt).map(c=>btn('endco',`${esc(c)}　${DB.ends[key(dt,c)]?'入力ずみ（直す）':isD()?'を入れる':'を受け取る'}`,'s',`data-co="${esc(c)}"`)).join('')}</div>`:''}
-  <h2>作業と危険予知</h2>${J.length?aiBtn():''}${J.map((j,i)=>`<div class="card"><h3>${i+1}. ${esc(j.name)}</h3><p>${esc(j.co)}（${esc(j.boss)}）　${j.n}人　${j.kind}${j.fire?'　火気':''}</p>${risks(j)}<p class="${hzOK(j)?'':'err'}">${hzOK(j)?'元請が決めました。':'まだ決めていません。'}</p><details><summary>${isD()?'入れた内容を見る':'職長が入れた内容を見る'}</summary>${jobSum(j)}</details><div class="row">${btn('hz','危険予知を直す・決める','s',`data-id="${j.id}"`)}</div>${use==='all'&&dt>day(0)?`<button class="x" data-a="off" data-id="${j.id}">中止になったので外す</button>`:''}${isD()?`<div class="row two">${btn('edit','直す','s',`data-id="${j.id}"`)}${btn('off','取り消す','s',`data-id="${j.id}"`)}</div>${dt<day(2)?`<div class="row">${btn('copy','次の日も同じ作業をする','s',`data-id="${j.id}"`)}</div>`:''}`:''}</div>`).join('')||'<p>まだ入っていません。</p>'}
+  <h2>作業と危険予知</h2>${J.length?aiBtn():''}${J.map((j,i)=>`<div class="card"><h3>${i+1}. ${esc(j.name)}</h3><p>${esc(j.co)}（${esc(j.boss)}）　${j.n}人　${j.kind}${j.fire?'　火気':''}</p><p><small>${aiOK(j)?'AIの危険予知':'アプリの予測'}</small></p>${risks(j)}<p class="${hzOK(j)?'':'err'}">${hzOK(j)?'元請が決めました。':'まだ決めていません。'}</p><details><summary>${isD()?'入れた内容を見る':'職長が入れた内容を見る'}</summary>${jobSum(j)}</details><div class="row">${btn('hz','危険予知を直す・決める','s',`data-id="${j.id}"`)}</div>${use==='all'&&dt>day(0)?`<button class="x" data-a="off" data-id="${j.id}">中止になったので外す</button>`:''}${isD()?`<div class="row two">${btn('edit','直す','s',`data-id="${j.id}"`)}${btn('off','取り消す','s',`data-id="${j.id}"`)}</div>${dt<day(2)?`<div class="row">${btn('copy','次の日も同じ作業をする','s',`data-id="${j.id}"`)}</div>`:''}`:''}</div>`).join('')||'<p>まだ入っていません。</p>'}
   ${isD()?'':C.companies.filter(c=>DB.none[key(dt,c)]&&!ofCo(dt,c).length).map(c=>`<p>${esc(c)}：作業なし</p>`).join('')}
   ${isD()?'':DB.jobs.filter(j=>j.date===dt&&j.off).map(j=>`<p>中止：${esc(j.co)}「${esc(j.name)}」</p>`).join('')}`};
 
@@ -531,22 +562,59 @@ V.form=()=>`<h2 tabindex="-1">フォームの回答を入れる</h2><p>職長が
   <ol style="padding-left:1.4em"><li>Googleドライブの「【${esc(C.formMark)}】作業予定の回答」を開き、下のタブで「${esc(C.formMark)}_回答_予定」を選ぶ</li><li>全部選んでコピーする（Ctrl＋A、Ctrl＋C）</li><li>下の欄に貼る（Ctrl＋V）。前に入れた分と重なってもかまいません</li></ol>
   <textarea id="i-text" data-p="text" rows="7" aria-label="フォームの回答">${esc(draft.text)}</textarea>${err(formLeft())}
   <div class="nav">${btn('formread','この回答を入れる','go')}${btn('back','やめる')}</div>`;
+// フォームの回答を、予定に入れる
+function formTake(t){const{jobs:L,bad}=formRead(t),from=day(-C.keepDays);let add=0,fixd=0,same=0;const old=[],far=[];
+    for(const o of L){if(o.date<from){old.push(o.date);continue}if(o.date>day(2))far.push(o.date);const j=DB.jobs.find(j=>j.date===o.date&&norm(j.co)===norm(o.co)&&norm(j.name)===norm(o.name));
+      if(!j){DB.jobs.push({...o,id:uid(),at:Date.now()+add++});}else{const a=[sigJ(j),j.n,j.dup,j.boss];if(j.ts&&j.ts!==o.ts)delete j.off;Object.assign(j,o);if(hash(a)!==hash([sigJ(j),j.n,j.dup,j.boss]))fixd++;else same++}delete DB.none[key(o.date,o.co)]}
+    // 入れた予定がある日の画面を開く。入らなかった予定は、理由を出す
+    const near=L.map(o=>o.date).filter(d=>d>=day(0)&&d<=day(2)).sort(),ds=a=>[...new Set(a)].map(jdate).join('、');if(near.length)gDate=near.find(d=>d>day(0))||near[0];
+    msg=(add?`新しい予定を${add}つ入れました。`:'新しく入った予定はありません。')+(fixd?`訂正が${fixd}つありました。`:'')+(same?`${same}つは、前に入れた予定と同じです。`:'')+(old.length?`作業日が古い予定が${old.length}つあり、入れませんでした（${ds(old)}）。フォームの作業日を確かめてください。`:'')+(far.length?`作業日が明後日より先の予定が${far.length}つあります（${ds(far)}）。その日が近づくと画面に出ます。`:'')+(bad?`読めない行が${bad}つありました。`:'')+(near.length?'次は、AIに危険予知を聞いてください。':'');}
 const formLeft=()=>!draft.text.trim()?['回答を貼ってください']:formRead(draft.text).jobs.length?[]:['「作業日」と「作業名」の見出しが見つかりません。見出しの行から全部コピーしてください'];
+// 回答シートを直接読む（Google Sheets のコネクタがつながる場所だけ。読むだけで、シートは変えない）
+let MCP=null,shBusy=false,shMsg='',shAt='';
+(async()=>{if(!C.formSheet)return;try{MCP=await window.claude?.use('mcp')||null}catch{}if(MCP&&view[0]==='g')redraw()})();
+// 返事の中から、表（行の並び）を探す
+function rowsOf(v,d=0){if(v==null||d>6)return null;if(typeof v==='string'){if(!/^\s*[\[{]/.test(v))return null;try{return rowsOf(JSON.parse(v),d+1)}catch{return null}}
+  if(typeof v!=='object')return null;if(Array.isArray(v)&&v.length&&v.every(Array.isArray))return v;for(const x of Object.values(v)){const f=rowsOf(x,d+1);if(f)return f}return null}
+const tsv=R=>{const n=Math.max(...R.map(x=>x.length));return R.map(x=>Array.from({length:n},(_,i)=>`"${String(x[i]??'').replace(/"/g,'""')}"`).join('\t')).join('\n')};
+const SHERR={needs_reauth:'Googleへのログインが切れています。Claudeの設定の「コネクタ」で、Google Sheets をつなぎ直してください。',server_not_connected:'Google Sheets がClaudeにつながっていません。Claudeの設定の「コネクタ」でつないでください。',approval_required:'読みこむ許可がありませんでした。もう一度押して、許可してください。',cancelled:'読みこむ許可がありませんでした。もう一度押して、許可してください。',tool_error:'回答シートを開けませんでした。Claudeにつないだ Google アカウントに、回答シートが共有されているか確かめてください。',rate_limited:'混み合っています。少し待って、もう一度押してください。'};
 // AIに聞く：文をコピーして、いつも使っているAIに貼り、答えを貼り戻す
-const aiBtn=()=>`<div class="row">${btn('ai',aiJobs().length&&aiJobs().every(aiOK)?'AIにもう一度聞く':'AIに危険予知を聞く','s')}</div>`;
+// ボタン1つで聞ける場所（window.claude がある所）では、その場で聞く。ない所では、KYK単品はアプリの予測だけ、ほかは貼り付け方式
+let AI=null,aiBusy=false,aiMsg='',aiSt=typeof window.claude?.use==='function'?'wait':'off';   // off＝AIのない場所 wait＝準備中 ok no＝つながらない
+(async()=>{try{AI=await window.claude?.use('sample')||null}catch{}if(aiSt!=='off')aiSt=AI?'ok':'no';if(aiSt!=='off'&&['g','s','hzall',''].includes(view[0]))redraw()})();
+const aiCan=()=>!!AI||!isK();
+const aiNow=()=>!isK()?aiJobs():view[0]==='hzall'?todo():ofCo(gDate,me.co);
+// アプリの予測のうち、命にかかわるものをAIにも渡して、もれを防ぐ
+const mustAsk=L=>{const t=L.map(j=>[aiCode(j),predict({...j,ai:null}).filter(x=>x.s===3).map(x=>x.h).join('、')]).filter(x=>x[1]);return t.length?`\n・次は、別の方法で見つけた命にかかわる危険。作業の内容に合うものは必ず入れる（同じ意味のものは1つにまとめる）。合わないものは入れない。\n${t.map(([c,h])=>`　記号 ${c}：${h}`).join('\n')}`:''};
+const aiAskJ=L=>aiAsk(L).split('【答え方】')[0]+`【答え方】
+JSONだけを返す。形は {"works":[{"code":"記号","risks":[{"danger":"予測される危険","action":"安全対策","severity":3,"likelihood":2}]}]}
+・作業ごとに、危険を5〜8個。いちばん大事な危険を最初に置き、大事な順に並べる。
+・danger は「【作業や物】による〜」の形で18字以内。action は、すぐできる具体的なことを2つまで、24字以内。どちらも、現場で使う安全用語の体言止めで書く（例：【重機旋回】による接触・巻き込まれ／旋回範囲の立入禁止、合図者の配置）。
+・severity は 1＝軽いけが 2＝休むけが 3＝命の危険。likelihood は 1＝ほとんどない 2＝ある 3＝高い。
+・likelihood は、対策をする前の状態で見て、この作業の危険どうしを比べて差を付ける。3＝作業中ずっと、または何度もさらされる。2＝一部の時間だけさらされる。1＝いくつかの悪い条件が重なったときだけ起こる。全部を同じ数字にしない。
+・作業の内容に合ったものだけにする。分からないことを、事実のように書かない。
+・「安全帯」とは書かず「フルハーネス」と書く。${mustAsk(L)}`;
+const aiOne=(L=aiNow(),n='')=>{const done=L.length&&L.every(aiOK),wait=aiSt==='wait',here=!isK()||n===''||day(+n)===gDate;
+  if(aiSt==='no')return'<div class="note"><strong>今はAIにつながりません</strong><p>ページを読み込み直すと、つながることがあります。今出ている予測のままでも、用紙は出せます。</p></div>';
+  return`<div class="note"><strong>${done?'AIの危険予知が入っています':'AIが、見落としやすい危険まで探します'}</strong><p>作業の内容だけをAIに送ります。会社名と職長の名前は送りません。</p><div class="row">${btn('aigo',wait?'AIを準備しています…':aiBusy&&here?'AIが考えています。このままお待ちください…':done?'AIにもう一度聞く':'AIで危険予知をする',aiBusy||done||wait?'s':'go',(aiBusy||wait?'disabled ':'')+(n===''?'':`data-n="${n}"`))}</div>${aiMsg&&here?`<p class="err" role="status">${esc(aiMsg)}</p>`:''}</div>`};
+const aiBtn=()=>AI?aiOne():isK()?'':`<div class="row">${btn('ai',aiJobs().length&&aiJobs().every(aiOK)?'AIにもう一度聞く':'AIに危険予知を聞く','s')}</div>`;
 V.ai=()=>{const L=aiJobs();return`<h2 tabindex="-1">AIに危険予知を聞く</h2><p>${[...new Set(L.map(j=>sdate(j.date)))].join('と')}の${L.length}作業</p>
   <h3 style="margin-top:22px">1. 下の文をコピーする</h3><div class="row">${btn('aicopy','AIに渡す文をコピー','go')}</div><p id="cmsg" role="status"></p>
-  <details><summary>渡す文を見る</summary><textarea id="ask" readonly rows="12" aria-label="AIに渡す文">${esc(aiAsk(L))}</textarea></details>
+  <details><summary>渡す文を見る</summary><textarea id="askt" readonly rows="12" aria-label="AIに渡す文">${esc(aiAsk(L))}</textarea></details>
   ${use==='all'?`<details><summary>毎回コピーしない方法（前もって1回だけ）</summary><p>AIのプロジェクトに下の指示を入れ、Googleドライブの回答シートを読めるようにしておきます。次からは、チャットに「明日と明後日の危険予知」と書くだけです。この方法では、会社名と職長名もAIに渡ります。</p><div class="row">${btn('rulecopy','AIに入れておく指示をコピー','s')}</div><p id="rmsg" role="status"></p><textarea id="rule" readonly rows="8" aria-label="AIに入れておく指示">${esc(aiRule())}</textarea></details>`:''}
   <p class="help">会社名と職長の名前は入っていません。作業の内容に人の名前や住所を書いた場合は、そのまま入ります。</p>
   <h3 style="margin-top:22px">2. AIのチャットに貼って送る</h3><p>Claudeなど、いつも使っているAIで大丈夫です。「危険予知_貼付け用」の表が返ってきます。</p>
   <h3 style="margin-top:22px">3. 返ってきた表を、全部ここに貼る</h3><p>Excelで返ってきたときは、開いて全部選んで（Ctrl＋A、Ctrl＋C）貼ってください。</p><textarea id="i-text" data-p="text" rows="7" aria-label="返ってきた表">${esc(draft.text)}</textarea>${err(aiLeft())}
   <div class="nav">${btn('airead','この答えを入れる','go')}${btn('back','やめる')}</div>`};
+// AIの答えを、作業に入れる
+function aiTake(t,L=aiNow()){t=t.replace(/安全帯/g,'フルハーネス');const {got,bad,named}=aiRead(t);let n=0,old=0;
+    for(const[j,list]of got){if(!named.has(j)&&DB.ask?.[j.id]&&DB.ask[j.id]!==sigJ(j)){old++;continue}j.ai={sig:sigJ(j),list};const own=j.hz?.list.filter(r=>r.src!=='a')||[];j.hz=own.length?{sig:'',list:[...own,...list]}:null;n++}
+    const miss=L.filter(j=>!got.has(j)).length;msg=[`${n}作業に、AIの危険予知を入れました。読み合わせて、直してから決めてください。`,miss&&`答えがなかった作業が${miss}つあります。`,old&&`聞いたあとで内容が変わった作業が${old}つあります。もう一度聞いてください。`,bad.length&&'今の予定にない作業の答えは、入れていません。'].filter(Boolean).join('');}
 const aiLeft=()=>!draft.text.trim()?['AIの答えを貼ってください']:aiRead(draft.text).got.size?[]:['今の予定に合う作業が見つかりません。表を、見出しから最後の行まで全部コピーして貼ってください'];
 const todo=()=>jobs(gDate).filter(j=>isK()?norm(j.co)===norm(me.co)&&!hzOK(j):(!j.hz||!j.hz.sig)&&merged(j).length);
 V.hzall=()=>`<h2 tabindex="-1">${isK()?'危険と対策を読み合わせる':'危険予知をまとめて確かめる'}</h2><p>${jdate(gDate)}</p><p>${isK()?`よければ、下のボタンで用紙を出してください。用紙には、作業全部の中から大事な順に${perSheet()}つまで入ります。`:'昼礼で読み合わせて、よければ下のボタンで決めてください。直したい作業は、1つずつ開けます。'}</p>
-  ${todo().some(j=>!aiOK(j))?`<div class="note"><strong>まだAIに聞いていない作業があります</strong><p>今出ているのは、言葉に合わせて選んだ簡易の予測です。AIに聞くと、見落としやすい危険まで出ます。</p>${aiBtn()}</div>`:''}
-  ${todo().map(j=>{const L=merged(j);return`<div class="card"><h3>${esc(j.name)}</h3><p><small>${aiOK(j)?'AIの危険予知':'簡易の予測'}</small></p>${isK()?'':`<p>${esc(j.co)}</p>`}<p>${esc(j.detail)}</p>${L.length?risks(j,L):'<p class="err">この作業は、危険を予測できませんでした。下のボタンから書いてください。</p>'}<div class="row">${btn('hz',L.length?'この作業を直す':'危険と対策を書く','s',`data-id="${j.id}"`)}</div></div>`}).join('')}
+  ${AI||isK()&&aiSt!=='off'?aiOne():aiCan()&&todo().some(j=>!aiOK(j))?`<div class="note"><strong>まだAIに聞いていない作業があります</strong><p>今出ているのは、言葉に合わせて選んだ簡易の予測です。AIに聞くと、見落としやすい危険まで出ます。</p>${aiBtn()}</div>`:''}
+  ${todo().map(j=>{const L=merged(j);return`<div class="card"><h3>${esc(j.name)}</h3><p><small>${aiOK(j)?'AIの危険予知':'アプリの予測'}</small></p>${isK()?'':`<p>${esc(j.co)}</p>`}<p>${esc(j.detail)}</p>${L.length?risks(j,L):'<p class="err">この作業は、危険を予測できませんでした。下のボタンから書いてください。</p>'}<div class="row">${btn('hz',L.length?'この作業を直す':'危険と対策を書く','s',`data-id="${j.id}"`)}</div></div>`}).join('')}
   <div class="nav">${todo().every(j=>merged(j).length)?btn('okall',isK()?'この内容で用紙を出す':'この内容で全部決める','go'):''}${btn('back','戻る')}</div>`;
 V.hz=id=>{const lv=(p,i,L)=>`<select id="${i}" data-p="${p}" data-num data-re>${L.map((t,n)=>`<option value="${n+1}" ${+val(p)===n+1?'selected':''}>${n+1} ${t}</option>`).join('')}</select>`,j=DB.jobs.find(x=>x.id===id);
   return`<h2 tabindex="-1">危険予知</h2><p>${esc(j.co)}　${sdate(j.date)}</p><div class="card"><h3>${esc(j.name)}</h3>${jobSum(j)}</div>${err(hzLeft())}
@@ -860,25 +928,29 @@ const A={
   off(b){const j=jobBy(b);j.off=true;msg=use==='all'?`「${j.name}」を中止にしました。`:`「${j.name}」を取り消しました。`;back()},
   none(b){DB.none[key(day(+b.dataset.n),me.co)]=1;msg='作業なしと届けました。';back()},
   addcar(){draft.cars.push(blankCar());redraw()},delcar(b){draft.cars.splice(+b.dataset.i,1);redraw()},
-  savejob(){if(jobLeft().length)return fail();const W=who(),{copied,...D}=draft,o=DB.jobs.find(j=>j.id===D.id),r={...D,id:D.id||uid(),...W,at:o?.at??Date.now(),name:D.name.trim(),detail:D.detail.trim(),note:D.note.trim(),machine:D.machine.trim(),leader:D.quals.length?D.leader.trim():'',n:num(D.n),newN:num(D.newN)||0,cars:D.cars.map(c=>({...c,mat:c.mat.trim(),count:num(c.count)}))};
+  savejob(){if(jobLeft().length)return fail();const W=who(),{copied,...D}=draft,o=DB.jobs.find(j=>j.id===D.id),r={...D,id:D.id||uid(),...W,at:o?.at??Date.now(),name:D.name.trim(),detail:D.detail.trim(),note:D.note.trim(),machine:D.machine.trim(),leader:D.quals.length?D.leader.trim():'',n:num(D.n),newN:num(D.newN)||0,cars:D.cars.map(c=>({...c,mat:c.mat.trim(),car:c.car.trim(),count:num(c.count)}))};
     if(o)Object.assign(o,r);else DB.jobs.push(r);delete DB.none[key(D.date,W.co)];msg=use!=='all'?(o?'作業を直しました。':'作業を入れました。同じ日にほかの作業があれば、続けて入れてください。'):o?'訂正が元請に届きました。':'予定が元請に届きました。同じ日にほかの作業があれば、続けて入れてください。';back()},
   endco(b){const co=b.dataset.co,L=ofCo(day(0),co),e=DB.ends[key(day(0),co)];draft={paper:'',trouble:'',troubleText:'',...structuredClone(e||{}),co,ns:Object.fromEntries(L.map(j=>[j.id,e?.ns?.[j.id]??j.n]))};go('end')},
   saveend(){if(endLeft().length)return fail();const{co,...e}=draft,L=ofCo(day(0),co);L.forEach(j=>e.ns[j.id]=num(e.ns[j.id]));DB.ends[key(day(0),co)]={...e,n:L.reduce((t,j)=>t+(j.dup?0:e.ns[j.id]),0)};msg=`${co}の、実際の人数を入れました。安全日誌に入ります。`;back()},
   hzall(){go('hzall')},
   form(){draft={text:''};go('form')},
-  formread(){if(formLeft().length)return fail();const{jobs:L,bad}=formRead(draft.text),from=day(-C.keepDays);let add=0,fixd=0,same=0;const old=[],far=[];
-    for(const o of L){if(o.date<from){old.push(o.date);continue}if(o.date>day(2))far.push(o.date);const j=DB.jobs.find(j=>j.date===o.date&&norm(j.co)===norm(o.co)&&norm(j.name)===norm(o.name));
-      if(!j){DB.jobs.push({...o,id:uid(),at:Date.now()+add++});}else{const a=[sigJ(j),j.n,j.dup,j.boss];if(j.ts&&j.ts!==o.ts)delete j.off;Object.assign(j,o);if(hash(a)!==hash([sigJ(j),j.n,j.dup,j.boss]))fixd++;else same++}delete DB.none[key(o.date,o.co)]}
-    // 入れた予定がある日の画面を開く。入らなかった予定は、理由を出す
-    const near=L.map(o=>o.date).filter(d=>d>=day(0)&&d<=day(2)).sort(),ds=a=>[...new Set(a)].map(jdate).join('、');if(near.length)gDate=near.find(d=>d>day(0))||near[0];
-    msg=(add?`新しい予定を${add}つ入れました。`:'新しく入った予定はありません。')+(fixd?`訂正が${fixd}つありました。`:'')+(same?`${same}つは、前に入れた予定と同じです。`:'')+(old.length?`作業日が古い予定が${old.length}つあり、入れませんでした（${ds(old)}）。フォームの作業日を確かめてください。`:'')+(far.length?`作業日が明後日より先の予定が${far.length}つあります（${ds(far)}）。その日が近づくと画面に出ます。`:'')+(bad?`読めない行が${bad}つありました。`:'')+(near.length?'次は、AIに危険予知を聞いてください。':'');back()},
+  async sheet(){if(shBusy||!MCP)return;shBusy=true;shMsg='';redraw();
+    try{const x=await MCP.callTool('Google Sheets','get_values',{spreadsheetId:C.formSheet,range:`${C.formMark}_回答_予定!A1:BZ3000`}),R=rowsOf(x?.payload)||rowsOf((x?.content||[]).map(c=>c.text));
+      shBusy=false;const t=R?tsv(R):'';if(!t||formRead(t).jobs.length===0&&R.length>1)throw{code:'shape'};
+      shAt=new Date().toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'});if(R.length<2){shMsg='回答シートは開けましたが、予定がまだ1つも入っていません。';return view[0]==='g'?redraw():0}
+      formTake(t);view[0]==='g'?go('g'):save()}
+    catch(e){shBusy=false;shMsg=(SHERR[e?.code]||'読みこめませんでした。もう一度押してください。')+' 下の「貼り付けて入れる」でも入れられます。';if(view[0]==='g')redraw()}},
+  formread(){if(formLeft().length)return fail();formTake(draft.text);back()},
   async rulecopy(){let ok=false;try{await navigator.clipboard.writeText(aiRule());ok=true}catch{const a=$('rule');a.focus();a.select();try{ok=document.execCommand('copy')}catch{}}$('rmsg').textContent=ok?'コピーしました。':'下の文を長押しして、全部選んでコピーしてください。'},
   ai(){draft={text:''};go('ai')},
   async aicopy(){const L=aiJobs(),t=aiAsk(L);DB.ask=Object.fromEntries(L.map(j=>[j.id,sigJ(j)]));save();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
-    if(!ok){const a=$('ask');a.closest('details').open=true;a.focus();a.select();try{ok=document.execCommand('copy')}catch{}}$('cmsg').textContent=ok?'コピーしました。AIのチャットに貼ってください。':'自動でコピーできませんでした。下の文を長押しして、全部選んでコピーしてください。'},
-  airead(){if(aiLeft().length)return fail();const L=aiJobs(),{got,bad,named}=aiRead(draft.text);let n=0,old=0;
-    for(const[j,list]of got){if(!named.has(j)&&DB.ask?.[j.id]&&DB.ask[j.id]!==sigJ(j)){old++;continue}j.ai={sig:sigJ(j),list};const own=j.hz?.list.filter(r=>r.src!=='a')||[];j.hz=own.length?{sig:'',list:[...own,...list]}:null;n++}
-    const miss=L.filter(j=>!got.has(j)).length;msg=[`${n}作業に、AIの危険予知を入れました。読み合わせて、直してから決めてください。`,miss&&`答えがなかった作業が${miss}つあります。`,old&&`聞いたあとで内容が変わった作業が${old}つあります。もう一度聞いてください。`,bad.length&&'今の予定にない作業の答えは、入れていません。'].filter(Boolean).join('');back()},okall(){todo().forEach(j=>{const L=merged(j);if(L.length)j.hz={sig:sigJ(j),list:L}});if(isK())return A.kyk({dataset:{co:me.co}});msg=isD()?'危険予知を決めました。朝礼メモと安全日誌に入ります。':'危険予知を決めました。朝礼メモ、KYK用紙、安全日誌に入ります。';back()},
+    if(!ok){const a=$('askt');a.closest('details').open=true;a.focus();a.select();try{ok=document.execCommand('copy')}catch{}}$('cmsg').textContent=ok?'コピーしました。AIのチャットに貼ってください。':'自動でコピーできませんでした。下の文を長押しして、全部選んでコピーしてください。'},
+  async aigo(b){if(aiBusy||!AI)return;if(b.dataset.n)gDate=day(+b.dataset.n);const L=aiNow(),gd=gDate;if(!L.length)return;aiBusy=true;aiMsg='';const at=view.join();redraw();DB.ask=Object.fromEntries(L.map(j=>[j.id,sigJ(j)]));
+    try{const r=await AI.json(aiAskJ(L)),c=v=>String(v??'').replace(/[\t\r\n"|]+/g,' ').trim(),t=(r?.works||[]).flatMap(w=>(w.risks||[]).map(x=>[c(w.code),c(x.danger),c(x.action),c(x.severity),c(x.likelihood)].join('\t'))).join('\n');
+      const now=gDate;gDate=gd;try{if(!aiRead(t).got.size)throw{code:'empty'};aiTake(t,L)}finally{gDate=now}aiBusy=false;if(view.join()!==at)save();else if(isK()&&at!=='hzall'){gDate=gd;go('hzall')}else redraw()}
+    catch(e){aiBusy=false;aiMsg=e?.code==='not_granted'?'AIを使う許可がありませんでした。今出ている予測のままでも、用紙は出せます。':e?.code==='rate_limited'?'AIが混み合っています。少し待って、もう一度押してください。今出ている予測のままでも、用紙は出せます。':'AIから答えをもらえませんでした。もう一度押してください。今出ている予測のままでも、用紙は出せます。';if(view.join()===at)redraw()}},
+  airead(){if(aiLeft().length)return fail();aiTake(draft.text);back()},
+  okall(){todo().forEach(j=>{const L=merged(j);if(L.length)j.hz={sig:sigJ(j),list:L}});if(isK())return A.kyk({dataset:{co:me.co}});msg=isD()?'危険予知を決めました。朝礼メモと安全日誌に入ります。':'危険予知を決めました。朝礼メモ、KYK用紙、安全日誌に入ります。';back()},
   hz(b){const j=jobBy(b);draft={list:structuredClone(merged(j))};if(!draft.list.length)A.addhz();go('hz',j.id)},
   addhz(){draft.list.push({h:'',m:'',s:2,k:2,src:mine()});redraw()},delhz(b){draft.list.splice(+b.dataset.i,1);redraw()},tophz(b){draft.list.unshift(...draft.list.splice(+b.dataset.i,1));redraw()},
   savehz(b){if(hzLeft().length)return fail();const j=jobBy(b);j.hz={sig:sigJ(j),list:draft.list.filter(r=>r.h.trim()).map(r=>({...r,h:r.h.trim(),m:r.m.trim()}))};msg=`「${j.name}」の危険予知を決めました。`;back()},
