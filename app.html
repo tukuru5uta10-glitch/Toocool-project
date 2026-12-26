@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
-<meta name="description" content="職人さんがスマホで質問に答えるだけで、元請の新規入場者調査票がA4・1枚で完成するアプリです。御社の書式に合わせて作ります。">
+<meta name="description" content="職人さんがスマホで質問に答えると、新規入場者調査票がA4・1枚で完成します。5つの言語に対応し、書類の出し忘れや体調の心配を入場前に知らせます。入力内容は外部に送信しません。">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,48 +34,48 @@
 <div class="ph">
   <span class="en">App</span>
   <h1>新規入場者調査票 かんたん入力</h1>
-  <p>職人さんがスマホで質問に答えるだけで、<br class="sp">元請の調査票がA4・1枚で完成します。<br class="sp">印刷して持ってくれば、現場では自筆のサインだけ。</p>
+  <p>職人さんがスマホで質問に答えると、<br class="sp">調査票がA4・1枚で完成します。<br class="sp">書類の出し忘れや体調の心配は、現場に入る前にわかります。</p>
 </div>
 <section class="blk">
   <div class="appw">
-    <div class="phone" aria-hidden="true">
-      <div class="pt"><b>新規入場者調査票 かんたん入力</b>(デモ) ○○ビル改修工事<div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
-      <div class="pb">
-        <div class="ps">4. 雇用と健康の質問</div>
-        <div class="q">雇用契約書は受け取っていますか</div>
-        <div class="ch"><span class="sel">受け取っている</span><span>いない</span></div>
-        <div class="q">今の会社で安全教育を受けた事がありますか</div>
-        <div class="ch"><span class="sel">受けた</span><span>受けてない</span></div>
-        <div class="q">めまいがするような事はありますか</div>
-        <div class="ch"><span>ある</span><span class="sel">ない</span></div>
-        <div class="go">次へ</div>
-      </div>
-    </div>
+    <div class="phone shot"><img src="img/chosahyo-start.png" alt="最初の画面。日本語、英語、ベトナム語、インドネシア語、中国語から選べる" width="780" height="1500"></div>
     <div>
       <div class="ba">
-        <div><span>Before</span>入場日の朝、現場の詰所で一人ずつ紙に記入。字が読めない、書き漏れがある。</div>
-        <div class="af"><span>After</span>前日までにスマホで入力して印刷。入場日はサインするだけで、すぐ教育に入れる。</div>
+        <div><span>Before</span>入場日の朝、詰所で一人ずつ紙に記入。字が読めない、書き漏れがある、書類が足りない。</div>
+        <div class="af"><span>After</span>前の日か当日の朝にスマホで入力して印刷。現場ではサインするだけで、すぐ教育に入れる。</div>
       </div>
       <dl class="pts">
-        <dt>押すだけの質問</dt><dd>健康状態や資格はボタンで選択。選んだ答えは書類の上で自動的に○で囲まれます。</dd>
-        <dt>和暦と年齢を自動計算</dt><dd>生年月日を選ぶと、和暦の年号と満年齢が入ります。</dd>
-        <dt>A4・1枚のPDF</dt><dd>コンビニでも印刷できるPDFと、LINEで送れる画像の両方で保存できます。</dd>
-        <dt>データを預からない</dt><dd>入力内容は職人さんのスマホの中だけ。サーバーに個人情報や健康情報を保存しません。</dd>
-        <dt>御社の書式に合わせます</dt><dd>今お使いの調査票をお預かりして、その書式のまま出力できるように作ります。</dd>
+        <dt>押すだけの質問</dt><dd>資格や健康状態はボタンで、日付はカレンダーで選びます。その人に関係のない質問は出ません。</dd>
+        <dt>5つの言語</dt><dd>日本語、英語、ベトナム語、インドネシア語、中国語で答えられます。できあがる紙は日本語です。</dd>
+        <dt>書類の出し忘れを防ぐ</dt><dd>一人親方の労災特別加入や在留カードなど、その人に必要な書類だけを確認します。</dd>
+        <dt>体調と熱中症の確認</dt><dd>血圧やめまい、暑い時期の備えを聞き、気をつけることを知らせます。</dd>
+        <dt>データを預からない</dt><dd>入力した内容は外部に送信しません。途中の内容は職人さんのスマホの中だけに残り、いつでも消せます。</dd>
+        <dt>御社に合わせます</dt><dd>会社名、質問、同意文、必要な書類を、御社の決まりに合わせて作ります。</dd>
       </dl>
-      <a class="btn" href="demo.html">デモを開いて試す</a>
-      <p class="note">デモの1ページ目にある「見本データを入れて試す」を押すと、完成までの流れをすぐに確認できます。</p>
+      <a class="btn" href="chosahyo.html">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。最初の画面の「見本を入れてみる」を押すと、完成までの流れをすぐに見られます。</p>
     </div>
   </div>
 </section>
 <section class="blk">
+  <h2 class="bh">足りないものがあれば、調査票は出ません</h2>
+  <p class="lead">書類の未提出や、体調の大きな心配が残っている間は、調査票を発行しません。代わりに、だれが何を確認すればよいかを書いた別紙が出ます。職人さん、下請、元請のみんなを守るための仕組みです。</p>
+  <div class="outs">
+    <figure><div class="phone shot"><img src="img/chosahyo-stop.png" alt="確認の画面。入場できない理由が赤い枠で出ている" width="780" height="1500" loading="lazy"></div><figcaption><b>入場前にわかる</b>解決することを、職人さんのスマホに出します。</figcaption></figure>
+    <figure><a href="img/chosahyo-sheet.png"><img class="pp" src="img/chosahyo-sheet.png" alt="別紙「入場前の報告・確認書」の見本" width="1000" height="1415" loading="lazy"></a><figcaption><b>別紙 報告・確認書</b>報告する相手、確認する役職、見るところ、理由まで書いてあります。</figcaption></figure>
+    <figure><a href="img/chosahyo-form.png"><img class="pp" src="img/chosahyo-form.png" alt="新規入場者調査票の見本" width="1000" height="1415" loading="lazy"></a><figcaption><b>調査票 A4・1枚</b>解決すると発行できます。印刷して、名前だけ手書きします。</figcaption></figure>
+  </div>
+  <p class="note">紙の見本は、押すと大きく見られます。会社名、人名、現場は架空です。入場してよいかは、最後に元請の担当者が決めてください。</p>
+</section>
+<section class="blk">
   <h2 class="bh">導入の流れ</h2>
   <ol class="flow">
-    <li><b>書式のお預かり</b>今お使いの調査票を、紙の写真かExcelでお送りください。</li>
-    <li><b>アプリに仕立てる</b>項目と選択肢を整理して、御社専用の入力画面と出力書式を作ります。</li>
+    <li><b>ご相談</b>今お使いの調査票と、困っていることをお聞かせください。</li>
+    <li><b>御社用に仕立てる</b>質問、同意文、必要な書類を御社の決まりに合わせます。</li>
     <li><b>現場で試し使い</b>1現場で使ってみて、気になる所を直します。</li>
-    <li><b>運用開始</b>QRコードを配って、協力会社の職人さんに使ってもらいます。</li>
+    <li><b>運用開始</b>QRコードを現場に貼って、職人さんに使ってもらいます。</li>
   </ol>
+  <a class="btn" href="contact.html">相談する</a>
 </section>
 </main>
 <footer>
