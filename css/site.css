@@ -91,6 +91,18 @@ nav a.ct{letter-spacing:.14em;margin-right:-.08em;position:relative}
 .phone .ch span{flex:1;text-align:center;font-size:12px;padding:9px 4px;border:1.5px solid #c5cad4;border-radius:8px;background:#fff}
 .phone .ch span.sel{border-color:#c8102e;background:#fbe9ec;color:#c8102e;font-weight:700}
 .phone .go{margin-top:14px;background:#c8102e;color:#fff;text-align:center;font-weight:700;font-size:13px;padding:11px;border-radius:10px}
+.grid.apps li{padding:0}
+.apps a{display:block;height:100%;padding:24px 24px 28px;color:inherit;text-decoration:none}
+.apps a:hover,.apps a:focus-visible{background:var(--paper)}
+.apps b{font-family:var(--mincho);font-size:22px}
+.apps em{display:block;font-style:normal;color:var(--ink);margin-bottom:8px}
+@media (max-width:820px){.apps{grid-template-columns:1fr}}
+.sheetfig{margin:44px auto 0;max-width:460px}
+.sheetfig.wide{max-width:900px}
+.sheetfig .pp{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.sheetfig figcaption{margin-top:12px;font-size:12.5px;line-height:1.9;color:var(--mute)}
+.pts dd a{color:inherit}
+[id]{scroll-margin-top:90px}
 .shot img{display:block;width:100%;height:auto}
 .lead{margin:0 0 30px;font-size:14px;line-height:2.1;color:var(--mute);max-width:46em;text-wrap:pretty}
 .outs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,48px);align-items:start}
