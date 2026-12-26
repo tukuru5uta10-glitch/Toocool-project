@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>新規入場者調査票 スマホ入力</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<style>
+:root{color-scheme:light;--ink:#16181a;--sub:#4d5358;--line:#8b9197;--soft:#eef0f0;--hi:#ffd400;--bad:#b3140c;--badbg:#fdeceb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 "Hiragino Sans","BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-wrap:anywhere}
+.in{max-width:640px;margin:auto;padding-inline:18px}
+h1,h2{line-height:1.3;margin:0;outline:0}
+h2{font-size:28px;margin-block:26px 6px}
+p{margin:8px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:4px solid #1767c9;outline-offset:2px}
+h2:focus-visible,fieldset:focus-visible{outline:0}
+:lang(ja) :is(h2,p,strong,.opt span){word-break:auto-phrase}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<!-- お試し版の帯。会社に渡す版では、この1行を消す -->
+<div style="background:#f5f2ec;border-bottom:1px solid #ddd6ca"><p style="max-width:680px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:16px;font-size:15px"><span>お試し版（架空の現場です）</span><a href="app.html" style="color:#16181a;padding:10px 0">紹介へ戻る</a></p></div>
+<style>
+header{background:var(--ink);color:#fff;padding-block:12px}
+header h1{font-size:18px}
+header .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+#count{white-space:nowrap;flex:none;font-size:16px}
+#bar{height:8px;background:#50565b}#bar i{display:block;height:100%;background:var(--hi);width:9%;transition:width .2s}
+main{padding-bottom:36px}
+.q{margin:26px 0 0;border:0;padding:0}
+.q>label:not(.opt),.q>legend{display:block;font-weight:700;font-size:19px;padding:0;margin-bottom:6px}
+.tag{font-size:14px;font-weight:400;color:var(--sub);margin-left:8px;white-space:nowrap}
+.help{color:var(--sub);font-size:16px;margin:0 0 8px;line-height:1.5}
+input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:58px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:12px;font-size:20px;-webkit-appearance:none;appearance:none}
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding-block:14px}
+.langs button{min-height:52px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:700;font-size:16px;padding:4px;cursor:pointer}
+.langs [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt small{display:block;font-size:14px;color:var(--sub)}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:10px 14px;font-size:20px;text-align:left;cursor:pointer}
+.pick svg{flex:none}.q.bad .pick{border-color:var(--bad)}
+.cal{border:2px solid var(--ink);border-radius:8px;margin-top:8px;padding:8px}
+.calh{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;text-align:center;font-weight:700;font-size:20px}
+.calh button{min-height:50px;border:0;border-radius:8px;background:var(--soft);font-weight:700;cursor:pointer}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px;text-align:center}
+.days span{font-size:15px}.days button{min-height:48px;border:2px solid transparent;border-radius:8px;background:#fff;padding:0;font-size:19px;cursor:pointer}
+.days :nth-child(7n+1){color:var(--bad)}.days :nth-child(7n){color:#1553a0}
+.days .today{border-color:var(--line)}.days [aria-pressed=true]{background:var(--hi);border-color:var(--ink);color:var(--ink);font-weight:700}
+input:disabled{background:var(--soft);color:var(--sub)}
+textarea{min-height:92px;line-height:1.5;resize:vertical}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%2316181a' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 12px center/16px 10px;padding-right:34px}
+.ym{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px}
+.cal select{min-height:50px;padding-block:6px;text-align:center;text-align-last:center}.caly{margin-bottom:8px}.cal button:disabled{color:#a3a8ac!important;cursor:default}.pick:disabled{background:var(--soft);color:var(--sub)}
+.unit{display:flex;align-items:center;gap:10px}.unit input{width:9em}.bp{margin-top:8px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;margin-top:8px;cursor:pointer;line-height:1.4}
+.opt input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--ink)}
+.opt:has(:checked){background:#fff3b0;border-color:var(--ink)}
+.grp{font-weight:700;font-size:17px;margin:18px 0 0}
+.err{color:var(--bad);font-weight:700;margin:6px 0 0}
+.odd{background:#fff3b0;border-left:6px solid var(--hi);padding:10px 12px;margin:8px 0 0;font-size:17px;line-height:1.5}
+.odd.stop{background:var(--badbg);border-color:var(--bad);font-weight:700}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio .opt{flex-direction:column;gap:6px;justify-content:center;text-align:center;font-size:16px;padding:10px 4px;margin:0}
+.q>legend small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+.odds.stop{background:var(--badbg);border:3px solid var(--bad)}.odds{background:#fff3b0;padding:14px 16px;border-radius:8px;margin-top:22px}.odds li{margin-top:14px}.odds ul{list-style:none;margin:0;padding:0}
+.odds button{min-height:52px;background:#fff;border:2px solid var(--ink);border-radius:8px;margin:8px 8px 0 0;padding:6px 14px;font-weight:700;cursor:pointer}
+.q.bad input:not([type=checkbox],[type=radio]),.q.bad select,.q.bad textarea,.q.bad .opt{border-color:var(--bad)}
+.nav{display:grid;gap:12px;margin-top:34px}
+.btn{min-height:62px;border-radius:8px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:20px;padding:10px 16px;cursor:pointer;width:100%}
+.btn.go{background:var(--hi)}.btn.del{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{background:var(--soft);border-color:var(--line);color:var(--sub);cursor:default}
+.site{background:var(--hi);padding-block:20px 24px}
+.site p{margin:0}.site strong{display:block;font-size:27px;line-height:1.35}
+.steps{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:24px}
+.steps ol{margin:0;padding-left:1.4em;font-size:19px}.steps li{margin:6px 0}
+.note{background:var(--soft);padding:14px 16px;border-radius:8px;margin-top:22px}
+.warn{background:var(--badbg);color:var(--ink);padding:14px 16px;border-radius:8px;margin-top:22px}
+.miss{list-style:none;margin:10px 0 0;padding:0}
+.miss button{width:100%;min-height:56px;text-align:left;background:#fff;border:2px solid var(--bad);color:var(--bad);border-radius:8px;margin-top:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+.sum{margin:18px 0 0}.sum div{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #c9cdd0;font-size:17px}
+.sum dt{color:var(--sub)}.sum dd{margin:0}
+#paper{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:18px}
+dialog{border:0;border-radius:12px;padding:24px;max-width:min(420px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:#000a}
+#print{display:none}
+.btn.today{margin-bottom:10px}
+.sheet{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:18px}
+@media print{@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}body>*{display:none!important}#print{display:block!important}#print img{display:block;width:99.6%;height:auto;margin:0;break-inside:avoid}#print img+img{break-before:page}}
+</style>
+<header><div class="in row"><h1 id="title"></h1><span id="count"></span></div></header>
+<div id="bar" role="progressbar" aria-label="入力の進みぐあい" aria-valuemin="1" aria-valuemax="11"><i></i></div>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt" style="margin-top:0">入力内容を消しますか？</h2><p id="dlgp">この画面の内容と、途中保存を消します。元には戻せません。</p><div class="nav" style="margin-top:20px"><button class="btn del" id="yes">消す</button><button class="btn" id="no">やめる</button></div></dialog>
+<div id="print"></div>
+
+<script>
+/* ============================================================
+   会社ごとの設定（ここだけ書きかえれば、ほかの会社でも使えます）
+   ・show: true=表示する / false=表示しない
+   ・required: true=必須 / false=任意
+   ・w: 紙の上での横幅（12で1行）
+   ・質問を足すときは、fields に1行足します
+     type は text / kana / tel / area / number / calendar / birth / ym / bp / choice / quals
+     （calendar と birth は画面にカレンダーを出す。today は「本日」ボタンも出す。past は今日まで、ahead は何年先まで選べるか、openAt は最初に開く月を借りる質問。ym は年と月、bp は血圧、quals は複数選択）
+   ・when: ほかの質問の答えによって出す質問。elseSame は、出さないときに紙へ写す項目
+   ・ask: 'highRisk' は血圧がとても高い人か、めまいがよくある人だけ、'expired' は在留期間が入場日より前に終わる人だけに出す質問
+   ・heat: true は、入場する月が heatMonths に入るときだけ出す質問
+   ・helpForeign: 外国籍の人、日本語以外の画面の人に出す説明。showJa は、訳の下に日本語も出す
+   ============================================================ */
+// 健康の質問で、紙に書きたくない人が選ぶ答え。選ぶと、入場する前に直接話すよう知らせ、紙にも「本人から直接聞く」と出す
+const TALK = '紙に書かず、直接話す';
+// 事前に出す書類の質問を1つ作る（id, 書類の名前, 説明, 聞く条件, 表示するか）
+//   条件  when: ほかの質問の答え ／ age: [何歳以上, 何歳未満]（入場日の年齢） ／ has: 1つでも選んでいる質問
+const doc = (id, label, help, cond = {}, show = true) => ({id, screen:'docs', section:'事前に出す書類', label, help, type:'choice', doc:true, options:['提出した','まだ'], required:true, show, w:12, ...cond});
+
+const CONFIG = {
+  title: '新規入場者調査票',
+  company: '見本建設株式会社',
+  site: '見本町2丁目 木造2階建て住宅 解体工事',
+  siteNote: '住宅地の狭い敷地です。車の出入りに注意してください。',
+  contact: '見本建設株式会社 現場事務所',   // 個人情報の問い合わせ先
+  storageKey: 'nyujo-chosahyo-v2',           // 同じ場所に複数の会社の版を置くときは、会社ごとに変える
+  oldKeys: ['nyujo-chosahyo-v1'],            // 前の版の途中保存。開いたときに消す
+  keepHours: 48,                              // 途中保存を残す時間
+  strict: true,                               // 赤い知らせか、必須の空欄が残る間は、調査票を発行しない。false なら知らせるだけ
+  crossCheck: true,                           // 答えどうしの食い違いや、体調・書類の知らせを出す。false にすると、赤い知らせによる発行停止も働かない
+  checkupMonths: 12,                          // 健康診断から何か月たったら知らせるか。0 なら知らせない
+  bpStop: [180, 110],                         // 最高・最低のどちらかがこの数字以上なら赤（医師に確かめるまで作業を始めない）。[] なら知らせない
+  bpWatch: [160, 100],                        // この数字以上なら黄色（高い所の作業や運転をしてよいか確かめる）。[] なら知らせない
+  heatMonths: [4,5,6,7,8,9,10],               // 入場する月がこの中なら、熱中症の質問を出す。[] なら出さない
+  minWorkAge: 15,                             // これより若い年から働いたことになる入力を知らせる
+  // 別紙で確認する人の役職。会社や現場の呼び方に合わせて書きかえる
+  posts: {職長:'職長・安全衛生責任者', 安全:'元請の安全管理者', 代理人:'元請の現場代理人', 会社:'雇用管理責任者'},
+  postNote: '安全管理者がいない現場では、現場代理人が代わりに確認する。',
+  langs: ['ja','en','vi','id','zh'],          // 最初の画面で選べる言語。['ja'] だけにすると選択は出ない
+  demo: true,                                 // 「見本を入れてみる」ボタン。本番では false
+
+  pledge: '現場のルールと、職長・元請の安全の指示を守って作業します。危険を感じたときは作業を止めて知らせます。',
+  consent: 'この調査票の個人情報（血圧、治療中の病気、過去の症状やけがなど、健康に関する情報を含む）を、本人の確認、緊急時の連絡、安全な作業の配置、教育と資格の確認のために、元請会社と所属会社が使うことに同意します。日本以外の国籍の人は、国籍や在留資格の情報を、働ける資格の確認と、言葉に合わせた安全の説明のために使うことにも同意します。',
+
+  fields: [
+    // --- はじめに ---
+    {id:'entry', screen:'start', section:'現場', label:'入場年月日', type:'calendar', today:true, required:true, show:true, w:12},
+    // --- 本人 ---
+    {id:'name', screen:'me', section:'本人', label:'氏名', type:'text', helpForeign:'在留カードと同じ名前を書いてください。', required:true, show:true, w:5, max:30},
+    {id:'kana', screen:'me', section:'本人', label:'ふりがな', type:'kana', helpForeign:'カタカナか、ローマ字で書いてください。', required:true, show:true, w:7, max:40},
+    {id:'birth', screen:'me', section:'本人', label:'生年月日', type:'birth', required:true, show:true, w:4},
+    {id:'sex', screen:'me', section:'本人', label:'性別', type:'choice', options:['男性','女性'], required:false, show:true, w:3},
+    {id:'blood', screen:'me', section:'本人', label:'血液型', type:'choice', options:['A','B','O','AB','不明'], required:true, show:true, w:3},
+    {id:'foreign', screen:'me', section:'本人', label:'国籍', type:'choice', options:['日本','日本以外'], help:'「日本以外」の人には、このあと在留資格と言葉のことを聞きます。', blankSkip:true, required:true, show:true, w:2},
+    // --- 在留資格（日本以外の人だけ） ---
+    {id:'nation', screen:'visa', section:'外国籍の方の確認', label:'国・地域', type:'choice', options:['ベトナム','インドネシア','フィリピン','中国','ミャンマー','ネパール','ブラジル','その他'], when:{foreign:['日本以外']}, required:true, show:true, w:3},
+    {id:'nationText', screen:'visa', section:'外国籍の方の確認', label:'国・地域の名前', type:'text', when:{nation:['その他']}, required:true, show:true, w:3, max:20},
+    {id:'visa', screen:'visa', section:'外国籍の方の確認', label:'在留資格', type:'choice', showJa:true, options:['技能実習','育成就労','特定技能1号','特定技能2号','技術・人文知識・国際業務','特定活動','永住者','日本人・永住者の配偶者等','定住者','留学・家族滞在','特別永住者','その他'], help:'在留カードを見て、同じものを選んでください。', when:{foreign:['日本以外']}, required:true, show:true, w:5},
+    {id:'visaEnd', screen:'visa', section:'外国籍の方の確認', label:'在留期間の満了日', type:'calendar', ahead:10, help:'在留カードに書いてある日付です。', when:{visa:['技能実習','育成就労','特定技能1号','特定技能2号','技術・人文知識・国際業務','特定活動','日本人・永住者の配偶者等','定住者','留学・家族滞在','その他']}, required:true, show:true, w:4},
+    {id:'renew', screen:'visa', section:'外国籍の方の確認', label:'在留期間の更新などの申請', type:'choice', options:['申請中','申請していない'], help:'在留期間が終わる前に、入管に申請したかを答えてください。', ask:'expired', required:true, show:true, w:4},
+    {id:'skill', screen:'visa', section:'外国籍の方の確認', label:'特定技能の業務区分', type:'choice', showJa:true, options:['土木','建築','ライフライン・設備'], help:'雇用条件書を見るか、会社に聞いて選んでください。', when:{visa:['特定技能1号','特定技能2号']}, required:true, show:true, w:4},
+    {id:'permit', screen:'visa', section:'外国籍の方の確認', label:'資格外活動の許可', type:'choice', options:['ある','ない'], help:'在留カードの裏を見てください。許可の内容が書いていなければ「ない」です。', when:{visa:['留学・家族滞在']}, required:true, show:true, w:4},
+    {id:'card', screen:'visa', section:'外国籍の方の確認', label:'在留カード', type:'choice', options:['持ち歩いている','持ち歩いていない'], help:'いつも持ち歩いているか、答えてください。番号や写真は入れなくてかまいません。', when:{visa:['技能実習','育成就労','特定技能1号','特定技能2号','技術・人文知識・国際業務','特定活動','永住者','日本人・永住者の配偶者等','定住者','留学・家族滞在','その他']}, required:true, show:true, w:4},
+    // --- 言葉と安全教育（日本以外の人だけ） ---
+    {id:'mother', screen:'lang', section:'外国籍の方の確認', label:'一番よくわかる言語', type:'choice', options:['ベトナム語','インドネシア語','フィリピン語','英語','中国語','ミャンマー語','ネパール語','日本語','その他'], when:{foreign:['日本以外']}, required:true, show:true, w:4},
+    {id:'motherText', screen:'lang', section:'外国籍の方の確認', label:'言語の名前', type:'text', when:{mother:['その他']}, required:true, show:true, w:4, max:20},
+    {id:'speak', screen:'lang', section:'外国籍の方の確認', label:'日本語の会話', type:'choice', options:['作業の指示がわかる','かんたんな言葉ならわかる','ほとんどわからない'], when:{foreign:['日本以外']}, required:true, show:true, w:4},
+    {id:'read', screen:'lang', section:'外国籍の方の確認', label:'日本語の標識・注意書き', type:'choice', options:['意味がわかる','絵があればわかる','ほとんどわからない'], help:'例：「立入禁止」「頭上注意」「開口部注意」', when:{foreign:['日本以外']}, required:true, show:true, w:4},
+    {id:'helper', screen:'lang', section:'外国籍の方の確認', label:'言葉を助けてくれる人', type:'choice', options:['いる','いない','いなくても大丈夫'], help:'この現場で、日本語を伝えてくれる人がいるか答えてください。', when:{foreign:['日本以外']}, required:true, show:true, w:4},
+    {id:'helperName', screen:'lang', section:'外国籍の方の確認', label:'助けてくれる人の氏名', type:'text', when:{helper:['いる']}, required:true, show:true, w:4, max:30},
+    {id:'understood', screen:'lang', section:'外国籍の方の確認', label:'安全教育の説明', type:'choice', options:['よくわかった','わからないところがあった','まだ受けていない'], help:'今までに受けた安全教育の説明が、わかったか答えてください。', when:{foreign:['日本以外']}, required:true, show:true, w:4},
+    // --- 連絡先 ---
+    {id:'tel', screen:'contact', section:'本人', label:'携帯電話', type:'tel', required:true, show:true, w:4},
+    {id:'addr', screen:'contact', section:'本人', label:'住所', type:'area', help:'都道府県から、建物名と部屋番号まで', required:true, show:true, w:8, max:80},
+    // --- 緊急連絡先 ---
+    {id:'ename', screen:'emergency', section:'緊急連絡先', label:'緊急連絡先の氏名', type:'text', help:'事故のときに連絡する、家族などの名前です。', required:true, show:true, w:4, max:30},
+    {id:'erel', screen:'emergency', section:'緊急連絡先', label:'続柄', type:'text', help:'例：妻、父、友人', required:true, show:true, w:2, max:10},
+    {id:'elive', screen:'emergency', section:'緊急連絡先', label:'同居の有無', type:'choice', options:['同居','別居'], required:true, show:true, w:2},
+    {id:'etel', screen:'emergency', section:'緊急連絡先', label:'緊急連絡先の電話番号', type:'tel', intl:true, helpForeign:'海外の番号は、+ と国番号から書いてください。', required:true, show:true, w:4},
+    // --- 仕事 ---
+    {id:'firm', screen:'work', section:'仕事', label:'所属会社', type:'text', help:'一人親方は屋号。なければ氏名', required:true, show:true, w:5, max:40},
+    {id:'tier', screen:'work', section:'仕事', label:'何次の下請か', type:'choice', options:['1次','2次','3次','4次以降'], help:'元請から直接仕事を受けている会社が1次です。職長に聞いて選んでください。', required:true, show:true, w:2},
+    {id:'prime', screen:'work', section:'仕事', label:'一次請負会社', type:'text', help:'元請から直接仕事を受けている会社の名前です。わからなければ職長に聞いてください。', when:{tier:['2次','3次','4次以降']}, elseSame:'firm', required:true, show:true, w:5, max:40},
+    {id:'job', screen:'work', section:'仕事', label:'職種', type:'text', help:'例：解体工、とび工、重機オペレーター', required:true, show:true, w:5, max:20},
+    {id:'years', screen:'work', section:'仕事', label:'経験年数', type:'number', unit:'年', help:'1年未満は 0', required:true, show:true, w:2, maxNum:70},
+    {id:'boss', screen:'work', section:'仕事', label:'職長の氏名', type:'text', help:'自分が職長なら、自分の名前', required:true, show:true, w:5, max:30},
+    {id:'task', screen:'work', section:'仕事', label:'この現場での担当作業', type:'area', help:'例：内装の撤去、ガラの積込み', required:true, show:true, w:12, max:80},
+    // --- 働き方と教育 ---
+    {id:'employ', screen:'edu', section:'働き方と教育', label:'働き方', type:'choice', options:['会社に雇われている','一人親方','事業主・役員'], required:true, show:true, w:4},
+    {id:'joined', screen:'edu', section:'働き方と教育', label:'今の会社に入った年月', type:'ym', when:{employ:['会社に雇われている']}, required:true, show:true, w:4},
+    {id:'rosai', screen:'edu', section:'働き方と教育', label:'労災保険の特別加入', type:'choice', options:['加入している','加入していない'], help:'特別加入の証明書を見て選んでください。証明書が見つからなければ「加入していない」を選び、入っている団体に確かめてください。', when:{employ:['一人親方','事業主・役員']}, required:true, show:true, w:4},
+    {id:'hire', screen:'edu', section:'働き方と教育', label:'雇入れ時の安全教育を受けた日', type:'calendar', past:true, openAt:'joined', unknown:'受けていない', help:'今の会社に入ったときに受けた教育です。日にちは会社に聞いてください。', when:{employ:['会社に雇われている']}, required:true, show:true, w:4},
+    {id:'send', screen:'edu', section:'働き方と教育', label:'送り出し教育を受けた日', type:'calendar', past:true, unknown:'まだ受けていない', help:'この現場に入る前に、所属会社などから受ける説明です。', required:true, show:true, w:4},
+    {id:'foreman', screen:'edu', section:'働き方と教育', label:'職長教育', type:'choice', options:['受けた','受けていない'], required:true, show:true, w:4},
+    {id:'insure', screen:'edu', section:'働き方と教育', label:'健康保険・年金の種類', type:'text', help:'種類だけ書いてください。番号は書かないでください。', required:false, show:false, w:6, max:40},
+    {id:'ccus', screen:'edu', section:'働き方と教育', label:'CCUSの技能者ID', type:'text', required:false, show:false, w:6, max:20},
+    // --- 資格 ---
+    {id:'quals', screen:'quals', section:'資格', label:'持っている資格・受けた教育', type:'quals', showJa:true, help:'あてはまるものを全部選んでください。同じ機械でも、大きさで資格が分かれます。修了証を見て選んでください。', required:true, show:true, w:12, none:'あてはまるものはない', other:'ほかの資格（自由に書く）',
+      groups:{
+        '技能講習':['車両系建設機械（解体用）3t以上','車両系建設機械（整地・運搬・積込み・掘削用）3t以上','玉掛け 1t以上','小型移動式クレーン 1t以上5t未満','高所作業車 10m以上','フォークリフト 1t以上','ガス溶接','石綿作業主任者','足場の組立て等作業主任者'],
+        '特別教育など':['小型車両系建設機械（解体用）3t未満','小型車両系建設機械（整地・運搬・積込み・掘削用）3t未満','玉掛け 1t未満','移動式クレーン 1t未満','高所作業車 10m未満','フォークリフト 1t未満','石綿取扱い作業従事者','フルハーネス型墜落制止用器具','足場の組立て等','アーク溶接','自由研削といし','低圧電気取扱い','丸のこ等取扱い'],
+        '免許・国家資格':['移動式クレーン運転士 5t以上','電気工事士']}},
+    // --- 健康状態 ---
+    {id:'check', screen:'health', section:'健康状態', label:'直近の健康診断を受けた日', type:'calendar', past:true, unknown:'受けていない', help:'日にちは、健康診断の結果の紙を見るか、会社に聞いてください。', required:true, show:true, w:4},
+    {id:'bp', screen:'health', section:'健康状態', label:'血圧', type:'bp', unknown:'まだ測っていない', help:'最近測った数値を書いてください。', required:true, show:true, w:4},
+    {id:'cond', screen:'health', section:'健康状態', label:'現在の体調', type:'choice', options:['良い','ふつう','悪い'], required:true, show:true, w:4},
+    {id:'eye', screen:'health', section:'健康状態', label:'目の状態', type:'choice', options:['よく見える','見えにくい'], help:'眼鏡やコンタクトを使う人は、つけた状態で答えてください。', required:true, show:true, w:4},
+    {id:'ear', screen:'health', section:'健康状態', label:'耳の状態', type:'choice', options:['よく聞こえる','聞こえにくい'], help:'補聴器を使う人は、つけた状態で答えてください。', required:true, show:true, w:4},
+    {id:'dizzy', screen:'health', section:'健康状態', label:'めまい', type:'choice', options:['ない','ときどきある','よくある'], required:true, show:true, w:4},
+    {id:'clear', screen:'health', section:'健康状態', label:'血圧・めまいについての医師の確認', type:'choice', options:['作業してよいと言われた','まだ確認していない'], ask:'highRisk', required:true, show:true, w:12},
+    // --- 病気とけが ---
+    {id:'treat', screen:'past', section:'病気とけが', label:'治療中の病気', type:'choice', options:['ない','ある',TALK], required:true, show:true, w:4},
+    {id:'treatName', screen:'past', section:'病気とけが', label:'治療中の病名', type:'text', when:{treat:['ある']}, required:true, show:true, w:8, max:60},
+    {id:'history', screen:'past', section:'病気とけが', label:'これまでにかかった症状', type:'quals', help:'あてはまるものを全部選んでください。', required:true, show:true, w:12, none:['あてはまるものはない',TALK], other:'その他（自由に書く）',
+      groups:{'':['じん肺症','慢性の腰痛','ぎっくり腰','ムチウチ症','振動病','有機溶剤中毒症','難聴']}},
+    {id:'doctor', screen:'past', section:'病気とけが', label:'医師からの仕事の制限', type:'choice', options:['ない','条件つきで働いてよい','仕事を止められている',TALK], help:'病気やけがのことで、仕事について医師に言われていることがあるか答えてください。', required:true, show:true, w:4},
+    {id:'doctorText', screen:'past', section:'病気とけが', label:'医師に言われた条件', type:'area', help:'例：重い物を持たない、高い所に上がらない', when:{doctor:['条件つきで働いてよい']}, required:true, show:true, w:8, max:60},
+    {id:'injury', screen:'past', section:'病気とけが', label:'過去のけが（休業4日以上）', type:'choice', options:['ない','ある',TALK], help:'けがで4日以上仕事を休んだことがあるか、答えてください。', required:true, show:true, w:4},
+    {id:'injuryText', screen:'past', section:'病気とけが', label:'けがの内容', type:'area', help:'例：2022年ごろ、右足首の骨折', when:{injury:['ある']}, required:true, show:true, w:8, max:80},
+    {id:'care', screen:'past', section:'病気とけが', label:'作業で配慮してほしいこと', type:'area', help:'例：高い所の作業は避けたい', required:false, show:false, w:12, max:80},
+    // --- 熱中症（暑い時期に入場する人だけ） ---
+    {id:'hotWork', screen:'heat', section:'熱中症の確認', label:'最近1週間の、暑い所での作業', type:'choice', options:['ほとんど毎日していた','少しだけしていた','していない'], help:'体が暑さに慣れているかを確かめる質問です。', heat:true, required:true, show:true, w:4},
+    {id:'heatPast', screen:'heat', section:'熱中症の確認', label:'熱中症になったこと', type:'choice', options:['ない','ある',TALK], heat:true, required:true, show:true, w:4},
+    {id:'heatRule', screen:'heat', section:'熱中症の確認', label:'熱中症のときの連絡先と手順', type:'choice', options:['聞いた','まだ聞いていない'], help:'具合が悪い人が出たとき、だれに知らせ、どこで体を冷やし、どの病院へ運ぶかの決まりです。', heat:true, required:true, show:true, w:4},
+    {id:'heatRisk', screen:'heat', section:'熱中症の確認', label:'熱中症になりやすくなる病気', type:'quals', help:'治療中のもの、健康診断で言われたものを全部選んでください。', heat:true, required:true, show:true, w:8, none:['あてはまるものはない',TALK], groups:{'':['糖尿病','高血圧','心臓の病気','腎臓の病気','精神・神経の病気','広い範囲の皮膚の病気']}},
+    {id:'heatDaily', screen:'heat', section:'熱中症の確認', label:'作業の日の朝の体調報告', type:'choice', options:['必ず伝えます'], help:'寝不足、朝食ぬき、前の日の飲みすぎ、熱、かぜ、下痢があるときは、作業を始める前に職長に伝えてください。', heat:true, required:true, show:true, w:4},
+    // --- 事前に出す書類（元請が求めない書類は、行の最後に false を足すと聞かない。false の行は true にすると聞く） ---
+    {id:'bring', screen:'docs', section:'事前に出す書類', label:'現場に持ち込むもの', type:'quals', help:'自分が持ち込むものを全部選んでください。', required:true, show:true, w:12, none:'持ち込まない', groups:{'':['機械・電動工具','車（通勤・工事用）','塗料・溶剤・ガスなど']}},
+    doc('dRoster', '作業員名簿', 'あなたの名前がのった名簿です。ふつうは会社が出します。'),
+    doc('dSend', '送り出し教育の実施報告書', 'この現場に入る前の教育を受けたことを、会社が知らせる書類です。'),
+    doc('dCert', '資格証・修了証の写し', '選んだ資格の全部の写しです。', {has:'quals'}),
+    doc('dHealth', '健康診断の結果の写し', '元請が求めるときだけ必要です。', {}, false),
+    doc('dInsure', '社会保険に入っていることがわかるもの', '健康保険、年金、雇用保険です。名簿の保険の欄に書いてあれば「提出した」です。', {when:{employ:['会社に雇われている','事業主・役員']}}),
+    doc('dRosai', '労災保険の特別加入証明書の写し', '今も有効なものか、期限も見てください。', {when:{employ:['一人親方','事業主・役員'], rosai:['加入している']}}),
+    doc('dContract', '請負契約書・再下請負通知書', '仕事を頼んだ会社との契約を示す書類です。', {when:{employ:['一人親方']}}),
+    doc('dSelf', '働き方自己診断チェックリスト', '一人親方として働いているかを確かめる、国の書式です。', {when:{employ:['一人親方']}}),
+    doc('dYoung', '年齢の証明書と年少者就労報告書', '18歳未満の人に必要です。証明書は、住民票記載事項証明書などです。', {age:[0,18]}),
+    doc('dOld', '高齢者就労報告書', '65歳以上の人に必要です。', {age:[65,200]}),
+    doc('dCard', '在留カードの写し（表と裏）', '期限が切れていないものです。', {when:{visa:['技能実習','育成就労','特定技能1号','特定技能2号','技術・人文知識・国際業務','特定活動','永住者','日本人・永住者の配偶者等','定住者','留学・家族滞在','その他']}}),
+    doc('dEntry', '外国人の現場入場届出書', '特定技能1号の人について、会社が元請に出す書類です。', {when:{visa:['特定技能1号']}}),
+    doc('dPlan', '建設特定技能受入計画の認定証の写し', '会社が国から受け取った書類です。', {when:{visa:['特定技能1号']}}),
+    doc('dPass', 'パスポートの写し', '名前、国籍、在留許可のページです。', {when:{visa:['特定技能1号']}}),
+    doc('dTerms', '雇用条件書の写し', '給料や仕事の内容が書いてある書類です。', {when:{visa:['特定技能1号']}}),
+    doc('dTrain', '技能実習・育成就労の計画認定通知書の写し', '会社か、監理団体・監理支援機関が持っている書類です。', {when:{visa:['技能実習','育成就労']}}),
+    doc('dCcus', '建設キャリアアップシステムのカードの写し', '技能者IDが書いてあるカードです。', {when:{visa:['特定技能1号','技能実習','育成就労']}}),
+    doc('dDesig', '指定書の写し', 'パスポートに付いている、できる活動が書いてある紙です。', {when:{visa:['特定活動']}}),
+    doc('dPermit', '資格外活動許可がわかるものの写し', '在留カードの裏か、許可書です。', {when:{visa:['留学・家族滞在'], permit:['ある']}}),
+    doc('dMachine', '持込機械等使用届', '機械や電動工具を使う前に、点検の結果と一緒に出す書類です。', {when:{bring:['機械・電動工具']}}),
+    doc('dCar', '工事・通勤用車両届', '車検証や保険の内容を書く書類です。', {when:{bring:['車（通勤・工事用）']}}),
+    doc('dChem', '危険物・有害物の持込使用届', '塗料、溶剤、ガスなどの種類と量を書く書類です。', {when:{bring:['塗料・溶剤・ガスなど']}}),
+  ],
+
+  // 見本の入力内容（すべて架空）
+  sample: {entry:'2027-01-12',name:'見本 太郎',kana:'みほん たろう',birth:'1988-04-12',tel:'090-0000-0000',sex:'男性',blood:'A',foreign:'日本',addr:'見本県見本市見本町1-2-3 見本ハイツ201',ename:'見本 花子',erel:'妻',elive:'同居',etel:'080-0000-0000',firm:'見本解体工業',tier:'2次',prime:'見本興業株式会社',job:'解体工',years:'12',boss:'見本 次郎',task:'2階の内装撤去、ガラの積込み',employ:'会社に雇われている',joined:'2020-04',hire:'2020-04-06',send:'2026-12-25',foreman:'受けていない',quals:{list:['車両系建設機械（解体用）3t以上','車両系建設機械（整地・運搬・積込み・掘削用）3t以上','玉掛け 1t以上','石綿取扱い作業従事者','フルハーネス型墜落制止用器具'],other:''},check:'2026-06-15',bp:'128/82',cond:'良い',eye:'よく見える',ear:'よく聞こえる',dizzy:'ない',treat:'ない',history:{list:['ぎっくり腰'],other:''},injury:'ある',injuryText:'2022年ごろ、右足首の骨折',bring:{list:['機械・電動工具'],other:''},dRoster:'提出した',dSend:'提出した',dCert:'提出した',dInsure:'提出した',dMachine:'提出した',doctor:'ない',hotWork:'ほとんど毎日していた',heatPast:'ない',heatRule:'聞いた',heatRisk:{none:'あてはまるものはない',list:[]},heatDaily:'必ず伝えます'},
+  // 「夏の見本」では、ここだけ差し替える（黄色のお知らせが出る例）
+  sampleSummer: {entry:'2027-07-12',check:'2026-12-10',visaEnd:'2028-10-31',bp:'165/98',hotWork:'していない'},
+  // 日本語以外の画面では、見本のうちここだけ差し替える
+  sampleForeign: {name:'NGUYEN VAN MIHON',kana:'グエン ヴァン ミホン',foreign:'日本以外',nation:'ベトナム',visa:'特定技能1号',visaEnd:'2027-10-31',skill:'建築',card:'持ち歩いている',mother:'ベトナム語',speak:'かんたんな言葉ならわかる',read:'絵があればわかる',helper:'いる',helperName:'見本 三郎',understood:'よくわかった',dCard:'提出した',dEntry:'提出した',dPlan:'提出した',dPass:'提出した',dTerms:'提出した',dCcus:'提出した',ename:'TRAN THI MIHON',elive:'別居',etel:'+84 00 000 0000',joined:'2024-04',hire:'2024-04-08',years:'3'},
+};
+
+/* ============================================================
+   別紙「報告・確認書」に書く内容（日本語の紙だけに出ます）
+   ・{会社} は、一人親方なら「仕事を頼んだ会社」、事業主なら「自分の会社」、それ以外は「所属会社」に変わる。{会社担当}{安全}{代理人} は、posts の役職名に変わる
+   ・ITEM: 赤と黄色の知らせごとに、report=だれがだれに報告するか、check=だれが何を確認するか、why=なぜ必要か、sign=確認して名前を書く役職、result=結果の欄に印刷しておく記入項目
+   ・DOCS: 事前に出す書類ごとに、who=確認して名前を書く役職、see=どこを見るか、why=なぜ必要か
+   ============================================================ */
+const GUIDE = {
+  ITEM: {
+    // --- 赤（解決するまで入場できない） ---
+    x_doc: {report:'本人 → {会社担当}：この書類がまだ出ていないことを伝える。\n{会社担当} → {代理人}：書類を出し、出した日を知らせる。', check:'{代理人}：書類の現物か写しを受け取り、「事前提出書類の確認表」の見るところを確かめる。'},
+    x_rosai: {report:'本人 → 仕事を頼んだ会社と職長：特別加入をしていないことを伝える。\n本人 → 特別加入団体：加入を申し込む。もう入っているはずなら、証明書を出してもらう。', check:'{代理人}：証明書の氏名、加入期間、仕事の内容を見て、入場する日に有効かを確かめる。', why:'一人親方や事業主は、原則として元請の労災保険の対象にならない。加入しないままけがをすると、治療費や休業の補償を受けられない。', sign:['代理人'], result:['加入した日　　月　　日','加入期間の終わり　　　　年　　月　　日','証明書：受け取った・まだ']},
+    x_hire_none: {report:'本人 → {会社担当}：入社したときの安全教育を受けていないことを伝える。\n{会社担当} → 職長と{安全}：教育をした日、内容、教えた人を知らせる。', check:'{会社担当}：作業の危険、機械や保護具の使い方、事故のときの対応を教え、記録を残す。\n{安全}：その記録を見る。', why:'雇ったときの安全教育は、会社の義務（労働安全衛生法59条）。教育を受けずに作業すると、危険に気づけず事故につながる。', sign:['会社','安全'], result:['教育した日　　月　　日','教えた人（　　　　　　　　）','教育の記録：見た・まだ']},
+    x_send_none: {report:'本人 → {会社担当}：送り出し教育を受けていないことを伝える。\n{会社担当} → {安全}：教育をして、実施報告書を出す。', check:'{会社担当}：この現場の作業内容、危険な場所、ルールを本人に説明する。\n職長：本人が内容をわかっているか、口頭で確かめる。', why:'現場の危険とルールを知らないまま入ると、入ってすぐの事故につながるため。', sign:['職長','安全'], result:['教育した日　　月　　日','教えた人（　　　　　　　　）','本人の理解：できた・できていない']},
+    x_bp_none: {report:'本人 → 職長：血圧を測り、最高と最低の数字を伝える。', check:'職長：測った数字を見る。最高{stop0}以上か最低{stop1}以上なら作業を始めさせず、{会社担当}に連絡する。', why:'高い血圧に気づかないまま高い所や重機の作業をすると、急な体調の変化が墜落や事故につながるため。', sign:['職長','安全'], result:['最高（　　　）・最低（　　　）','作業：してよい・させない']},
+    x_bp: {report:'本人 → 職長 → {会社担当}：血圧の数字と、頭痛や胸の痛みなどの症状を伝える。\n{会社担当} → {安全}：医師の意見と、できる作業を伝える。', check:'職長：5分ほど休ませて測り直し、数字を書く。\n{会社担当}：医師の診察を受けさせ、作業してよいか、避ける作業があるかを確かめる。\n{安全}：医師の意見を確かめてから、入場を決める。', why:'作業中の脳や心臓の急な病気、意識を失うことによる墜落を防ぐため。働くと病状がひどく悪くなるおそれのある人は、医師の意見を聞いたうえで就業を止める決まりがある（労働安全衛生規則61条）。', sign:['職長','会社','安全'], result:['測り直し：最高（　　　）・最低（　　　）','受診した日　　月　　日','医師の意見：作業してよい・条件つき（　　　　　　　　）・作業しない']},
+    x_dizzy: {report:'本人 → 職長 → {会社担当}：いつ、どんなときに、どのくらいめまいがあるかを伝える。\n{会社担当} → {安全}：医師の意見と、できる作業を伝える。', check:'{会社担当}：医師の診察を受けさせ、高い所、運転、1人での作業をしてよいか確かめる。\n{安全}：医師の意見を確かめてから、入場を決める。', why:'足場の上や機械の近くでめまいが起きると、墜落、巻き込まれ、ひかれる事故につながるため。', sign:['職長','会社','安全'], result:['受診した日　　月　　日','医師の意見：作業してよい・条件つき（　　　　　　　　）・作業しない']},
+    x_cond: {report:'本人 → 職長 → {会社担当}：症状と、いつから悪いかを伝える。', check:'職長：顔色、熱、受け答えを見て、その日は作業をさせない。必要なら病院へ行かせる。\n{安全}：良くなったことを職長に確かめてから、入場を決める。', why:'体調が悪いと、注意力が落ちて事故を起こしやすい。まわりの人も危険になる。', sign:['職長','安全'], result:['体温（　　　）度','症状（　　　　　　　　）','良くなった日　　月　　日']},
+    x_doctor: {report:'本人 → {会社担当}：医師に言われた内容と、いつまでかを伝える。\n{会社担当} → 職長と{安全}：入場をやめること、働けるようになる見込みを伝える。', check:'{会社担当}：医師の「働いてよい」という意見を、診断書などで確かめる。\n{安全}：その意見を確かめるまで、入場させない。', why:'働くことで病気やけがが悪くなるのを防ぐため。会社には、働く人の体を守る責任がある。', sign:['会社','安全'], result:['意見をもらった日　　月　　日','医師の意見：働いてよい・条件つき（　　　　　　　　）・まだ働けない']},
+    x_visaEnd: {report:'本人 → {会社担当}：在留期間が切れること、更新を申請したかどうかを、すぐに伝える。\n{会社担当} → {代理人}：手続きの状況と、働けるかどうかを伝える。', check:'{会社担当}：在留カードの表の満了日と、裏の申請中の記載を見る。わからなければ入管に問い合わせる。\n{代理人}：働ける期間だと確かめるまで、入場させない。', why:'期間が切れたまま働くと不法就労になる。働かせた会社も罰せられる。', sign:['会社','代理人'], result:['申請した日　　月　　日','新しい満了日　　　　年　　月　　日','この現場で：働ける・働けない']},
+    x_permit: {report:'本人 → {会社担当}：資格外活動の許可がないことを伝える。\n{会社担当} → {代理人}：働けるかどうかの確認結果を伝える。', check:'{会社担当}：在留カードの裏の「資格外活動許可欄」を見る。許可がなければ働かせない。\n{代理人}：許可を確かめるまで、入場させない。', why:'許可なく働くと不法就労になる。働かせた会社も罰せられる。', sign:['会社','代理人'], result:['許可：ある・ない','許可の期限　　　　年　　月　　日']},
+    // --- 黄色（入場はできるが、先に報告・確認する） ---
+    m_bp: {report:'本人 → 職長：血圧の数字と、治療や薬のことを伝える。\n職長 → {安全}：作業の配置をどうするか伝える。', check:'職長：当日の朝に測り直す。高い所、重機の運転、暑い所での重い作業をさせてよいか、{会社担当}と決める。', why:'血圧が高めの人は、暑さや力仕事で体調が急に変わることがあるため。', sign:['職長','安全'], result:['当日の朝：最高（　　　）・最低（　　　）','させない作業：高い所・運転・重い作業・なし']},
+    m_clear: {report:'本人 → {会社担当} → {安全}：医師に言われたこと（作業してよい、避ける作業、次の受診日）を伝える。', check:'{会社担当}：医師の意見を、診断書やメモなどで確かめる。\n職長：当日の朝に血圧と体調を見て、高い所や運転の作業に就けるかを決める。', why:'本人の話だけでは、できる作業の範囲を正しく決められないため。', sign:['会社','職長','安全'], result:['医師の意見：作業してよい・条件つき（　　　　　　　　）','させない作業：高い所・運転・1人での作業・なし']},
+    m_dizzy: {report:'本人 → 職長：いつ、どんなときに、めまいがあるかを伝える。', check:'職長：当日の朝に体調を聞く。めまいがある日は、高い所、運転、1人での作業をさせない。', why:'短いめまいでも、足場の上では墜落につながるため。', sign:['職長'], result:['当日の朝のめまい：ない・ある','させない作業：高い所・運転・1人での作業・なし']},
+    m_eye: {report:'本人 → 職長：見えにくいもの（遠く、近く、暗い所、片目など）を伝える。', check:'職長：眼鏡などを使っているか、合図と足元が見えるかを現場で確かめる。見えなければ、運転、合図、高い所の作業から外す。', why:'段差、開口部、重機の動きを見落とすと、墜落や接触の事故につながるため。', sign:['職長'], result:['合図と足元：見える・見えにくい','外す作業（　　　　　　　　）']},
+    m_ear: {report:'本人 → 職長：聞こえにくい側と、どのくらい聞こえるかを伝える。', check:'職長：声と警報音が届くかを現場で確かめる。手の合図や笛を決め、重機の近くでは人を付ける。', why:'重機の警報や「危ない」という声に気づけないと、接触の事故につながるため。', sign:['職長'], result:['声と警報音：聞こえる・聞こえにくい','合図の方法（　　　　　　　　）']},
+    m_doctor: {report:'本人 → {会社担当} → 職長と{安全}：医師に言われた条件と、いつまでかを伝える。', check:'{会社担当}：条件を診断書などで確かめる。\n職長：条件に合う作業だけを割り当て、まわりの人にも必要な範囲で伝える。', why:'条件を知らずに作業をさせると、病気やけがが悪くなるため。', sign:['会社','職長'], result:['条件（　　　　　　　　）','いつまで　　月　　日','させる作業（　　　　　　　　）']},
+    m_hotWork: {report:'本人 → 職長：しばらく暑い所で作業していないことを伝える。', check:'職長：最初の1週間ほどは作業の時間を短くし、休けいと水分の時間を決める。1人にしない。\n{安全}：休む場所、水、塩分、体を冷やす物があるか見る。', why:'体が暑さに慣れるには日数がかかる。慣れていない人は、熱中症になりやすい。', sign:['職長','安全'], result:['最初の1週間：作業（　　　）分ごとに、休けい（　　　）分','休む場所（　　　　　　　　）']},
+    m_heatPast: {report:'本人 → 職長：いつ、どんな状況で熱中症になったかを伝える。', check:'職長：休けいを多めにし、声をかける回数を増やす。', why:'前に熱中症になった人は、同じような条件でまた体調を崩すことがあるため。', sign:['職長'], result:['休けい：（　　　）分ごと','声をかける人（　　　　　　　　）']},
+    m_heatRisk: {report:'本人 → {会社担当}：治療中の病気と薬、医師に言われたことを伝える。\n{会社担当} → 職長：必要な配慮だけを伝える。', check:'{会社担当}：暑い所で作業してよいか、医師の意見を確かめる。\n職長：配慮の内容を、作業の配置と休けいに入れる。', why:'糖尿病、高血圧、心臓や腎臓の病気などは、熱中症の起こりやすさに影響するため。', sign:['会社','職長'], result:['医師の意見（暑い所での作業）：よい・条件つき（　　　　　　　　）・だめ']},
+    m_heatRule: {report:'職長 → 本人：具合が悪いときにだれに知らせるか、どこで冷やすか、どの病院へ運ぶかを説明する。', check:'{安全}：連絡先と手順を紙にして、見える所に貼る。\n職長：本人が言えるか、口頭で確かめる。', why:'暑さが一定以上の作業では、報告の体制と手順を決め、働く人に知らせることが会社の義務（2025年6月から）。', sign:['職長','安全'], result:['説明した日　　月　　日','本人が手順を：言えた・言えない']},
+    m_check_none: {report:'本人 → {会社担当}：健康診断を受けていないことを伝える。\n{会社担当} → {安全}：受ける予定の日を伝える。', check:'{会社担当}：健康診断の日を決め、結果を見て、できる作業を確かめる。一人親方は、自分で予約する。', why:'会社は、常時雇う人に1年以内ごとに1回、健康診断を受けさせる義務がある。気づいていない病気による事故を防ぐ。', sign:['会社','安全'], result:['健康診断の予定日　　　　年　　月　　日','それまでの作業：してよい・制限する（　　　　　　　　）']},
+    m_check: {report:'本人 → {会社担当}：前の健康診断から{limit}か月以上たつことを伝える。\n{会社担当} → {安全}：次に受ける日を伝える。', check:'{会社担当}：次の健康診断の日を決める。前の結果で「再検査」や「治療が必要」と言われていないかも見る。', why:'会社は、常時雇う人に1年以内ごとに1回、健康診断を受けさせる義務がある。古い結果では、今の体の状態がわからない。', sign:['会社','安全'], result:['次の健康診断の日　　　　年　　月　　日','前の結果：問題なし・再検査や治療が必要']},
+    m_card: {report:'本人 → 職長：入場する日に在留カードを持ってきて見せる。', check:'{代理人}：カードの現物を見て、写しと同じかを確かめる。', why:'在留カードは、いつも持ち歩く決まりがある（特別永住者を除く）。写しだけでは、本人のものか確かめられない。', sign:['代理人'], result:['カードの現物：見た・まだ','写しと：同じ・違う']},
+    m_helper: {report:'本人か{会社担当} → 職長：わかる言葉と、日本語がどのくらいわかるかを伝える。', check:'職長：通訳できる人、翻訳アプリ、絵の入った説明を用意する。「止まれ」「危ない」「逃げろ」が通じるか確かめる。\n{安全}：用意ができてから作業を始めさせる。', why:'危険を知らせる言葉が伝わらないと、本人もまわりの人も守れないため。', sign:['職長','安全'], result:['言葉を伝える人（　　　　　　　　）','「止まれ」「逃げろ」が：通じる・通じない']},
+    m_understood: {report:'本人 → 職長：わからなかったところを伝える。', check:'職長：わかる言葉や絵でもう一度説明し、本人に言ってもらうか、やってもらって確かめる。', why:'わからないまま作業を始めると、危険な所に入ったり、機械の使い方をまちがえたりするため。', sign:['職長'], result:['説明し直した日　　月　　日','本人の理解：できた・できていない']},
+    m_visaEnd: {report:'本人 → {会社担当} → {代理人}：更新などを申請した日と、結果が出たらその内容を伝える。', check:'{会社担当}：在留カードの裏の申請中の記載を見る。満了日から2か月の日を予定表に書く。\n{代理人}：その日までに、新しいカードを確かめる。', why:'申請中は、結果が出るまで、長くても満了日から2か月までしか、今の資格でいられないため。', sign:['会社','代理人'], result:['申請した日　　月　　日','満了日から2か月の日　　月　　日','新しいカード：見た・まだ']},
+    talk: {report:'本人 → 職長か{会社担当}：人に聞かれない所で、直接話す。', check:'聞いた人：作業に関わることだけを確かめ、必要な配慮を決める。病名などは、本人が同意した人にだけ伝える。', why:'本人の気持ちを守りながら、危険な作業の割り当てを防ぐため。', sign:['職長'], result:['聞いた日　　月　　日','作業での配慮：なし・あり（　　　　　　　　）']},
+    odd: {report:'本人 → 職長：正しい内容を伝え、まちがいなら調査票を直す。', check:'職長：本人に聞き、書類（修了証、健康診断の結果、名簿など）と同じかを確かめる。', why:'まちがったままだと、経験に合わない作業の割り当てや、事故のときの連絡の遅れにつながるため。', sign:['職長'], result:['正しい内容（　　　　　　　　）','調査票：直した・そのままでよい']},
+  },
+  DOCS: {
+    dRoster: {who:['代理人'], see:'・氏名、生年月日、職種、所属会社が本人と同じか\n・健康保険、年金、雇用保険の欄が空いていないか\n・資格、教育、健康診断日、緊急連絡先が調査票と同じか', why:'だれが現場にいるかをつかみ、事故のときに連絡するため。施工体制台帳を作る工事では、台帳の一部になる。'},
+    dSend: {who:['安全','職長'], see:'・本人の名前と署名\n・教育をした日が入場日より前か\n・教えた人の名前\n・この現場の危険と決まりが書いてあるか', why:'現場の危険を知らずに入ることを防ぐため。'},
+    dCert: {who:['安全','職長'], see:'・氏名、生年月日、写真が本人と同じか\n・資格の種類と大きさ（3t、1tなど）が、担当する作業に足りるか\n・表と裏の両方があるか\n・現物を持っているか', why:'資格がない人を決められた作業に就かせると法律違反になる（労働安全衛生法61条）。作業中は、資格を証明するものを持ち歩く決まりもある。'},
+    dHealth: {who:['会社'], see:'・受けた日が1年以内か\n・「再検査」「就業制限」などの判定\n・関係のない検査の数字は見せなくてよい', why:'体に合わない作業を割り当てないため。'},
+    dInsure: {who:['代理人'], see:'・健康保険と年金の種類。法人に雇われている人が国民健康保険、国民年金なら、理由を聞く\n・雇用保険の加入\n・保険の記号と番号は黒く塗る', why:'国の指針で、加入を確かめられない作業員は、特別な理由がなければ入場させない扱いとされているため。'},
+    dRosai: {who:['代理人'], see:'・氏名が本人と同じか\n・加入期間に、入場日と工事の終わりが入るか\n・仕事の内容が、担当する作業と合うか\n・特別加入団体の名前と連絡先', why:'一人親方や事業主は、原則として元請の労災保険の対象にならないため。'},
+    dContract: {who:['代理人'], see:'・工事の名前、内容、工期、契約した日\n・頼んだ会社と本人の名前\n・支払いと変更の決まり\n・再下請負通知書の内容が契約書と同じか', why:'だれから頼まれた仕事かをはっきりさせ、支払いや事故の責任でもめないようにするため。'},
+    dSelf: {who:['代理人'], see:'・全部の質問に答えているか\n・「雇われている人に近い」答えが多くないか\n・10代、経験3年未満の人は特によく聞く', why:'実際は雇われている人なのに一人親方として扱うと、社会保険や労働時間の決まりで守られないため。'},
+    dYoung: {who:['代理人','会社'], see:'・証明書の生年月日\n・担当する作業が、18歳未満にさせてはいけない作業でないか（高さ5m以上で墜落の危険がある所、クレーンの運転、玉掛け、重い物、深夜など）', why:'会社は、18歳未満の人の年齢証明書を置く義務があり、危険な作業をさせてはいけないため（労働基準法57条、62条）。'},
+    dOld: {who:['安全','職長'], see:'・年齢、健康状態、持病\n・担当する作業（高い所、重い物、暑い所を避けているか）\n・会社の配慮の内容', why:'転倒や墜落でけがが重くなりやすいため。2026年4月から、年齢に合った対策をとることが会社の努力義務になった。'},
+    dCard: {who:['代理人','会社'], see:'・表：氏名、写真、在留資格、満了日、就労制限の有無\n・裏：資格外活動の許可、申請中の記載\n・入管の失効情報の照会やアプリで、有効なカードか\n・現物と写しが同じか', why:'働けない人を働かせると、会社も不法就労助長の罪に問われる。カードを確かめていなかった、では済まないことがある。'},
+    dEntry: {who:['代理人'], see:'・業務区分が、受入計画の業務区分と同じか\n・現場に入る期間が、在留期間の中に入っているか\n・現場の名前、作業の内容、責任者の名前', why:'国のガイドラインで、元請が内容を確かめることになっているため。合わないときは、出し直してもらう。'},
+    dPlan: {who:['代理人'], see:'・会社の名前が、今の所属会社と同じか\n・本人の名前\n・業務区分が、担当する作業と合うか', why:'国が認めた会社で、認められた仕事をしているかを確かめるため。'},
+    dPass: {who:['代理人'], see:'・氏名、国籍、生年月日が在留カードと同じか\n・パスポートの期限\n・指定書があれば、働く会社と仕事の内容', why:'本人であることと、許可された仕事かどうかを確かめるため。'},
+    dTerms: {who:['代理人'], see:'・本人の署名\n・会社の名前、働く場所、業務区分\n・契約の期間\n・本人がわかる言葉の説明があるか', why:'約束と違う場所や仕事で働かされることを防ぐため。'},
+    dTrain: {who:['代理人','会社'], see:'・受け入れている会社の名前が、所属会社と同じか\n・本人の名前\n・職種と作業が、担当する作業と合うか\n・計画の期間に入場日が入るか', why:'認められた計画と違う仕事はさせられないため。'},
+    dCcus: {who:['代理人'], see:'・氏名と写真が本人と同じか\n・技能者ID\n・カードの有効期限', why:'本人の資格、経験、保険の加入を、登録された情報で確かめるため。'},
+    dDesig: {who:['代理人','会社'], see:'・許可された活動の内容\n・働く会社の名前（書いてある場合）\n・担当する作業が、その中に入るか', why:'「特定活動」は人によって働ける内容が違い、在留カードだけではわからないため。'},
+    dPermit: {who:['会社','代理人'], see:'・許可の内容と期限\n・1週間に働ける時間（ふつうは、全部の仕事を合わせて28時間まで）\n・ほかの仕事の時間も聞く', why:'許可がない、または時間を超えて働くと不法就労になるため。'},
+    dMachine: {who:['安全','職長'], see:'・機械の名前、番号、持ち込む会社\n・点検した日、点検した人、結果\n・年1回の検査が必要な機械は、検査の期限\n・運転する人の名前と資格', why:'こわれた機械や、資格のない人の運転による事故を防ぐため。'},
+    dCar: {who:['代理人'], see:'・車検の期限\n・自賠責保険と任意保険の期限、対人・対物の補償額\n・運転する人の免許証の種類と期限\n・通る道と止める場所', why:'通勤や搬入の事故に備え、近所の人の安全を守るため。'},
+    dChem: {who:['安全','職長'], see:'・品名、量、置く場所\n・SDS（危険性と扱い方の説明書）が付いているか\n・火気、換気、保護具の決まり\n・管理する人の名前', why:'火災、爆発、中毒を防ぐため。火を使うほかの作業と重ならないように決める。'},
+  },
+};
+/* ====================== 設定はここまで ====================== */
+
+/* ============================================================
+   翻訳（日本語: [英語, ベトナム語, インドネシア語, 中国語]）
+   ・設定の日本語を変えたら、ここの左側の日本語も同じ文に変え、訳も直す
+   ・訳が見つからない文は、日本語のまま出ます
+   ============================================================ */
+const LANGS = {ja:'日本語', en:'English', vi:'Tiếng Việt', id:'Bahasa Indonesia', zh:'中文'};
+const LANG_JA = {en:'英語', vi:'ベトナム語', id:'インドネシア語', zh:'中国語'};
+const WORDS = {
+  // --- 画面 ---
+  '新規入場者調査票':['New worker survey','Phiếu người mới vào công trường','Formulir pekerja baru','新进场人员调查表'],
+  '入場前に、スマホで記入':['Fill in on your phone before you start','Điền trên điện thoại trước khi vào công trường','Isi di ponsel sebelum masuk proyek','进场前用手机填写'],
+  '質問に答える':['Answer the questions','Trả lời câu hỏi','Jawab pertanyaan','回答问题'],
+  'A4の紙に印刷する':['Print on A4 paper','In ra giấy A4','Cetak di kertas A4','用A4纸打印'],
+  '現場で名前だけ手書き':['Sign your name by hand on site','Tại công trường chỉ cần ký tên bằng tay','Di proyek, cukup tulis nama dengan tangan','在现场只需手写签名'],
+  '入力した内容は、外部に送信しません。':['Your answers are not sent anywhere.','Nội dung bạn nhập không được gửi ra ngoài.','Jawaban Anda tidak dikirim ke mana pun.','您填写的内容不会发送到外部。'],
+  '途中の内容は、このスマホの中だけに残ります。最後の入力から{n}時間を過ぎると、次に開いたときに消えます。':['Unfinished answers stay only on this phone. They are erased the next time you open this page more than {n} hours after your last entry.','Nội dung đang nhập chỉ lưu trong điện thoại này. Nếu quá {n} giờ kể từ lần nhập cuối, nội dung sẽ bị xóa khi bạn mở lại trang.','Jawaban yang belum selesai hanya tersimpan di ponsel ini. Jika sudah lewat {n} jam sejak pengisian terakhir, jawaban dihapus saat halaman dibuka lagi.','未完成的内容只保存在这部手机里。距离最后一次输入超过{n}小时后，下次打开时会自动删除。'],
+  '名前や会社名などは、日本語かローマ字で書いてください。できあがる紙は日本語です。':['Write names and company names in Japanese or Roman letters. The finished form is in Japanese.','Hãy viết tên người, tên công ty bằng tiếng Nhật hoặc chữ La-tinh. Phiếu hoàn thành sẽ bằng tiếng Nhật.','Tulis nama orang dan perusahaan dalam bahasa Jepang atau huruf Latin. Formulir jadi dalam bahasa Jepang.','姓名、公司名等请用日语或罗马字填写。完成后的表格是日语。'],
+  '入力を始める':['Start','Bắt đầu nhập','Mulai mengisi','开始填写'],
+  '見本を入れてみる':['Try with sample answers','Thử với dữ liệu mẫu','Coba dengan contoh','用示例试一试'],
+  '入力内容を消す':['Erase my answers','Xóa nội dung đã nhập','Hapus jawaban','删除填写内容'],
+  '前回の続きが残っています':['You have unfinished answers','Vẫn còn nội dung nhập lần trước','Ada jawaban yang belum selesai','还有上次未完成的内容'],
+  '自分の入力でなければ、消してから始めてください。':['If they are not yours, erase them before you start.','Nếu không phải của bạn, hãy xóa trước khi bắt đầu.','Jika bukan milik Anda, hapus dulu sebelum mulai.','如果不是您填写的，请先删除再开始。'],
+  '続きから入力する':['Continue','Nhập tiếp','Lanjutkan','继续填写'],
+  '消して、新しく始める':['Erase and start again','Xóa và bắt đầu lại','Hapus dan mulai baru','删除并重新开始'],
+  'このアプリの中では、PDFの保存や印刷ができないことがあります。右上や右下のメニューから、SafariかChromeで開き直してください。':['You may not be able to save or print a PDF inside this app. Use the menu at the top right or bottom right to open this page in Safari or Chrome.','Trong ứng dụng này có thể không lưu hoặc in được PDF. Hãy mở lại bằng Safari hoặc Chrome từ menu ở góc trên hoặc dưới bên phải.','Di dalam aplikasi ini PDF mungkin tidak bisa disimpan atau dicetak. Buka lagi di Safari atau Chrome lewat menu di kanan atas atau kanan bawah.','在此应用内可能无法保存或打印PDF。请从右上角或右下角的菜单，用Safari或Chrome重新打开。'],
+  'このスマホでは途中保存ができません。最後まで続けて入力してください。':['This phone cannot save your progress. Please finish without closing the page.','Điện thoại này không lưu tạm được. Hãy nhập liên tục đến hết.','Ponsel ini tidak bisa menyimpan sementara. Isi sampai selesai tanpa menutup halaman.','这部手机无法中途保存，请一次填写完毕。'],
+  '次へ':['Next','Tiếp','Berikutnya','下一步'],
+  '戻る':['Back','Quay lại','Kembali','返回'],
+  'あとで入力して、次へ':['Fill in later and go on','Nhập sau và đi tiếp','Isi nanti, lanjut','以后再填，下一步'],
+  'このまま次へ':['Go on as is','Giữ nguyên và đi tiếp','Lanjut apa adanya','保持不变，下一步'],
+  '確認の画面へ戻る':['Back to the check screen','Quay lại màn hình kiểm tra','Kembali ke layar pemeriksaan','返回确认页面'],
+  '任意':['optional','không bắt buộc','opsional','选填'],
+  'はじめに':['Start','Bắt đầu','Mulai','开始'],
+  '本人のこと':['About you','Về bạn','Tentang Anda','本人信息'],
+  '在留資格':['Residence status','Tư cách lưu trú','Status izin tinggal','在留资格'],
+  '言葉と安全教育':['Language and safety training','Ngôn ngữ và đào tạo an toàn','Bahasa dan pelatihan keselamatan','语言与安全教育'],
+  '連絡先':['Contact','Liên lạc','Kontak','联系方式'],
+  '緊急連絡先':['Emergency contact','Liên lạc khẩn cấp','Kontak darurat','紧急联系人'],
+  '仕事のこと':['About your work','Về công việc','Tentang pekerjaan','工作信息'],
+  '働き方と教育':['Employment and training','Hình thức làm việc và đào tạo','Status kerja dan pelatihan','工作形式与教育'],
+  '資格':['Qualifications','Chứng chỉ','Sertifikat','资格证'],
+  '健康状態':['Health','Tình trạng sức khỏe','Kondisi kesehatan','健康状况'],
+  '病気とけが':['Illness and injury','Bệnh và chấn thương','Penyakit dan cedera','疾病与受伤'],
+  '確認と同意':['Check and agree','Kiểm tra và đồng ý','Periksa dan setujui','确认与同意'],
+  // --- 日付・数字 ---
+  '日付を選ぶ':['Choose a date','Chọn ngày','Pilih tanggal','选择日期'],
+  '前の月':['Previous month','Tháng trước','Bulan sebelumnya','上个月'],
+  '次の月':['Next month','Tháng sau','Bulan berikutnya','下个月'],
+  '年を選ぶ':['Year','Năm','Tahun','年'],
+  '月':['Month','Tháng','Bulan','月'],
+  '年と月を選ぶと、日にちが出ます。':['Choose the year and month to see the days.','Chọn năm và tháng để hiện các ngày.','Pilih tahun dan bulan untuk menampilkan tanggal.','选择年和月后，会显示日期。'],
+  '年':['years','năm','tahun','年'],
+  '{n}歳':['age {n}','{n} tuổi','{n} tahun','{n}岁'],
+  '最高':['Upper','Tối đa','Atas','高压'],
+  '最低':['Lower','Tối thiểu','Bawah','低压'],
+  // --- 入力もれ・まちがい ---
+  'まだ入力されていません':['Not filled in yet','Chưa nhập','Belum diisi','尚未填写'],
+  '未入力':['not filled in','chưa nhập','belum diisi','未填写'],
+  '年と月を両方選んでください':['Choose both year and month','Hãy chọn cả năm và tháng','Pilih tahun dan bulan','请选择年和月'],
+  '最高と最低を両方入力してください':['Enter both upper and lower','Hãy nhập cả hai số','Isi kedua angka','请填写高压和低压'],
+  '電話番号の数字を確かめてください（10けたか11けた）':['Check the phone number (10 or 11 digits)','Hãy kiểm tra số điện thoại (10 hoặc 11 số)','Periksa nomor telepon (10 atau 11 angka)','请确认电话号码（10位或11位）'],
+  'ひらがなで入力してください':['Enter in hiragana','Hãy nhập bằng Hiragana','Isi dengan hiragana','请用平假名填写'],
+  'カタカナか、ローマ字で入力してください':['Enter in katakana or Roman letters','Hãy nhập bằng Katakana hoặc chữ La-tinh','Isi dengan katakana atau huruf Latin','请用片假名或罗马字填写'],
+  '数字を確かめてください':['Check the number','Hãy kiểm tra lại con số','Periksa angkanya','请确认数字'],
+  '今月より後になっています':['This is later than this month','Đang sau tháng này','Ini setelah bulan ini','晚于本月'],
+  '血圧の数字を確かめてください（最高は最低より大きい数字）':['Check the numbers (upper must be larger than lower)','Hãy kiểm tra huyết áp (tối đa phải lớn hơn tối thiểu)','Periksa angka tekanan darah (atas harus lebih besar dari bawah)','请确认血压数字（高压应大于低压）'],
+  'この日付はありません':['This date does not exist','Ngày này không tồn tại','Tanggal ini tidak ada','没有这个日期'],
+  '日付を確かめてください':['Check the date','Hãy kiểm tra ngày','Periksa tanggalnya','请确认日期'],
+  '今日より後の日付になっています':['This date is after today','Ngày này sau hôm nay','Tanggal ini setelah hari ini','日期晚于今天'],
+  '確かめるところが{n}つあります。あとで入力することもできます。':['Please check {n} item(s). You can also fill them in later.','Có {n} mục cần kiểm tra. Bạn cũng có thể nhập sau.','Ada {n} hal yang perlu diperiksa. Bisa juga diisi nanti.','有{n}处需要确认，也可以以后再填。'],
+  '確かめてほしいところがあります。黄色のところを見てください。合っていれば、このまま進めます。':['Please check the yellow note. If your answers are correct, you can go on.','Có chỗ cần kiểm tra. Hãy xem phần màu vàng. Nếu đúng rồi thì có thể đi tiếp.','Ada yang perlu diperiksa. Lihat bagian kuning. Jika sudah benar, silakan lanjut.','有需要确认的地方，请看黄色部分。如果没有错，可以继续。'],
+  // --- 確認画面 ---
+  '確かめるところが{n}つあります':['{n} item(s) to check','Có {n} mục cần kiểm tra','{n} hal perlu diperiksa','有{n}处需要确认'],
+  '押すと、その質問に戻ります。':['Tap one to go back to that question.','Nhấn để quay lại câu hỏi đó.','Ketuk untuk kembali ke pertanyaan itu.','点击可返回该问题。'],
+  '空欄のまま印刷して、手書きすることもできます。':['You can also print with blanks and write by hand.','Cũng có thể in khi còn trống và viết tay.','Bisa juga dicetak kosong lalu ditulis tangan.','也可以留空打印后手写。'],
+  '入力もれはありません。':['Everything is filled in.','Đã nhập đủ.','Semua sudah diisi.','没有漏填。'],
+  '内容を確かめてください。':['Please check your answers.','Hãy kiểm tra nội dung.','Periksa jawaban Anda.','请确认内容。'],
+  '食い違いなど、確かめてほしいところが{n}つあります':['{n} answer(s) may not match or need attention','Có {n} chỗ có thể không khớp hoặc cần chú ý','{n} jawaban mungkin tidak cocok atau perlu perhatian','有{n}处可能不一致或需要注意'],
+  '打ちまちがいがないか確かめてください。合っていれば、このまま進めます。':['Check for typing mistakes. If they are correct, you can go on.','Hãy kiểm tra xem có nhập sai không. Nếu đúng thì có thể đi tiếp.','Periksa apakah ada salah ketik. Jika benar, silakan lanjut.','请确认有没有输错。如果没有错，可以继续。'],
+  '{x}を見る':['See: {x}','Xem: {x}','Lihat: {x}','查看：{x}'],
+  '（空欄）':['(blank)','(trống)','(kosong)','（空白）'],
+  '現場のルールについて':['Site rules','Về quy tắc công trường','Aturan proyek','关于现场规定'],
+  '守ります':['I will follow them','Tôi sẽ tuân thủ','Saya akan mematuhinya','我会遵守'],
+  '個人情報について':['Personal information','Về thông tin cá nhân','Informasi pribadi','关于个人信息'],
+  '同意します':['I agree','Tôi đồng ý','Saya setuju','我同意'],
+  '問い合わせ先：{x}':['Questions: {x}','Liên hệ: {x}','Pertanyaan: {x}','咨询：{x}'],
+  '調査票を作る':['Make the form','Tạo phiếu','Buat formulir','生成调查表'],
+  '赤い質問のうち、直しが必要なものがあります。':['Some of the red questions need to be corrected.','Có câu hỏi màu đỏ cần sửa.','Ada pertanyaan merah yang harus diperbaiki.','红色问题中有需要修改的。'],
+  '上の2つにチェックを入れると、作れます。':['Check the two boxes above to continue.','Đánh dấu vào 2 ô ở trên để tạo phiếu.','Centang 2 kotak di atas untuk melanjutkan.','勾选上面两项后即可生成。'],
+  // --- できあがり ---
+  '調査票ができました':['Your form is ready','Phiếu đã xong','Formulir sudah jadi','调查表已完成'],
+  'PDFで保存するか、印刷してください。印刷したら、「氏名（自署）」に自分の名前を手書きします。':['Save it as a PDF or print it. After printing, sign your name by hand in the box 「氏名（自署）」.','Hãy lưu PDF hoặc in ra. Sau khi in, ký tên bằng tay vào ô 「氏名（自署）」.','Simpan sebagai PDF atau cetak. Setelah dicetak, tulis nama Anda dengan tangan di kotak 「氏名（自署）」.','请保存为PDF或打印。打印后，在「氏名（自署）」栏手写签名。'],
+  '文字が多く、A4・1枚に入りきっていません。担当作業などを短くしてください。':['There is too much text for one A4 page. Please shorten some answers.','Chữ quá nhiều, không vừa 1 trang A4. Hãy rút ngắn câu trả lời.','Teks terlalu banyak untuk satu halaman A4. Persingkat beberapa jawaban.','文字太多，一张A4放不下，请缩短部分内容。'],
+  'PDFで保存する':['Save as PDF','Lưu PDF','Simpan PDF','保存为PDF'],
+  '印刷する':['Print','In','Cetak','打印'],
+  '画像で保存する':['Save as image','Lưu dạng ảnh','Simpan sebagai gambar','保存为图片'],
+  '保存や印刷が終わったら、消してください':['Erase after you save or print','Hãy xóa sau khi lưu hoặc in xong','Hapus setelah menyimpan atau mencetak','保存或打印后请删除'],
+  '住所や電話番号が、このスマホに残らないようにするためです。保存したPDFや画像は消えないので、渡したあとに自分で消してください。':['This keeps your address and phone number off this phone. Saved PDFs and images are not erased, so delete them yourself after handing them in.','Để địa chỉ và số điện thoại không còn lại trong điện thoại này. PDF và ảnh đã lưu không tự xóa, hãy tự xóa sau khi nộp.','Agar alamat dan nomor telepon tidak tertinggal di ponsel ini. PDF dan gambar yang disimpan tidak ikut terhapus, hapus sendiri setelah diserahkan.','这是为了不让地址和电话留在手机里。已保存的PDF和图片不会自动删除，提交后请自行删除。'],
+  'できあがった調査票':['Finished form','Phiếu đã hoàn thành','Formulir jadi','完成的调查表'],
+  '戻って直す':['Go back and edit','Quay lại sửa','Kembali dan perbaiki','返回修改'],
+  '保存の操作をしました。スマホの「ファイル」や「ダウンロード」を確かめてください。':['Save started. Check "Files" or "Downloads" on your phone.','Đã thực hiện lưu. Hãy kiểm tra mục "Tệp" hoặc "Tải xuống" trên điện thoại.','Penyimpanan dijalankan. Periksa "File" atau "Unduhan" di ponsel.','已执行保存，请查看手机的“文件”或“下载”。'],
+  '保存できませんでした。下の調査票の絵を長押しすると、画像で保存できることがあります。':['Could not save. Try a long press on the form image below to save it as an image.','Không lưu được. Hãy thử nhấn giữ ảnh phiếu bên dưới để lưu dạng ảnh.','Gagal menyimpan. Coba tekan lama gambar formulir di bawah untuk menyimpannya.','保存失败。长按下方的表格图片，也许可以保存为图片。'],
+  '入力内容を消しますか？':['Erase your answers?','Xóa nội dung đã nhập?','Hapus jawaban?','要删除填写内容吗？'],
+  'この画面の内容と、途中保存を消します。元には戻せません。':['This erases everything on this page and the saved progress. It cannot be undone.','Sẽ xóa nội dung trên trang này và bản lưu tạm. Không thể khôi phục.','Semua isi halaman ini dan simpanan sementara akan dihapus. Tidak bisa dikembalikan.','将删除本页内容和中途保存的内容，无法恢复。'],
+  '消す':['Erase','Xóa','Hapus','删除'],
+  'やめる':['Cancel','Hủy','Batal','取消'],
+  // --- 誓約・同意（設定の文と同じにする） ---
+  '現場のルールと、職長・元請の安全の指示を守って作業します。危険を感じたときは作業を止めて知らせます。':['I will follow the site rules and the safety instructions of the foreman and the main contractor. If I feel something is dangerous, I will stop work and report it.','Tôi sẽ làm việc theo quy tắc công trường và chỉ dẫn an toàn của tổ trưởng và nhà thầu chính. Khi thấy nguy hiểm, tôi sẽ dừng làm việc và báo ngay.','Saya akan bekerja sesuai aturan proyek dan petunjuk keselamatan dari mandor dan kontraktor utama. Jika merasa ada bahaya, saya akan berhenti bekerja dan melapor.','我会遵守现场规定以及工长和总承包商的安全指示。感到危险时，我会停止作业并报告。'],
+  'この調査票の個人情報（血圧、治療中の病気、過去の症状やけがなど、健康に関する情報を含む）を、本人の確認、緊急時の連絡、安全な作業の配置、教育と資格の確認のために、元請会社と所属会社が使うことに同意します。日本以外の国籍の人は、国籍や在留資格の情報を、働ける資格の確認と、言葉に合わせた安全の説明のために使うことにも同意します。':['I agree that the main contractor and my company may use the personal information on this form (including health information such as blood pressure, illnesses under treatment, and past conditions and injuries) to confirm my identity, make contact in an emergency, assign safe work, and check my training and qualifications. If my nationality is not Japanese, I also agree that my nationality and residence status may be used to confirm that I am allowed to work and to explain safety in a language I understand.','Tôi đồng ý để nhà thầu chính và công ty của tôi sử dụng thông tin cá nhân trong phiếu này (gồm cả thông tin sức khỏe như huyết áp, bệnh đang điều trị, triệu chứng và chấn thương trước đây) để xác nhận danh tính, liên lạc khi khẩn cấp, phân công việc an toàn, và kiểm tra đào tạo, chứng chỉ. Nếu không có quốc tịch Nhật Bản, tôi cũng đồng ý để thông tin quốc tịch và tư cách lưu trú được dùng để xác nhận tôi được phép làm việc và để giải thích về an toàn bằng ngôn ngữ phù hợp.','Saya setuju kontraktor utama dan perusahaan saya memakai informasi pribadi di formulir ini (termasuk informasi kesehatan seperti tekanan darah, penyakit yang sedang diobati, serta gejala dan cedera sebelumnya) untuk memastikan identitas, menghubungi saat darurat, menempatkan pekerjaan yang aman, serta memeriksa pelatihan dan sertifikat. Jika bukan warga negara Jepang, saya juga setuju informasi kewarganegaraan dan izin tinggal dipakai untuk memastikan saya boleh bekerja dan untuk menjelaskan keselamatan dalam bahasa yang saya pahami.','我同意总承包商和所属公司为确认本人身份、紧急联络、安全安排作业、确认教育和资格，使用本调查表中的个人信息（包括血压、正在治疗的疾病、过去的症状和受伤等健康信息）。非日本国籍的人，也同意将国籍和在留资格信息用于确认可否工作，以及用合适的语言说明安全事项。'],
+  '住宅地の狭い敷地です。車の出入りに注意してください。':['This is a narrow site in a residential area. Watch for vehicles entering and leaving.','Công trường hẹp trong khu dân cư. Chú ý xe ra vào.','Lokasi sempit di area perumahan. Hati-hati kendaraan keluar masuk.','这里是住宅区内的狭窄工地，请注意车辆进出。'],
+  // --- 質問 ---
+  '入場年月日':['First day on site','Ngày vào công trường','Tanggal masuk proyek','进场日期'],
+  '氏名':['Full name','Họ và tên','Nama lengkap','姓名'],
+  '在留カードと同じ名前を書いてください。':['Write it as on your residence card.','Viết giống trên thẻ lưu trú (Zairyu card).','Tulis sama seperti di kartu izin tinggal (Zairyu card).','请与在留卡上的姓名一致。'],
+  'ふりがな':['Name reading','Cách đọc tên','Cara baca nama','姓名读音'],
+  'カタカナか、ローマ字で書いてください。':['In katakana or Roman letters.','Bằng Katakana hoặc chữ La-tinh.','Dengan katakana atau huruf Latin.','请用片假名或罗马字填写。'],
+  '生年月日':['Date of birth','Ngày sinh','Tanggal lahir','出生日期'],
+  '性別':['Sex','Giới tính','Jenis kelamin','性别'],
+  '男性':['Male','Nam','Laki-laki','男'],'女性':['Female','Nữ','Perempuan','女'],
+  '紙に書かず、直接話す':['I will tell them in person, not on paper','Không viết ra giấy, tôi sẽ nói trực tiếp','Tidak ditulis, saya akan bicara langsung','不写在纸上，当面说明'],
+  '血液型':['Blood type','Nhóm máu','Golongan darah','血型'],
+  '不明':['Unknown','Không rõ','Tidak tahu','不清楚'],
+  '国籍':['Nationality','Quốc tịch','Kewarganegaraan','国籍'],
+  '「日本以外」の人には、このあと在留資格と言葉のことを聞きます。':['If you choose "Not Japan", we will ask about your residence status and language.','Nếu chọn "Ngoài Nhật Bản", sẽ có câu hỏi về tư cách lưu trú và ngôn ngữ.','Jika memilih "Selain Jepang", akan ada pertanyaan tentang izin tinggal dan bahasa.','选择“日本以外”的人，接下来会询问在留资格和语言。'],
+  '日本':['Japan','Nhật Bản','Jepang','日本'],'日本以外':['Not Japan','Ngoài Nhật Bản','Selain Jepang','日本以外'],
+  '国・地域':['Country or region','Quốc gia, khu vực','Negara atau wilayah','国家或地区'],
+  'ベトナム':['Vietnam','Việt Nam','Vietnam','越南'],'インドネシア':['Indonesia','Indonesia','Indonesia','印度尼西亚'],'フィリピン':['Philippines','Philippines','Filipina','菲律宾'],'中国':['China','Trung Quốc','Tiongkok','中国'],'ミャンマー':['Myanmar','Myanmar','Myanmar','缅甸'],'ネパール':['Nepal','Nepal','Nepal','尼泊尔'],'ブラジル':['Brazil','Brazil','Brasil','巴西'],
+  'その他':['Other','Khác','Lainnya','其他'],
+  '国・地域の名前':['Name of country or region','Tên quốc gia, khu vực','Nama negara atau wilayah','国家或地区名称'],
+  '在留カードを見て、同じものを選んでください。':['Look at your residence card and choose the same one.','Xem thẻ lưu trú và chọn đúng loại.','Lihat kartu izin tinggal dan pilih yang sama.','请看在留卡，选择相同的一项。'],
+  '特定技能1号':['Specified Skilled Worker (i)','Kỹ năng đặc định số 1','Pekerja Berketerampilan Spesifik 1','特定技能1号'],
+  '特定技能2号':['Specified Skilled Worker (ii)','Kỹ năng đặc định số 2','Pekerja Berketerampilan Spesifik 2','特定技能2号'],
+  '技能実習':['Technical Intern Training','Thực tập kỹ năng','Magang Teknis','技能实习'],
+  '育成就労':['Employment for Skill Development','Ikusei Shuro (việc làm phát triển kỹ năng)','Ikusei Shuro (kerja pengembangan keterampilan)','育成就劳'],
+  '技術・人文知識・国際業務':['Engineer / Specialist in Humanities / International Services','Kỹ thuật, tri thức nhân văn, nghiệp vụ quốc tế','Insinyur / Humaniora / Layanan Internasional','技术・人文知识・国际业务'],
+  '特定活動':['Designated Activities','Hoạt động đặc định','Kegiatan Tertentu','特定活动'],
+  '永住者':['Permanent Resident','Người vĩnh trú','Penduduk Tetap','永住者'],
+  '日本人・永住者の配偶者等':['Spouse or child of a Japanese national or permanent resident','Vợ/chồng, con của người Nhật hoặc người vĩnh trú','Pasangan/anak warga Jepang atau penduduk tetap','日本人或永住者的配偶等'],
+  '定住者':['Long-Term Resident','Người định trú','Penduduk Jangka Panjang','定住者'],
+  '留学・家族滞在':['Student / Dependent','Du học / Đoàn tụ gia đình','Pelajar / Tinggal Keluarga','留学・家族滞在'],
+  '特別永住者':['Special Permanent Resident','Người vĩnh trú đặc biệt','Penduduk Tetap Khusus','特别永住者'],
+  '在留期間の満了日':['Expiry date of period of stay','Ngày hết hạn lưu trú','Tanggal berakhir izin tinggal','在留期限'],
+  '在留カードに書いてある日付です。':['The date written on your residence card.','Ngày ghi trên thẻ lưu trú.','Tanggal yang tertulis di kartu izin tinggal.','在留卡上写的日期。'],
+  '特定技能の業務区分':['Specified Skilled Worker job category','Nhóm công việc của Kỹ năng đặc định','Kategori pekerjaan Keterampilan Spesifik','特定技能的业务区分'],
+  '土木':['Civil engineering','Công trình dân dụng (doboku)','Teknik sipil','土木'],'建築':['Building','Xây dựng nhà (kenchiku)','Bangunan','建筑'],'ライフライン・設備':['Lifelines and equipment','Hạ tầng thiết yếu, thiết bị','Lifeline dan instalasi','生命线・设备'],
+  '資格外活動の許可':['Permission for other activities','Giấy phép hoạt động ngoài tư cách','Izin kegiatan di luar status','资格外活动许可'],
+  
+  'ある':['Yes','Có','Ada','有'],'ない':['No','Không','Tidak ada','没有'],
+  '在留カード':['Residence card','Thẻ lưu trú','Kartu izin tinggal','在留卡'],
+  'いつも持ち歩いているか、答えてください。番号や写真は入れなくてかまいません。':['Do you always carry it? You do not need to enter the number or a photo.','Bạn có luôn mang theo không? Không cần nhập số hay ảnh.','Apakah selalu dibawa? Nomor dan foto tidak perlu dimasukkan.','是否随身携带？不需要填写卡号或照片。'],
+  '持ち歩いている':['I carry it','Có mang theo','Selalu dibawa','随身携带'],'持ち歩いていない':['I do not carry it','Không mang theo','Tidak dibawa','没有携带'],
+  '一番よくわかる言語':['Language you understand best','Ngôn ngữ bạn hiểu rõ nhất','Bahasa yang paling dipahami','最熟悉的语言'],
+  'ベトナム語':['Vietnamese','Tiếng Việt','Bahasa Vietnam','越南语'],'インドネシア語':['Indonesian','Tiếng Indonesia','Bahasa Indonesia','印尼语'],'フィリピン語':['Filipino (Tagalog)','Tiếng Philippines (Tagalog)','Bahasa Filipina (Tagalog)','菲律宾语'],'英語':['English','Tiếng Anh','Bahasa Inggris','英语'],'中国語':['Chinese','Tiếng Trung','Bahasa Mandarin','中文'],'ミャンマー語':['Burmese','Tiếng Myanmar','Bahasa Myanmar','缅甸语'],'ネパール語':['Nepali','Tiếng Nepal','Bahasa Nepal','尼泊尔语'],'日本語':['Japanese','Tiếng Nhật','Bahasa Jepang','日语'],
+  '言語の名前':['Name of the language','Tên ngôn ngữ','Nama bahasa','语言名称'],
+  '日本語の会話':['Spoken Japanese','Nghe nói tiếng Nhật','Percakapan bahasa Jepang','日语会话'],
+  '作業の指示がわかる':['I understand work instructions','Hiểu chỉ dẫn công việc','Paham perintah kerja','能听懂作业指示'],'かんたんな言葉ならわかる':['I understand simple words','Hiểu từ đơn giản','Paham kata-kata sederhana','能听懂简单的话'],'ほとんどわからない':['I understand very little','Hầu như không hiểu','Hampir tidak paham','几乎听不懂'],
+  '日本語の標識・注意書き':['Japanese signs and warnings','Biển báo, chú ý bằng tiếng Nhật','Rambu dan peringatan bahasa Jepang','日语标识和警示'],
+  '例：「立入禁止」「頭上注意」「開口部注意」':['Examples: 「立入禁止」 「頭上注意」 「開口部注意」','Ví dụ: 「立入禁止」 「頭上注意」 「開口部注意」','Contoh: 「立入禁止」 「頭上注意」 「開口部注意」','例如：「立入禁止」「頭上注意」「開口部注意」'],
+  '意味がわかる':['I understand them','Hiểu ý nghĩa','Paham artinya','明白意思'],'絵があればわかる':['I understand if there is a picture','Hiểu nếu có hình','Paham jika ada gambar','有图就明白'],
+  '言葉を助けてくれる人':['Someone who helps with language','Người giúp về ngôn ngữ','Orang yang membantu bahasa','帮助翻译的人'],
+  'この現場で、日本語を伝えてくれる人がいるか答えてください。':['Is there someone on this site who can interpret for you?','Ở công trường này có ai giúp bạn dịch tiếng Nhật không?','Di proyek ini, adakah orang yang bisa menerjemahkan bahasa Jepang?','在这个现场有没有人可以帮您翻译日语？'],
+  'いる':['Yes','Có','Ada','有'],'いない':['No','Không có','Tidak ada','没有'],'いなくても大丈夫':['I do not need one','Không cần','Tidak perlu','不需要'],
+  '助けてくれる人の氏名':['Name of that person','Tên người giúp','Nama orang tersebut','帮助者的姓名'],
+  '安全教育の説明':['Safety training','Phần giải thích đào tạo an toàn','Penjelasan pelatihan keselamatan','安全教育的说明'],
+  '今までに受けた安全教育の説明が、わかったか答えてください。':['Did you understand the safety training you have received so far?','Bạn có hiểu phần đào tạo an toàn đã nhận đến nay không?','Apakah Anda memahami pelatihan keselamatan yang sudah diterima?','到目前为止接受的安全教育，您听懂了吗？'],
+  'よくわかった':['I understood it well','Hiểu rõ','Paham dengan baik','完全明白'],'わからないところがあった':['I did not understand some parts','Có chỗ không hiểu','Ada bagian yang tidak paham','有不明白的地方'],'まだ受けていない':['Not yet received','Chưa được đào tạo','Belum menerima','尚未接受'],
+  '携帯電話':['Mobile phone','Điện thoại di động','Nomor ponsel','手机号码'],
+  '住所':['Address in Japan','Địa chỉ ở Nhật','Alamat di Jepang','在日本的住址'],
+  '都道府県から、建物名と部屋番号まで':['From prefecture to building name and room number','Từ tỉnh/thành đến tên tòa nhà và số phòng','Dari prefektur sampai nama gedung dan nomor kamar','从都道府县写到楼名和房间号'],
+  '緊急連絡先の氏名':['Name of emergency contact','Tên người liên lạc khẩn cấp','Nama kontak darurat','紧急联系人姓名'],
+  '事故のときに連絡する、家族などの名前です。':['A family member or other person to call after an accident.','Người thân sẽ được liên lạc khi có tai nạn.','Keluarga atau orang lain yang dihubungi jika terjadi kecelakaan.','发生事故时联系的家人等。'],
+  '続柄':['Relationship','Quan hệ','Hubungan','关系'],
+  '例：妻、父、友人':['Examples: 妻 (wife), 父 (father), 友人 (friend)','Ví dụ: 妻 (vợ), 父 (bố), 友人 (bạn)','Contoh: 妻 (istri), 父 (ayah), 友人 (teman)','例：妻、父、友人'],
+  '同居の有無':['Living together?','Có sống cùng không?','Tinggal bersama?','是否同住'],'同居':['Living together','Sống cùng','Tinggal bersama','同住'],'別居':['Living apart','Sống riêng','Tinggal terpisah','不同住'],
+  '緊急連絡先の電話番号':['Emergency contact phone','Số điện thoại liên lạc khẩn cấp','Telepon kontak darurat','紧急联系人电话'],
+  '海外の番号は、+ と国番号から書いてください。':['For a number outside Japan, start with + and the country code.','Số ở nước ngoài: viết từ dấu + và mã quốc gia.','Untuk nomor luar negeri, mulai dengan + dan kode negara.','国外号码请从 + 和国家代码开始写。'],
+  '所属会社':['Your company','Công ty của bạn','Perusahaan Anda','所属公司'],
+  '一人親方は屋号。なければ氏名':['If self-employed, your business name or your own name','Nếu làm tự do: tên cơ sở hoặc tên của bạn','Jika bekerja sendiri: nama usaha atau nama Anda','个体经营者填写商号，没有则填姓名'],
+  '何次の下請か':['Subcontractor level','Thầu phụ cấp mấy','Tingkat subkontraktor','第几级分包'],
+  '1次':['1st','Cấp 1','Tingkat 1','一级'],'2次':['2nd','Cấp 2','Tingkat 2','二级'],'3次':['3rd','Cấp 3','Tingkat 3','三级'],'4次以降':['4th or lower','Cấp 4 trở xuống','Tingkat 4 atau lebih','四级及以下'],
+  '一次請負会社':['1st-level subcontractor','Công ty thầu phụ cấp 1','Subkontraktor tingkat 1','一级分包公司'],
+  '元請から直接仕事を受けている会社の名前です。わからなければ職長に聞いてください。':['The company that works directly for the main contractor. Ask your foreman if you do not know.','Công ty nhận việc trực tiếp từ nhà thầu chính. Nếu không biết, hãy hỏi tổ trưởng.','Perusahaan yang menerima pekerjaan langsung dari kontraktor utama. Tanya mandor jika tidak tahu.','直接从总承包商接工程的公司。不知道请问工长。'],
+  '職種':['Trade','Nghề','Jenis pekerjaan','工种'],
+  '例：解体工、とび工、重機オペレーター':['Examples: 解体工 (demolition), とび工 (scaffolder), 重機オペレーター (machine operator)','Ví dụ: 解体工 (tháo dỡ), とび工 (giàn giáo), 重機オペレーター (lái máy)','Contoh: 解体工 (pembongkaran), とび工 (perancah), 重機オペレーター (operator alat berat)','例：解体工（拆除）、とび工（架子工）、重機オペレーター（机械操作员）'],
+  '経験年数':['Years of experience','Số năm kinh nghiệm','Lama pengalaman','工作经验年数'],'1年未満は 0':['0 if less than 1 year','Dưới 1 năm ghi 0','Kurang dari 1 tahun: 0','不满1年填0'],
+  '職長の氏名':['Name of your foreman','Tên tổ trưởng','Nama mandor','工长姓名'],'自分が職長なら、自分の名前':['If you are the foreman, your own name','Nếu bạn là tổ trưởng, ghi tên bạn','Jika Anda mandor, tulis nama Anda','如果自己是工长，填自己的名字'],
+  'この現場での担当作業':['Your work on this site','Công việc tại công trường này','Pekerjaan Anda di proyek ini','在本现场的工作'],'例：内装の撤去、ガラの積込み':['Examples: 内装の撤去 (removing interiors), ガラの積込み (loading debris)','Ví dụ: 内装の撤去 (tháo nội thất), ガラの積込み (bốc phế thải)','Contoh: 内装の撤去 (bongkar interior), ガラの積込み (memuat puing)','例：内装の撤去（拆除内装）、ガラの積込み（装运废料）'],
+  '働き方':['Employment type','Hình thức làm việc','Status kerja','工作形式'],'会社に雇われている':['Employed by a company','Được công ty thuê','Karyawan perusahaan','受雇于公司'],'一人親方':['Self-employed','Làm tự do một mình','Pekerja mandiri','个体经营（一人師傅）'],'事業主・役員':['Business owner / director','Chủ doanh nghiệp / giám đốc','Pemilik usaha / direksi','经营者・董事'],
+  '今の会社に入った年月':['When you joined your company','Tháng năm vào công ty hiện tại','Bulan dan tahun masuk perusahaan','进入现公司的年月'],
+  '労災保険の特別加入':['Special enrollment in workers\' accident insurance','Tham gia đặc biệt bảo hiểm tai nạn lao động','Kepesertaan khusus asuransi kecelakaan kerja','工伤保险特别加入'],'加入している':['Enrolled','Có tham gia','Terdaftar','已加入'],'加入していない':['Not enrolled','Không tham gia','Tidak terdaftar','未加入'],
+  '雇入れ時の安全教育を受けた日':['Date of safety training when hired','Ngày đào tạo an toàn khi được tuyển','Tanggal pelatihan keselamatan saat diterima kerja','入职安全教育日期'],
+  '送り出し教育を受けた日':['Date of pre-site training','Ngày đào tạo trước khi vào công trường','Tanggal pelatihan sebelum masuk proyek','进场前教育日期'],'この現場に入る前に、所属会社などから受ける説明です。':['The briefing your company gives before you enter this site.','Phần giải thích của công ty trước khi vào công trường này.','Penjelasan dari perusahaan sebelum masuk proyek ini.','进入本现场前，由所属公司等进行的说明。'],
+  '職長教育':['Foreman training','Đào tạo tổ trưởng','Pelatihan mandor','工长教育'],'受けた':['Received','Đã học','Sudah','已接受'],'受けていない':['Not received','Chưa học','Belum','未接受'],
+  // --- 資格 ---
+  '持っている資格・受けた教育':['Qualifications and training you have','Chứng chỉ và đào tạo bạn có','Sertifikat dan pelatihan yang dimiliki','持有的资格和接受的教育'],
+  'あてはまるものを全部選んでください。同じ機械でも、大きさで資格が分かれます。修了証を見て選んでください。':['Choose all that apply. The same machine can need a different certificate depending on size. Look at your certificates.','Chọn tất cả mục phù hợp. Cùng một loại máy nhưng chứng chỉ khác nhau theo kích cỡ. Hãy xem chứng chỉ của bạn.','Pilih semua yang sesuai. Mesin yang sama bisa beda sertifikat menurut ukurannya. Lihat sertifikat Anda.','请选择所有符合的项目。同一种机械，按大小分为不同资格。请对照结业证选择。'],
+  '技能講習':['Skill training courses','Khóa học kỹ năng','Kursus keterampilan','技能讲习'],'特別教育など':['Special education etc.','Đào tạo đặc biệt v.v.','Pendidikan khusus dll.','特别教育等'],'免許・国家資格':['Licenses','Giấy phép, chứng chỉ quốc gia','Lisensi nasional','执照・国家资格'],
+  '車両系建設機械（解体用）3t以上':['Construction machinery (demolition), 3 t or more','Máy xây dựng (tháo dỡ), từ 3 tấn','Alat berat (pembongkaran), 3 t ke atas','车辆系建设机械（拆除用）3t以上'],
+  '車両系建設機械（整地・運搬・積込み・掘削用）3t以上':['Construction machinery (grading, hauling, loading, digging), 3 t or more','Máy xây dựng (san, chở, xúc, đào), từ 3 tấn','Alat berat (perataan, angkut, muat, gali), 3 t ke atas','车辆系建设机械（平整・运输・装载・挖掘用）3t以上'],
+  '玉掛け 1t以上':['Slinging, 1 t or more','Móc cáp cẩu, từ 1 tấn','Pengikatan beban (rigging), 1 t ke atas','吊索作业 1t以上'],
+  '小型移動式クレーン 1t以上5t未満':['Small mobile crane, 1 t to under 5 t','Cần cẩu di động nhỏ, 1 đến dưới 5 tấn','Derek bergerak kecil, 1 t sampai di bawah 5 t','小型移动式起重机 1t以上5t未满'],
+  '高所作業車 10m以上':['Aerial work platform, 10 m or more','Xe nâng người, từ 10 m','Kendaraan kerja ketinggian, 10 m ke atas','高空作业车 10m以上'],
+  'フォークリフト 1t以上':['Forklift, 1 t or more','Xe nâng, từ 1 tấn','Forklift, 1 t ke atas','叉车 1t以上'],
+  'ガス溶接':['Gas welding','Hàn khí','Las gas','气焊'],
+  '石綿作業主任者':['Asbestos operations chief','Người phụ trách công việc amiăng','Kepala pekerjaan asbes','石棉作业主任'],
+  '足場の組立て等作業主任者':['Scaffold assembly operations chief','Người phụ trách lắp giàn giáo','Kepala pemasangan perancah','脚手架搭建作业主任'],
+  '小型車両系建設機械（解体用）3t未満':['Small construction machinery (demolition), under 3 t','Máy xây dựng nhỏ (tháo dỡ), dưới 3 tấn','Alat berat kecil (pembongkaran), di bawah 3 t','小型车辆系建设机械（拆除用）3t未满'],
+  '小型車両系建設機械（整地・運搬・積込み・掘削用）3t未満':['Small construction machinery (grading, hauling, loading, digging), under 3 t','Máy xây dựng nhỏ (san, chở, xúc, đào), dưới 3 tấn','Alat berat kecil (perataan, angkut, muat, gali), di bawah 3 t','小型车辆系建设机械（平整・运输・装载・挖掘用）3t未满'],
+  '玉掛け 1t未満':['Slinging, under 1 t','Móc cáp cẩu, dưới 1 tấn','Pengikatan beban (rigging), di bawah 1 t','吊索作业 1t未满'],
+  '移動式クレーン 1t未満':['Mobile crane, under 1 t','Cần cẩu di động, dưới 1 tấn','Derek bergerak, di bawah 1 t','移动式起重机 1t未满'],
+  '高所作業車 10m未満':['Aerial work platform, under 10 m','Xe nâng người, dưới 10 m','Kendaraan kerja ketinggian, di bawah 10 m','高空作业车 10m未满'],
+  'フォークリフト 1t未満':['Forklift, under 1 t','Xe nâng, dưới 1 tấn','Forklift, di bawah 1 t','叉车 1t未满'],
+  '石綿取扱い作業従事者':['Asbestos worker','Người làm việc với amiăng','Pekerja penanganan asbes','石棉作业人员'],
+  'フルハーネス型墜落制止用器具':['Full-body harness','Dây an toàn toàn thân','Full body harness','全身式安全带'],
+  '足場の組立て等':['Scaffold assembly','Lắp dựng giàn giáo','Pemasangan perancah','脚手架搭建'],
+  'アーク溶接':['Arc welding','Hàn hồ quang','Las busur','电弧焊'],
+  '自由研削といし':['Grinding wheels','Đá mài','Gerinda','砂轮'],
+  '低圧電気取扱い':['Low-voltage electrical work','Điện hạ áp','Listrik tegangan rendah','低压电气作业'],
+  '丸のこ等取扱い':['Circular saws','Cưa đĩa','Gergaji bundar','圆锯等'],
+  '移動式クレーン運転士 5t以上':['Mobile crane operator license, 5 t or more','Lái cần cẩu di động, từ 5 tấn','Operator derek bergerak, 5 t ke atas','移动式起重机驾驶员 5t以上'],
+  '電気工事士':['Electrician','Thợ điện (chứng chỉ quốc gia)','Teknisi listrik','电工'],
+  'ほかの資格（自由に書く）':['Other qualifications','Chứng chỉ khác','Sertifikat lain','其他资格（自由填写）'],'あてはまるものはない':['None of these','Không có mục nào','Tidak ada','没有符合的'],
+  // --- 健康 ---
+  '直近の健康診断を受けた日':['Date of last health check','Ngày khám sức khỏe gần nhất','Tanggal pemeriksaan kesehatan terakhir','最近一次体检日期'],
+  '血圧':['Blood pressure','Huyết áp','Tekanan darah','血压'],'最近測った数値を書いてください。':['Write your most recent numbers.','Ghi số đo gần đây.','Tulis angka terbaru.','请填写最近测量的数值。'],
+  '現在の体調':['How you feel now','Sức khỏe hiện tại','Kondisi badan sekarang','目前身体状况'],'良い':['Good','Tốt','Baik','好'],'ふつう':['Normal','Bình thường','Biasa','一般'],'悪い':['Bad','Không tốt','Kurang baik','不好'],
+  '目の状態':['Eyesight','Mắt','Penglihatan','视力'],'眼鏡やコンタクトを使う人は、つけた状態で答えてください。':['With your glasses or contact lenses on.','Trả lời khi đang đeo kính.','Jawab dalam keadaan memakai kacamata atau lensa kontak.','戴眼镜或隐形眼镜的人，请按佩戴时的情况回答。'],'よく見える':['I see well','Nhìn rõ','Melihat jelas','看得清楚'],'見えにくい':['I do not see well','Khó nhìn','Sulit melihat','看不清楚'],
+  '耳の状態':['Hearing','Tai','Pendengaran','听力'],'補聴器を使う人は、つけた状態で答えてください。':['With your hearing aid on, if you use one.','Trả lời khi đang đeo máy trợ thính.','Jawab dalam keadaan memakai alat bantu dengar.','使用助听器的人，请按佩戴时的情况回答。'],'よく聞こえる':['I hear well','Nghe rõ','Mendengar jelas','听得清楚'],'聞こえにくい':['I do not hear well','Khó nghe','Sulit mendengar','听不清楚'],
+  'めまい':['Dizziness','Chóng mặt','Pusing berputar','头晕'],'ときどきある':['Sometimes','Thỉnh thoảng','Kadang-kadang','有时有'],'よくある':['Often','Thường xuyên','Sering','经常有'],
+  '治療中の病気':['Illness being treated','Bệnh đang điều trị','Penyakit yang sedang diobati','正在治疗的疾病'],'治療中の病名':['Name of the illness','Tên bệnh','Nama penyakit','疾病名称'],
+  'これまでにかかった症状':['Conditions you have had','Các bệnh đã từng mắc','Penyakit yang pernah dialami','曾经有过的病症'],'あてはまるものを全部選んでください。':['Choose all that apply.','Chọn tất cả mục phù hợp.','Pilih semua yang sesuai.','请选择所有符合的项目。'],
+  'じん肺症':['Pneumoconiosis (dust lung disease)','Bệnh bụi phổi','Pneumokoniosis (penyakit paru debu)','尘肺病'],'慢性の腰痛':['Long-term back pain','Đau lưng mãn tính','Nyeri pinggang kronis','慢性腰痛'],'ぎっくり腰':['Sudden severe back pain','Đau lưng cấp','Nyeri pinggang mendadak','急性腰扭伤'],'ムチウチ症':['Whiplash','Chấn thương cổ do giật mạnh','Cedera leher (whiplash)','颈部挥鞭伤'],'振動病':['Vibration disease','Bệnh do rung động','Penyakit akibat getaran','振动病'],'有機溶剤中毒症':['Organic solvent poisoning','Ngộ độc dung môi hữu cơ','Keracunan pelarut organik','有机溶剂中毒'],'難聴':['Hearing loss','Giảm thính lực','Gangguan pendengaran','听力下降'],
+  'その他（自由に書く）':['Other','Khác','Lainnya','其他（自由填写）'],
+  '過去のけが（休業4日以上）':['Past injury (4 or more days off work)','Chấn thương trước đây (nghỉ từ 4 ngày)','Cedera sebelumnya (libur 4 hari atau lebih)','过去受伤（停工4天以上）'],'けがで4日以上仕事を休んだことがあるか、答えてください。':['Have you ever missed 4 or more days of work because of an injury?','Bạn đã từng nghỉ việc từ 4 ngày trở lên vì bị thương chưa?','Pernahkah Anda libur kerja 4 hari atau lebih karena cedera?','是否曾因受伤停工4天以上？'],
+  'けがの内容':['About the injury','Nội dung chấn thương','Keterangan cedera','受伤情况'],'例：2022年ごろ、右足首の骨折':['Example: 2022, 右足首の骨折 (broken right ankle)','Ví dụ: 2022, 右足首の骨折 (gãy cổ chân phải)','Contoh: 2022, 右足首の骨折 (patah pergelangan kaki kanan)','例：2022年左右，右脚踝骨折'],
+  // --- 事前に出す書類 ---
+  '事前に出す書類':['Documents to submit before entry','Giấy tờ phải nộp trước','Dokumen yang harus diserahkan dulu','需提前提交的文件'],
+  '出ていない書類があると、現場に入れません。':['If a document has not been submitted, you cannot enter the site.','Nếu còn thiếu giấy tờ, bạn không được vào công trường.','Jika ada dokumen yang belum diserahkan, Anda tidak bisa masuk proyek.','如有未提交的文件，将无法进入现场。'],
+  
+  '提出した':['Submitted','Đã nộp','Sudah','已提交'],'まだ':['Not yet','Chưa','Belum','还没有'],
+  '現場に持ち込むもの':['Things you bring to the site','Đồ mang vào công trường','Barang yang dibawa ke proyek','带入现场的物品'],
+  '自分が持ち込むものを全部選んでください。':['Choose everything you will bring.','Chọn tất cả những gì bạn mang vào.','Pilih semua yang Anda bawa.','请选择您要带入的所有物品。'],
+  '持ち込まない':['I bring none of these','Không mang gì','Tidak membawa','不带'],
+  '機械・電動工具':['Machines or power tools','Máy, dụng cụ điện','Mesin atau perkakas listrik','机械・电动工具'],'車（通勤・工事用）':['A vehicle (for commuting or work)','Xe (đi làm hoặc thi công)','Kendaraan (untuk berangkat kerja atau proyek)','车辆（通勤・工程用）'],'塗料・溶剤・ガスなど':['Paint, solvent, gas, etc.','Sơn, dung môi, gas v.v.','Cat, pelarut, gas, dll.','涂料・溶剂・气体等'],
+  '作業員名簿':['Worker list','Danh sách công nhân','Daftar pekerja','作业人员名册'],'あなたの名前がのった名簿です。ふつうは会社が出します。':['A list with your name on it. Your company usually submits it.','Danh sách có tên bạn. Thường do công ty nộp.','Daftar yang memuat nama Anda. Biasanya diserahkan perusahaan.','有您姓名的名册，一般由公司提交。'],
+  '送り出し教育の実施報告書':['Report of pre-site training','Báo cáo đào tạo trước khi vào công trường','Laporan pelatihan sebelum masuk proyek','进场前教育实施报告'],'この現場に入る前の教育を受けたことを、会社が知らせる書類です。':['Your company reports that you received training before entering this site.','Công ty báo rằng bạn đã được đào tạo trước khi vào công trường này.','Perusahaan melaporkan bahwa Anda sudah dilatih sebelum masuk proyek ini.','公司报告您已接受进场前教育的文件。'],
+  '資格証・修了証の写し':['Copies of certificates and licenses','Bản sao chứng chỉ, giấy chứng nhận','Salinan sertifikat dan lisensi','资格证・结业证复印件'],'選んだ資格の全部の写しです。':['Copies of all the qualifications you chose.','Bản sao tất cả chứng chỉ bạn đã chọn.','Salinan semua sertifikat yang Anda pilih.','您所选的全部资格的复印件。'],
+  '社会保険に入っていることがわかるもの':['Proof of social insurance','Giấy tờ chứng minh có bảo hiểm xã hội','Bukti asuransi sosial','社会保险加入证明'],'健康保険、年金、雇用保険です。名簿の保険の欄に書いてあれば「提出した」です。':['Health insurance, pension and employment insurance. If they are written on the worker list, choose "Submitted".','Bảo hiểm y tế, lương hưu, bảo hiểm việc làm. Nếu đã ghi trong danh sách công nhân thì chọn "Đã nộp".','Asuransi kesehatan, pensiun, dan asuransi kerja. Jika sudah tertulis di daftar pekerja, pilih "Sudah".','健康保险、养老金、雇用保险。如名册中已填写，请选“已提交”。'],
+  '労災保険の特別加入証明書の写し':['Copy of certificate of special enrollment in workers\' accident insurance','Bản sao giấy chứng nhận tham gia đặc biệt bảo hiểm tai nạn lao động','Salinan sertifikat kepesertaan khusus asuransi kecelakaan kerja','工伤保险特别加入证明复印件'],'今も有効なものか、期限も見てください。':['Check the date to make sure it is still valid.','Hãy xem thời hạn, phải còn hiệu lực.','Periksa tanggalnya, harus masih berlaku.','请确认是否仍在有效期内。'],
+  '請負契約書・再下請負通知書':['Contract and subcontract notice','Hợp đồng thầu và thông báo thầu phụ','Kontrak kerja borongan dan pemberitahuan subkontrak','承包合同・再分包通知书'],'仕事を頼んだ会社との契約を示す書類です。':['Documents showing your contract with the company that hired you.','Giấy tờ cho thấy hợp đồng với công ty giao việc.','Dokumen kontrak dengan perusahaan yang memberi pekerjaan.','证明您与发包公司之间合同的文件。'],
+  '働き方自己診断チェックリスト':['Work style self-check list','Bảng tự kiểm tra hình thức làm việc','Daftar periksa mandiri cara kerja','工作方式自我诊断表'],'一人親方として働いているかを確かめる、国の書式です。':['A government form that checks whether you really work as self-employed.','Mẫu của nhà nước để kiểm tra bạn có thật sự làm tự do không.','Formulir pemerintah untuk memastikan Anda benar bekerja mandiri.','用于确认您是否确为个体经营的国家表格。'],
+  '年齢の証明書と年少者就労報告書':['Proof of age and report of worker under 18','Giấy chứng minh tuổi và báo cáo lao động dưới 18 tuổi','Bukti umur dan laporan pekerja di bawah 18 tahun','年龄证明和未成年人工作报告'],'18歳未満の人に必要です。証明書は、住民票記載事項証明書などです。':['Needed if you are under 18. For example, a certificate of residence record.','Cần nếu bạn dưới 18 tuổi. Ví dụ: giấy chứng nhận cư trú.','Diperlukan jika di bawah 18 tahun. Contoh: surat keterangan domisili.','未满18岁者需要。证明为住民票记载事项证明书等。'],
+  '高齢者就労報告書':['Report of older worker','Báo cáo lao động cao tuổi','Laporan pekerja lanjut usia','高龄者工作报告'],'65歳以上の人に必要です。':['Needed if you are 65 or older.','Cần nếu bạn từ 65 tuổi.','Diperlukan jika berumur 65 tahun ke atas.','65岁以上者需要。'],
+  '在留カードの写し（表と裏）':['Copy of residence card (front and back)','Bản sao thẻ lưu trú (mặt trước và sau)','Salinan kartu izin tinggal (depan dan belakang)','在留卡复印件（正反面）'],'期限が切れていないものです。':['It must not be expired.','Phải còn hạn.','Harus masih berlaku.','须在有效期内。'],
+  '外国人の現場入場届出書':['Site entry notice for foreign workers','Giấy báo người nước ngoài vào công trường','Pemberitahuan pekerja asing masuk proyek','外国人进场申报书'],'特定技能1号の人について、会社が元請に出す書類です。':['Your company submits this to the main contractor for Specified Skilled Worker (i).','Công ty nộp cho nhà thầu chính đối với Kỹ năng đặc định số 1.','Diserahkan perusahaan ke kontraktor utama untuk Pekerja Berketerampilan Spesifik 1.','针对特定技能1号人员，由公司提交给总承包商。'],
+  '建設特定技能受入計画の認定証の写し':['Copy of approved plan for construction Specified Skilled Workers','Bản sao giấy công nhận kế hoạch tiếp nhận Kỹ năng đặc định ngành xây dựng','Salinan sertifikat rencana penerimaan Keterampilan Spesifik konstruksi','建设特定技能接收计划认定证复印件'],'会社が国から受け取った書類です。':['Your company received it from the government.','Công ty nhận từ cơ quan nhà nước.','Diterima perusahaan dari pemerintah.','公司从国家获得的文件。'],
+  'パスポートの写し':['Copy of passport','Bản sao hộ chiếu','Salinan paspor','护照复印件'],'名前、国籍、在留許可のページです。':['Pages with your name, nationality and permission to stay.','Trang có tên, quốc tịch và giấy phép lưu trú.','Halaman nama, kewarganegaraan, dan izin tinggal.','有姓名、国籍、在留许可的页面。'],
+  '雇用条件書の写し':['Copy of employment conditions','Bản sao điều kiện tuyển dụng','Salinan syarat kerja','雇用条件书复印件'],'給料や仕事の内容が書いてある書類です。':['The document that shows your pay and work.','Giấy ghi lương và nội dung công việc.','Dokumen yang memuat gaji dan isi pekerjaan.','写有工资和工作内容的文件。'],
+  '技能実習・育成就労の計画認定通知書の写し':['Copy of approval notice of your training or employment plan','Bản sao thông báo công nhận kế hoạch thực tập kỹ năng / Ikusei Shuro','Salinan pemberitahuan persetujuan rencana magang teknis / Ikusei Shuro','技能实习・育成就劳计划认定通知书复印件'],'会社か、監理団体・監理支援機関が持っている書類です。':['Your company or supervising organization has it.','Công ty hoặc đoàn thể quản lý giữ giấy này.','Dipegang perusahaan atau lembaga pengawas.','由公司或监理团体等保管。'],
+  '建設キャリアアップシステムのカードの写し':['Copy of Construction Career Up System (CCUS) card','Bản sao thẻ CCUS (hệ thống nâng cao nghề xây dựng)','Salinan kartu CCUS (sistem karier konstruksi)','建设职业晋升系统（CCUS）卡复印件'],'技能者IDが書いてあるカードです。':['The card with your worker ID.','Thẻ có mã số kỹ năng của bạn.','Kartu yang memuat ID pekerja Anda.','写有技能者ID的卡。'],
+  '指定書の写し':['Copy of designation paper','Bản sao giấy chỉ định (shiteisho)','Salinan surat penetapan (shiteisho)','指定书复印件'],'パスポートに付いている、できる活動が書いてある紙です。':['The paper attached to your passport that shows what activities are allowed.','Tờ giấy kèm trong hộ chiếu, ghi hoạt động được phép.','Kertas di paspor yang memuat kegiatan yang diizinkan.','附在护照上、写明允许活动内容的纸。'],
+  '資格外活動許可がわかるものの写し':['Copy showing permission for other activities','Bản sao giấy phép hoạt động ngoài tư cách','Salinan izin kegiatan di luar status','资格外活动许可证明复印件'],'在留カードの裏か、許可書です。':['The back of your residence card, or the permit.','Mặt sau thẻ lưu trú hoặc giấy phép.','Bagian belakang kartu izin tinggal atau surat izin.','在留卡背面或许可书。'],
+  '持込機械等使用届':['Notice of machines and tools','Giấy báo mang máy móc, dụng cụ','Pemberitahuan mesin dan perkakas','带入机械使用申报'],'機械や電動工具を使う前に、点検の結果と一緒に出す書類です。':['Submitted with inspection results before you use machines or power tools.','Nộp cùng kết quả kiểm tra trước khi dùng máy, dụng cụ điện.','Diserahkan bersama hasil pemeriksaan sebelum memakai mesin atau perkakas listrik.','使用机械或电动工具前，连同检查结果一起提交。'],
+  '工事・通勤用車両届':['Vehicle notice','Giấy báo xe','Pemberitahuan kendaraan','工程・通勤车辆申报'],'車検証や保険の内容を書く書類です。':['Shows the vehicle inspection and insurance details.','Ghi thông tin đăng kiểm và bảo hiểm xe.','Memuat data pemeriksaan dan asuransi kendaraan.','填写车检证和保险内容的文件。'],
+  '危険物・有害物の持込使用届':['Notice of dangerous or harmful materials','Giấy báo mang chất nguy hiểm, độc hại','Pemberitahuan bahan berbahaya','危险物・有害物带入使用申报'],'塗料、溶剤、ガスなどの種類と量を書く書類です。':['Shows the type and amount of paint, solvent, gas, etc.','Ghi loại và lượng sơn, dung môi, gas v.v.','Memuat jenis dan jumlah cat, pelarut, gas, dll.','填写涂料、溶剂、气体等种类和数量的文件。'],
+  '「{x}」が出ていないと、現場に入れません。入場する日までに、会社か職長に確かめて提出してください。':['You cannot enter the site without "{x}". Check with your company or foreman and submit it before your first day.','Không có "{x}" thì không được vào công trường. Hãy hỏi công ty hoặc tổ trưởng và nộp trước ngày vào.','Tanpa "{x}" Anda tidak bisa masuk proyek. Tanyakan perusahaan atau mandor dan serahkan sebelum hari masuk.','没有提交“{x}”就无法进入现场。请在进场日之前向公司或工长确认并提交。'],
+  
+  '労災保険に特別加入していないと、現場に入れません。入場する日までに加入して、証明書の写しを出してください。':['You cannot enter the site without special enrollment in workers\' accident insurance. Enroll and submit a copy of the certificate before your first day.','Nếu chưa tham gia đặc biệt bảo hiểm tai nạn lao động thì không được vào công trường. Hãy tham gia và nộp bản sao giấy chứng nhận trước ngày vào.','Tanpa kepesertaan khusus asuransi kecelakaan kerja Anda tidak bisa masuk proyek. Daftar dan serahkan salinan sertifikat sebelum hari masuk.','未特别加入工伤保险则无法进入现场。请在进场日之前加入并提交证明复印件。'],
+  '入場する前に、必ず解決してください（{n}つ）':['You must solve these before you enter the site ({n})','Phải giải quyết trước khi vào công trường ({n})','Harus diselesaikan sebelum masuk proyek ({n})','进场前必须解决（{n}项）'],
+  
+  // --- 食い違い ---
+  '「{x}」も合わせて確かめてください。':['Please also check: {x}.','Hãy kiểm tra cả: {x}.','Periksa juga: {x}.','请同时确认“{x}”。'],
+  '確かめてください。':['Please check.','Hãy kiểm tra.','Mohon diperiksa.','请确认。'],
+  '入場年月日が、今日から1年以上はなれています（{x}）。':['The first day on site is more than a year from today ({x}).','Ngày vào công trường cách hôm nay hơn 1 năm ({x}).','Tanggal masuk proyek lebih dari 1 tahun dari hari ini ({x}).','进场日期与今天相差1年以上（{x}）。'],
+  '{a}歳なのに、経験年数が{y}年になっています。':['You are {a}, but experience is {y} years.','Bạn {a} tuổi nhưng số năm kinh nghiệm là {y}.','Umur Anda {a} tahun, tetapi pengalaman {y} tahun.','您{a}岁，但工作经验填了{y}年。'],
+  '{a}歳で経験{y}年だと、{b}歳から働いていたことになります。':['Age {a} with {y} years of experience means you started at age {b}.','{a} tuổi với {y} năm kinh nghiệm nghĩa là bắt đầu làm từ {b} tuổi.','Umur {a} dengan pengalaman {y} tahun berarti mulai bekerja umur {b}.','{a}岁有{y}年经验，等于从{b}岁开始工作。'],
+  '今の会社に入った年月が、生まれる前になっています。':['The date you joined your company is before you were born.','Thời điểm vào công ty trước khi bạn sinh ra.','Tanggal masuk perusahaan sebelum Anda lahir.','进入公司的年月早于出生日期。'],
+  '今の会社に入ったのが、{a}歳のときになっています。':['You joined your company at age {a}.','Bạn vào công ty lúc {a} tuổi.','Anda masuk perusahaan pada umur {a}.','进入公司时为{a}岁。'],
+  '今の会社に入って{a}年たつのに、経験年数が{y}年になっています。':['You joined your company {a} years ago, but experience is {y} years.','Bạn vào công ty đã {a} năm nhưng kinh nghiệm là {y} năm.','Anda sudah {a} tahun di perusahaan, tetapi pengalaman {y} tahun.','进入公司已{a}年，但工作经验填了{y}年。'],
+  '雇入れ時の教育（{x}）が、会社に入った年月（{z}）より前になっています。':['Training when hired ({x}) is before you joined your company ({z}).','Đào tạo khi tuyển ({x}) trước khi vào công ty ({z}).','Pelatihan saat diterima ({x}) sebelum masuk perusahaan ({z}).','入职教育（{x}）早于进入公司的年月（{z}）。'],
+  '送り出し教育（{x}）が、会社に入った年月（{z}）より前になっています。':['Pre-site training ({x}) is before you joined your company ({z}).','Đào tạo trước công trường ({x}) trước khi vào công ty ({z}).','Pelatihan sebelum proyek ({x}) sebelum masuk perusahaan ({z}).','进场前教育（{x}）早于进入公司的年月（{z}）。'],
+  '送り出し教育を受けた日が、入場年月日より後になっています。':['Pre-site training is after your first day on site.','Đào tạo trước công trường lại sau ngày vào công trường.','Pelatihan sebelum proyek setelah tanggal masuk proyek.','进场前教育日期晚于进场日期。'],
+  '「{x}」が、生まれる前になっています。':['"{x}" is before you were born.','"{x}" trước khi bạn sinh ra.','"{x}" sebelum Anda lahir.','“{x}”早于出生日期。'],
+  '「{x}」が、{a}歳のときになっています。':['"{x}" is when you were {a}.','"{x}" là lúc bạn {a} tuổi.','"{x}" saat Anda berumur {a}.','“{x}”时为{a}岁。'],
+  '本人と緊急連絡先の電話番号が同じです。':['Your phone and the emergency contact phone are the same.','Số điện thoại của bạn và người liên lạc khẩn cấp giống nhau.','Nomor Anda dan kontak darurat sama.','本人和紧急联系人的电话相同。'],
+  '本人と緊急連絡先の氏名が同じです。':['Your name and the emergency contact name are the same.','Tên bạn và người liên lạc khẩn cấp giống nhau.','Nama Anda dan kontak darurat sama.','本人和紧急联系人的姓名相同。'],
+  '1次ではないのに、所属会社と一次請負会社が同じ名前です。':['You are not at the 1st level, but both company names are the same.','Không phải cấp 1 nhưng tên hai công ty giống nhau.','Bukan tingkat 1, tetapi kedua nama perusahaan sama.','不是一级分包，但两个公司名称相同。'],
+  '職長が自分になっていますが、職長教育は「受けていない」になっています。':['You are listed as the foreman, but foreman training is "Not received".','Bạn là tổ trưởng nhưng đào tạo tổ trưởng là "Chưa học".','Anda tercatat sebagai mandor, tetapi pelatihan mandor "Belum".','工长是您本人，但工长教育为“未接受”。'],
+  
+  '資格外活動の許可が「ない」になっています。働けるかどうか、入場する前に会社に確かめてください。':['Permission for other activities is "No". Before you enter the site, check with your company whether you may work.','Giấy phép hoạt động ngoài tư cách là "Không". Trước khi vào công trường, hãy hỏi công ty xem bạn có được làm việc không.','Izin kegiatan di luar status "Tidak ada". Sebelum masuk proyek, tanyakan perusahaan apakah Anda boleh bekerja.','资格外活动许可为“没有”。进场前请向公司确认是否可以工作。'],
+  '在留カードは、いつも持ち歩く決まりです。入場の日に持ってきてください。':['You must always carry your residence card. Bring it on your first day.','Theo quy định phải luôn mang thẻ lưu trú. Hãy mang theo vào ngày vào công trường.','Kartu izin tinggal wajib selalu dibawa. Bawalah pada hari masuk proyek.','在留卡必须随身携带。进场当天请带来。'],
+  '入場の日には、直近の健康診断から{n}か月たっています。次の健康診断の予定を、会社に確かめてください。':['On your first day on site, it will be {n} months since your last health check. Ask your company when your next one is.','Đến ngày vào công trường, đã {n} tháng kể từ lần khám sức khỏe gần nhất. Hãy hỏi công ty về lịch khám tiếp theo.','Pada hari masuk proyek, sudah {n} bulan sejak pemeriksaan kesehatan terakhir. Tanyakan jadwal berikutnya ke perusahaan.','到进场日，距离最近一次体检已有{n}个月。请向公司确认下次体检时间。'],
+  
+  '日本語がほとんどわからず、言葉を助けてくれる人もいません。入場する前に、職長に伝えてください。':['You understand little Japanese and have no one to help. Tell your foreman before you enter the site.','Bạn hầu như không hiểu tiếng Nhật và không có người giúp. Hãy báo tổ trưởng trước khi vào công trường.','Anda hampir tidak paham bahasa Jepang dan tidak ada yang membantu. Beri tahu mandor sebelum masuk proyek.','您几乎不懂日语，也没有人帮忙。进场前请告诉工长。'],
+  '安全教育でわからないところが残っています。入場する前に、もう一度説明を受けてください。':['You did not understand some of the safety training. Ask for another explanation before you enter the site.','Còn chỗ chưa hiểu trong đào tạo an toàn. Hãy nhờ giải thích lại trước khi vào công trường.','Masih ada bagian pelatihan keselamatan yang belum dipahami. Minta penjelasan lagi sebelum masuk proyek.','安全教育还有不明白的地方。进场前请再听一次说明。'],
+  // --- 体調の線引きと熱中症 ---
+  '夏の見本を入れてみる':['Try the summer sample','Thử với dữ liệu mẫu mùa hè','Coba contoh musim panas','用夏季示例试一试'],
+  '医師からの仕事の制限':['Work limits from a doctor','Bác sĩ có hạn chế công việc không','Batasan kerja dari dokter','医生对工作的限制'],
+  '条件つきで働いてよい':['I may work with conditions','Được làm việc nhưng có điều kiện','Boleh bekerja dengan syarat','可以有条件地工作'],
+  '仕事を止められている':['I have been told not to work','Bác sĩ yêu cầu nghỉ làm','Dilarang bekerja oleh dokter','医生要求停止工作'],
+  '病気やけがのことで、仕事について医師に言われていることがあるか答えてください。':['Has a doctor told you anything about work because of an illness or injury?','Bác sĩ có dặn gì về công việc do bệnh hoặc chấn thương của bạn không?','Apakah dokter memberi pesan tentang pekerjaan karena penyakit atau cedera Anda?','请回答医生是否因疾病或受伤对您的工作提出过要求。'],
+  '医師に言われた条件':['Conditions from the doctor','Điều kiện bác sĩ đưa ra','Syarat dari dokter','医生提出的条件'],
+  '例：重い物を持たない、高い所に上がらない':['Example: 重い物を持たない (no heavy lifting), 高い所に上がらない (no work at height)','Ví dụ: 重い物を持たない (không mang vật nặng), 高い所に上がらない (không lên cao)','Contoh: 重い物を持たない (tidak mengangkat beban berat), 高い所に上がらない (tidak naik ke tempat tinggi)','例：重い物を持たない（不搬重物）、高い所に上がらない（不登高）'],
+  '熱中症の確認':['Heatstroke check','Kiểm tra về sốc nhiệt','Pemeriksaan sengatan panas','中暑确认'],
+  '最近1週間の、暑い所での作業':['Work in hot places in the last week','Làm việc ở nơi nóng trong 1 tuần gần đây','Bekerja di tempat panas dalam seminggu terakhir','最近一周在炎热场所的作业'],
+  '体が暑さに慣れているかを確かめる質問です。':['This checks whether your body is used to the heat.','Câu hỏi này để biết cơ thể bạn đã quen với nóng chưa.','Pertanyaan ini untuk mengetahui apakah tubuh Anda sudah terbiasa dengan panas.','此问题用于确认身体是否已适应炎热。'],
+  'ほとんど毎日していた':['Almost every day','Gần như mỗi ngày','Hampir setiap hari','几乎每天'],
+  '少しだけしていた':['Only a little','Chỉ một ít','Hanya sedikit','只有一点'],
+  'していない':['No','Không làm','Tidak','没有'],
+  '熱中症になったこと':['Have you had heatstroke?','Đã từng bị sốc nhiệt','Pernah terkena sengatan panas','是否中过暑'],
+  '熱中症のときの連絡先と手順':['Who to tell and what to do in case of heatstroke','Người liên hệ và cách xử lý khi bị sốc nhiệt','Siapa yang dihubungi dan apa yang dilakukan saat sengatan panas','中暑时的联系人和处理步骤'],
+  '具合が悪い人が出たとき、だれに知らせ、どこで体を冷やし、どの病院へ運ぶかの決まりです。':['These are the rules on who to tell, where to cool the person down, and which hospital to go to.','Là quy định về việc báo cho ai, làm mát ở đâu và đưa đến bệnh viện nào khi có người bị mệt.','Aturan tentang siapa yang diberi tahu, di mana mendinginkan tubuh, dan rumah sakit mana yang dituju.','即有人不适时通知谁、在哪里降温、送往哪家医院的规定。'],
+  '聞いた':['I have been told','Đã được nghe','Sudah diberi tahu','已听过说明'],
+  'まだ聞いていない':['Not yet','Chưa được nghe','Belum','还没有听过'],
+  '熱中症になりやすくなる病気':['Illnesses that raise the risk of heatstroke','Bệnh làm dễ bị sốc nhiệt','Penyakit yang membuat mudah terkena sengatan panas','容易引发中暑的疾病'],
+  '治療中のもの、健康診断で言われたものを全部選んでください。':['Choose all that you are being treated for or were told about at a health check.','Chọn tất cả bệnh đang điều trị hoặc được báo khi khám sức khỏe.','Pilih semua yang sedang diobati atau diberitahukan saat pemeriksaan kesehatan.','请选择所有正在治疗的或体检时被指出的疾病。'],
+  '糖尿病':['Diabetes','Tiểu đường','Diabetes','糖尿病'],'高血圧':['High blood pressure','Cao huyết áp','Tekanan darah tinggi','高血压'],'心臓の病気':['Heart disease','Bệnh tim','Penyakit jantung','心脏病'],'腎臓の病気':['Kidney disease','Bệnh thận','Penyakit ginjal','肾脏病'],
+  '精神・神経の病気':['Mental or nervous system illness','Bệnh tâm thần, thần kinh','Penyakit mental atau saraf','精神或神经疾病'],'広い範囲の皮膚の病気':['Skin disease over a large area','Bệnh da trên diện rộng','Penyakit kulit yang luas','大面积皮肤病'],
+  '作業の日の朝の体調報告':['Reporting how you feel each morning','Báo tình trạng sức khỏe mỗi sáng','Melaporkan kondisi badan setiap pagi','作业当天早上报告身体状况'],
+  '寝不足、朝食ぬき、前の日の飲みすぎ、熱、かぜ、下痢があるときは、作業を始める前に職長に伝えてください。':['Tell your foreman before work if you slept badly, skipped breakfast, drank too much the day before, or have a fever, a cold or diarrhea.','Hãy báo tổ trưởng trước khi làm nếu bạn thiếu ngủ, bỏ bữa sáng, uống nhiều rượu hôm trước, bị sốt, cảm hoặc tiêu chảy.','Beri tahu mandor sebelum bekerja jika kurang tidur, tidak sarapan, terlalu banyak minum alkohol kemarin, demam, flu, atau diare.','如果睡眠不足、没吃早饭、前一天饮酒过量、发烧、感冒或腹泻，请在开工前告诉工长。'],
+  '必ず伝えます':['I will tell my foreman','Tôi chắc chắn sẽ báo','Saya pasti akan memberi tahu','我一定会报告'],
+  'こんなときは、すぐに作業をやめて知らせてください':['Stop work and tell someone at once if you notice these','Khi có dấu hiệu này, hãy ngừng làm và báo ngay','Jika ada tanda ini, segera berhenti bekerja dan beri tahu orang lain','出现以下情况时，请立即停止作业并告诉他人'],
+  'めまい、頭痛、吐き気、足がつる、体がだるい、大量の汗。まわりの人の返事がおかしいときも同じです。':['Dizziness, headache, nausea, leg cramps, tiredness, heavy sweating. Do the same if a coworker answers strangely.','Chóng mặt, đau đầu, buồn nôn, chuột rút, mệt lả, ra nhiều mồ hôi. Khi người bên cạnh trả lời bất thường cũng vậy.','Pusing, sakit kepala, mual, kram kaki, lemas, banyak berkeringat. Begitu juga jika jawaban rekan kerja terasa aneh.','头晕、头痛、恶心、腿抽筋、乏力、大量出汗。旁边的人回答异常时也一样。'],
+  '涼しい所で体を冷やします。具合の悪い人を1人にしないでください。返事がおかしいときや、水が飲めないときは、119番に電話します。':['Cool the body in a cool place. Never leave the person alone. Call 119 if they answer strangely or cannot drink water.','Làm mát cơ thể ở nơi mát. Không để người bị mệt một mình. Gọi 119 nếu người đó trả lời bất thường hoặc không uống được nước.','Dinginkan tubuh di tempat sejuk. Jangan tinggalkan orang itu sendirian. Hubungi 119 jika jawabannya aneh atau tidak bisa minum air.','在阴凉处给身体降温。不要让不适的人独处。如果回答异常或无法喝水，请拨打119。'],
+  
+  '血圧が {h}／{l} で、高めです。高い所の作業や機械の運転をしてよいか、会社と職長に確かめてください。病院でも相談してください。':['Your blood pressure is {h}/{l}, which is high. Ask your company and foreman whether you may work at height or operate machines. See a doctor too.','Huyết áp của bạn là {h}/{l}, hơi cao. Hãy hỏi công ty và tổ trưởng xem bạn có được làm việc trên cao hoặc lái máy không. Hãy đi khám bác sĩ nữa.','Tekanan darah Anda {h}/{l}, tinggi. Tanyakan kepada perusahaan dan mandor apakah Anda boleh bekerja di tempat tinggi atau mengoperasikan mesin. Periksa juga ke dokter.','您的血压为{h}/{l}，偏高。请向公司和工长确认是否可以高处作业或操作机械。也请咨询医生。'],
+  '体調が悪いまま、作業を始めないでください。会社と職長に伝えて、良くなってから入場してください。':['Do not start work while you feel unwell. Tell your company and foreman, and enter the site after you recover.','Đừng bắt đầu làm khi đang không khỏe. Hãy báo công ty và tổ trưởng, khỏe lại rồi mới vào công trường.','Jangan mulai bekerja saat kurang sehat. Beri tahu perusahaan dan mandor, lalu masuk proyek setelah pulih.','身体不适时请不要开始作业。请告诉公司和工长，好转后再进场。'],
+  
+  '高い所の作業や機械の運転をする前に、めまいがあることを職長に伝えてください。':['Tell your foreman about your dizziness before you work at height or operate machines.','Hãy báo tổ trưởng về việc chóng mặt trước khi làm việc trên cao hoặc lái máy.','Beri tahu mandor tentang pusing Anda sebelum bekerja di tempat tinggi atau mengoperasikan mesin.','高处作业或操作机械之前，请告诉工长您会头晕。'],
+  '足元や合図が見えにくいと危険です。作業の前に、職長に伝えてください。':['It is dangerous if you cannot see the ground or signals well. Tell your foreman before work.','Nhìn không rõ dưới chân hoặc tín hiệu rất nguy hiểm. Hãy báo tổ trưởng trước khi làm.','Berbahaya jika pijakan atau isyarat sulit terlihat. Beri tahu mandor sebelum bekerja.','看不清脚下或信号会有危险。作业前请告诉工长。'],
+  '合図や車の音に気づきにくいと危険です。作業の前に、職長に伝えてください。':['It is dangerous if you cannot hear signals or vehicles well. Tell your foreman before work.','Khó nghe tín hiệu hoặc tiếng xe rất nguy hiểm. Hãy báo tổ trưởng trước khi làm.','Berbahaya jika isyarat atau suara kendaraan sulit terdengar. Beri tahu mandor sebelum bekerja.','听不清信号或车辆声音会有危险。作业前请告诉工长。'],
+  '医師に仕事を止められている間は、入場しないでください。働いてよいと医師に言われてから、会社と職長に伝えてください。':['Do not enter the site while a doctor has told you not to work. Once the doctor says you may work, tell your company and foreman.','Không vào công trường khi bác sĩ còn yêu cầu nghỉ làm. Khi bác sĩ cho phép làm việc, hãy báo công ty và tổ trưởng.','Jangan masuk proyek selama dokter melarang Anda bekerja. Setelah dokter mengizinkan, beri tahu perusahaan dan mandor.','医生要求停止工作期间，请不要进场。医生允许工作后，请告诉公司和工长。'],
+  '医師に言われた条件を、作業の前に会社と職長に伝えてください。':['Tell your company and foreman the doctor\'s conditions before work.','Hãy báo điều kiện của bác sĩ cho công ty và tổ trưởng trước khi làm.','Beri tahu perusahaan dan mandor tentang syarat dari dokter sebelum bekerja.','作业前，请把医生提出的条件告诉公司和工长。'],
+  '体が暑さに慣れていません。はじめの1週間ほどは、作業の時間を短めにし、休けいを多くとれるよう、職長に相談してください。':['Your body is not used to the heat. Ask your foreman for shorter work periods and more breaks for about the first week.','Cơ thể bạn chưa quen với nóng. Hãy trao đổi với tổ trưởng để làm ngắn hơn và nghỉ nhiều hơn trong khoảng 1 tuần đầu.','Tubuh Anda belum terbiasa dengan panas. Minta kepada mandor agar waktu kerja lebih pendek dan istirahat lebih banyak selama sekitar seminggu pertama.','您的身体还没有适应炎热。请与工长商量，在最初一周左右缩短作业时间，增加休息。'],
+  '前に熱中症になったことを、職長に伝えてください。':['Tell your foreman that you have had heatstroke before.','Hãy báo tổ trưởng rằng bạn từng bị sốc nhiệt.','Beri tahu mandor bahwa Anda pernah terkena sengatan panas.','请告诉工长您以前中过暑。'],
+  '暑い所で作業してよいか、医師に確かめて、会社と職長に伝えてください。':['Ask a doctor whether you may work in the heat, and tell your company and foreman.','Hãy hỏi bác sĩ xem bạn có được làm việc ở nơi nóng không, rồi báo công ty và tổ trưởng.','Tanyakan kepada dokter apakah Anda boleh bekerja di tempat panas, lalu beri tahu perusahaan dan mandor.','请向医生确认是否可以在炎热场所作业，并告诉公司和工长。'],
+  '「{x}」のことは、入場する前に、会社か職長に直接話してください。':['Before you enter the site, talk to your company or foreman in person about "{x}".','Trước khi vào công trường, hãy nói trực tiếp với công ty hoặc tổ trưởng về "{x}".','Sebelum masuk proyek, bicaralah langsung dengan perusahaan atau mandor tentang "{x}".','进场前，请就“{x}”当面告诉公司或工长。'],
+  '本日：{x}':['Today: {x}','Hôm nay: {x}','Hari ini: {x}','今天：{x}'],
+  '「{x}」を出したか、まだ答えていません。出ていないと、現場に入れません。':['You have not answered whether "{x}" was submitted. Without it you cannot enter the site.','Bạn chưa trả lời đã nộp "{x}" hay chưa. Nếu chưa nộp thì không được vào công trường.','Anda belum menjawab apakah "{x}" sudah diserahkan. Tanpa itu Anda tidak bisa masuk proyek.','您还没有回答是否已提交“{x}”。未提交将无法进入现场。'],
+  '作業を始める前に、熱中症のときの連絡先と手順を、職長に聞いてください。':['Before you start work, ask your foreman who to tell and what to do in case of heatstroke.','Trước khi bắt đầu làm, hãy hỏi tổ trưởng về người liên hệ và cách xử lý khi bị sốc nhiệt.','Sebelum mulai bekerja, tanyakan kepada mandor siapa yang dihubungi dan apa yang dilakukan saat sengatan panas.','开始作业前，请向工长询问中暑时的联系人和处理步骤。'],
+
+  // --- 「わからない」をなくしたあとの説明と知らせ ---
+  '会社がまとめて出した書類も「提出した」です。会社か職長に聞いて、出したと確かめられるまでは「まだ」を選んでください。':['Choose "Submitted" also if your company submitted it for you. Ask your company or foreman, and choose "Not yet" until you are sure.','Nếu công ty đã nộp thay, cũng chọn "Đã nộp". Hãy hỏi công ty hoặc tổ trưởng, khi chưa chắc chắn thì chọn "Chưa".','Jika perusahaan yang menyerahkan, pilih juga "Sudah". Tanyakan perusahaan atau mandor, dan pilih "Belum" sampai Anda yakin.','由公司统一提交的也请选“已提交”。请向公司或工长确认，确认之前请选“还没有”。'],
+  '雇用条件書を見るか、会社に聞いて選んでください。':['Check your employment conditions document or ask your company.','Hãy xem bản điều kiện tuyển dụng hoặc hỏi công ty.','Lihat dokumen syarat kerja atau tanyakan perusahaan.','请查看雇用条件书，或询问公司后选择。'],
+  '在留カードの裏を見てください。許可の内容が書いていなければ「ない」です。':['Look at the back of your residence card. If no permission is written there, choose "No".','Hãy xem mặt sau thẻ lưu trú. Nếu không ghi nội dung cho phép thì chọn "Không".','Lihat bagian belakang kartu izin tinggal. Jika tidak ada izin tertulis, pilih "Tidak ada".','请查看在留卡背面。如果没有写明许可内容，请选“没有”。'],
+  '元請から直接仕事を受けている会社が1次です。職長に聞いて選んでください。':['The 1st level is the company hired directly by the main contractor. Ask your foreman.','Cấp 1 là công ty nhận việc trực tiếp từ nhà thầu chính. Hãy hỏi tổ trưởng.','Tingkat 1 adalah perusahaan yang menerima kerja langsung dari kontraktor utama. Tanyakan mandor.','直接从总包承接工作的公司是一级。请询问工长后选择。'],
+  '特別加入の証明書を見て選んでください。証明書が見つからなければ「加入していない」を選び、入っている団体に確かめてください。':['Check your special enrollment certificate. If you cannot find it, choose "Not enrolled" and ask the group you joined.','Hãy xem giấy chứng nhận tham gia đặc biệt. Nếu không tìm thấy, chọn "Không tham gia" và hỏi lại đoàn thể của bạn.','Lihat sertifikat keikutsertaan khusus. Jika tidak ditemukan, pilih "Tidak ikut" dan tanyakan ke organisasi Anda.','请查看特别加入证明书。如果找不到，请选“未加入”，并向所加入的团体确认。'],
+  '今の会社に入ったときに受けた教育です。日にちは会社に聞いてください。':['Training you received when you joined your company. Ask your company for the date.','Đào tạo khi vào công ty hiện tại. Hãy hỏi công ty về ngày.','Pelatihan saat masuk perusahaan sekarang. Tanyakan tanggalnya ke perusahaan.','进入现公司时接受的教育。日期请询问公司。'],
+  '日にちは、健康診断の結果の紙を見るか、会社に聞いてください。':['Find the date on your health check results, or ask your company.','Hãy xem ngày trên giấy kết quả khám sức khỏe hoặc hỏi công ty.','Lihat tanggalnya di hasil pemeriksaan kesehatan, atau tanyakan perusahaan.','日期请查看体检结果，或询问公司。'],
+  'まだ測っていない':['Not measured yet','Chưa đo','Belum diukur','还没有测量'],
+  '入社したときの安全教育は、会社が必ず行うものです。入場する前に、会社に頼んで受けてください。':['Your company must give safety training when it hires you. Ask your company for it before you enter the site.','Công ty bắt buộc phải đào tạo an toàn khi tuyển dụng. Hãy đề nghị công ty đào tạo trước khi vào công trường.','Perusahaan wajib memberi pelatihan keselamatan saat menerima pekerja. Mintalah sebelum masuk proyek.','入职安全教育是公司必须进行的。进场前请要求公司安排并接受教育。'],
+  '送り出し教育を受けていないと、現場に入れません。入場する日までに、会社に頼んで受けてください。':['You cannot enter the site without pre-site training. Ask your company for it before your first day.','Nếu chưa được đào tạo trước khi vào công trường thì không được vào. Hãy đề nghị công ty đào tạo trước ngày vào.','Anda tidak bisa masuk proyek tanpa pelatihan sebelum masuk. Mintalah kepada perusahaan sebelum hari pertama.','没有接受进场前教育，将无法进入现场。请在进场日之前要求公司安排。'],
+  
+  '健康診断を受けていません。いつ受けられるか、入場する前に会社に確かめてください。':['You have not had a health check. Before you enter the site, ask your company when you can have one.','Bạn chưa khám sức khỏe. Trước khi vào công trường, hãy hỏi công ty khi nào được khám.','Anda belum menjalani pemeriksaan kesehatan. Sebelum masuk proyek, tanyakan perusahaan kapan bisa diperiksa.','您还没有接受体检。进场前请向公司确认何时可以体检。'],
+
+  // --- 解決するまで発行しない ---
+  '現場に入るために必要なことが残っています。赤いところを解決するまで、調査票は発行できません。':['Something you need for site entry is still missing. The form cannot be issued until you solve the red items.','Vẫn còn việc cần làm để được vào công trường. Chưa giải quyết phần màu đỏ thì không thể tạo phiếu.','Masih ada syarat masuk proyek yang belum selesai. Formulir tidak bisa dibuat sampai bagian merah diselesaikan.','还有进场所需的事项未完成。红色部分解决之前，无法生成调查表。'],
+  '解決するまで、入場できません。調査票も発行できません（{n}つ）':['You cannot enter the site, and the form cannot be issued, until you solve these ({n})','Chưa giải quyết thì không được vào công trường và không thể tạo phiếu ({n})','Anda tidak bisa masuk proyek dan formulir tidak bisa dibuat sampai ini diselesaikan ({n})','解决之前不能进场，也无法生成调查表（{n}项）'],
+  '入力した内容は{n}時間残ります。解決したら、続きから入力して直してください。':['Your answers stay on this phone for {n} hours. Once solved, continue and correct them.','Nội dung đã nhập được lưu {n} giờ. Khi giải quyết xong, hãy nhập tiếp và sửa lại.','Jawaban Anda tersimpan selama {n} jam. Setelah selesai, lanjutkan dan perbaiki.','填写内容会保留{n}小时。解决后，请继续填写并修改。'],
+  '全部入力すると、調査票を発行できます。':['Answer all of them to issue the form.','Nhập đủ tất cả thì mới tạo được phiếu.','Isi semuanya agar formulir bisa dibuat.','全部填写后才能生成调查表。'],
+  '赤いところを解決するまで、調査票は発行できません。':['The form cannot be issued until you solve the red items.','Chưa giải quyết phần màu đỏ thì không thể tạo phiếu.','Formulir tidak bisa dibuat sampai bagian merah diselesaikan.','红色部分解决之前，无法生成调查表。'],
+  'まだ入力していない質問があるので、調査票は発行できません。':['Some questions are not answered yet, so the form cannot be issued.','Còn câu hỏi chưa trả lời nên không thể tạo phiếu.','Masih ada pertanyaan yang belum dijawab, jadi formulir tidak bisa dibuat.','还有问题未填写，无法生成调查表。'],
+  '血圧・めまいについての医師の確認':['Doctor\'s advice on your blood pressure or dizziness','Ý kiến bác sĩ về huyết áp hoặc chóng mặt','Pendapat dokter tentang tekanan darah atau pusing','医生对血压或头晕的确认'],
+  '作業してよいと言われた':['The doctor said I may work','Bác sĩ nói được làm việc','Dokter mengizinkan bekerja','医生说可以作业'],
+  'まだ確認していない':['Not checked yet','Chưa hỏi bác sĩ','Belum ditanyakan','还没有确认'],
+  '在留期間の更新などの申請':['Application to extend or change your stay','Đơn xin gia hạn hoặc thay đổi lưu trú','Permohonan perpanjangan atau perubahan izin tinggal','在留期限延长或变更申请'],
+  '申請中':['Applied, waiting for the result','Đã nộp, đang chờ kết quả','Sudah diajukan, menunggu hasil','正在申请'],
+  '申請していない':['Not applied','Chưa nộp đơn','Belum mengajukan','没有申请'],
+  '在留期間が終わる前に、入管に申請したかを答えてください。':['Did you apply to the immigration office before your period of stay ended?','Bạn đã nộp đơn cho cục xuất nhập cảnh trước khi hết hạn lưu trú chưa?','Apakah Anda mengajukan ke imigrasi sebelum izin tinggal berakhir?','请回答是否在在留期限结束前向入管提出了申请。'],
+  '血圧が {h}／{l} で、とても高い数字です。5分ほど休んで、測り直してください。下がらなければ、病院で相談してください。医師に作業してよいと言われるまで、入場できません。強い頭痛や胸の痛みがあれば、すぐに病院へ行ってください。':['Your blood pressure is {h}/{l}, which is very high. Rest for about 5 minutes and measure again. If it does not go down, see a doctor. You cannot enter the site until a doctor says you may work. If you have a severe headache or chest pain, go to a hospital at once.','Huyết áp của bạn là {h}/{l}, rất cao. Hãy nghỉ khoảng 5 phút rồi đo lại. Nếu không giảm, hãy đi khám. Bạn không được vào công trường cho đến khi bác sĩ cho phép làm việc. Nếu đau đầu dữ dội hoặc đau ngực, hãy đến bệnh viện ngay.','Tekanan darah Anda {h}/{l}, sangat tinggi. Istirahat sekitar 5 menit lalu ukur lagi. Jika tidak turun, periksa ke dokter. Anda tidak bisa masuk proyek sampai dokter mengizinkan bekerja. Jika sakit kepala hebat atau nyeri dada, segera ke rumah sakit.','您的血压为{h}/{l}，非常高。请休息约5分钟后重新测量。如果没有下降，请就医。在医生允许作业之前，不能进场。如有剧烈头痛或胸痛，请立即去医院。'],
+  'めまいがよくあると、墜落や機械の事故につながります。病院で相談してください。医師に作業してよいと言われるまで、入場できません。':['Frequent dizziness can lead to falls and machine accidents. See a doctor. You cannot enter the site until a doctor says you may work.','Chóng mặt thường xuyên có thể gây ngã cao hoặc tai nạn máy. Hãy đi khám. Bạn không được vào công trường cho đến khi bác sĩ cho phép làm việc.','Sering pusing bisa menyebabkan jatuh atau kecelakaan mesin. Periksa ke dokter. Anda tidak bisa masuk proyek sampai dokter mengizinkan bekerja.','经常头晕可能导致坠落或机械事故。请就医。在医生允许作业之前，不能进场。'],
+  '医師に作業してよいと言われたことを、会社と職長に伝えてください。高い所の作業や機械の運転ができるかも、確かめてください。':['Tell your company and foreman that the doctor said you may work. Also check whether you may work at height or operate machines.','Hãy báo công ty và tổ trưởng rằng bác sĩ cho phép làm việc. Hãy hỏi cả việc có được làm trên cao hoặc lái máy không.','Beri tahu perusahaan dan mandor bahwa dokter mengizinkan Anda bekerja. Tanyakan juga apakah boleh bekerja di tempat tinggi atau mengoperasikan mesin.','请告诉公司和工长医生允许您作业。并确认是否可以高处作业或操作机械。'],
+  '在留期間が、入場年月日より前に終わっています。このままでは入場できません。すぐに会社に相談してください。':['Your period of stay ends before your first day on site. You cannot enter the site like this. Talk to your company at once.','Thời hạn lưu trú hết trước ngày vào công trường. Bạn không thể vào như vậy. Hãy trao đổi với công ty ngay.','Izin tinggal berakhir sebelum tanggal masuk proyek. Anda tidak bisa masuk dalam keadaan ini. Segera bicarakan dengan perusahaan.','在留期限早于进场日期。这样不能进场。请立即与公司商量。'],
+  '在留期間が終わってから2か月を過ぎています。新しい在留カードを受け取るまで、入場できません。':['More than 2 months will have passed since your period of stay ended. You cannot enter the site until you receive a new residence card.','Đã quá 2 tháng kể từ khi hết hạn lưu trú. Bạn không được vào công trường cho đến khi nhận thẻ lưu trú mới.','Sudah lebih dari 2 bulan sejak izin tinggal berakhir. Anda tidak bisa masuk proyek sampai menerima kartu izin tinggal baru.','在留期限结束后已超过2个月。在拿到新的在留卡之前，不能进场。'],
+  '申請中だとわかるもの（在留カードの裏など）を、会社と職長に見せてください。':['Show your company and foreman proof that you have applied, such as the back of your residence card.','Hãy cho công ty và tổ trưởng xem bằng chứng đang nộp đơn, ví dụ mặt sau thẻ lưu trú.','Tunjukkan bukti permohonan kepada perusahaan dan mandor, misalnya bagian belakang kartu izin tinggal.','请向公司和工长出示正在申请的证明，例如在留卡背面。'],
+  '入場する日までに血圧を測って、数字を入れてください。血圧計は、薬局や現場事務所にあることがあります。':['Measure your blood pressure before your first day and enter the numbers here. Some pharmacies and site offices have a monitor.','Hãy đo huyết áp trước ngày vào công trường rồi nhập số vào đây. Hiệu thuốc hoặc văn phòng công trường có thể có máy đo.','Ukur tekanan darah sebelum hari pertama, lalu isi angkanya di sini. Apotek atau kantor proyek mungkin punya alat ukur.','请在进场日之前测量血压，并在此填写数值。药店或现场办公室可能有血压计。'],
+
+  // --- 別紙 ---
+  '別紙：報告・確認書':['Second sheet: reports and checks','Tờ kèm theo: báo cáo và kiểm tra','Lembar tambahan: laporan dan pemeriksaan','附页：报告与确认书'],
+  'だれがだれに報告し、だれが何を確かめるかを書いた、日本語の紙です。職長に渡してください。':['A sheet in Japanese that says who reports to whom and who checks what. Give it to your foreman.','Tờ giấy bằng tiếng Nhật ghi ai báo cáo cho ai, ai kiểm tra gì. Hãy đưa cho tổ trưởng.','Lembar berbahasa Jepang tentang siapa melapor kepada siapa dan siapa memeriksa apa. Berikan kepada mandor.','这是一张日文纸，写明谁向谁报告、谁确认什么。请交给工长。'],
+  '上の「同意します」にチェックを入れると、別紙を作れます。':['Check "I agree" above to make the second sheet.','Đánh dấu "Tôi đồng ý" ở trên để tạo tờ kèm theo.','Centang "Saya setuju" di atas untuk membuat lembar tambahan.','勾选上面的“我同意”后即可生成附页。'],
+  '別紙を作る':['Make the second sheet','Tạo tờ kèm theo','Buat lembar tambahan','生成附页'],
+  '別紙をPDFで保存する':['Save the second sheet as PDF','Lưu tờ kèm theo dạng PDF','Simpan lembar tambahan sebagai PDF','将附页保存为PDF'],
+  '別紙を印刷する':['Print the second sheet','In tờ kèm theo','Cetak lembar tambahan','打印附页'],
+  'できあがった別紙':['Finished second sheet','Tờ kèm theo đã tạo','Lembar tambahan yang sudah jadi','生成的附页'],
+};
+
+{
+const C=CONFIG,$=i=>document.getElementById(i),main=$('main');
+const SCREENS=[['start','はじめに'],['me','本人のこと'],['visa','在留資格'],['lang','言葉と安全教育'],['contact','連絡先'],['emergency','緊急連絡先'],['work','仕事のこと'],['edu','働き方と教育'],['quals','資格'],['health','健康状態'],['past','病気とけが'],['heat','熱中症の確認'],['docs','事前に出す書類'],['confirm','確認と同意'],['done','できあがり']];
+const LAST=SCREENS.length-1;
+const WI=['en','vi','id','zh'],LOC={en:'en-GB',vi:'vi-VN',id:'id-ID',zh:'zh-CN'};
+let lang=(navigator.languages||[]).map(l=>/^(fil|tl)/.test(l)?'en':l.slice(0,2)).find(l=>LANGS[l])||'ja';if(!C.langs.includes(lang))lang=C.langs[0];
+// 訳す。{n} などには v の値を入れる
+const t=(ja,v={})=>(lang==='ja'?ja:WORDS[ja]?.[WI.indexOf(lang)]||ja).replace(/\{(\w+)\}/g,(m,k)=>v[k]??m).replace(/(\d) (?=(t|m|tấn)([\s,;)]|$))/g,'$1\u00a0');
+const UNK='__unknown__',framed=(()=>{try{return self!==top}catch{return true}})();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+let S={},step=0,agree={},demo=false,edited=0,saved=null,tried=false,fixing=false,url='',dl=null,storeOK=true;
+const used=C.fields.filter(f=>f.show);
+const byId=i=>used.find(f=>f.id===i);
+const picked=(k,v)=>S[k]?.list?S[k].list.some(x=>v.includes(x)):v.includes(S[k]);
+const over=(v,lim)=>!!lim?.length&&/^\d+\/\d+$/.test(v||'')&&v.split('/').some((x,i)=>+x>=lim[i]);
+const ASK={highRisk:()=>over(S.bp,C.bpStop)||S.dizzy==='よくある',expired:()=>/^\d{4}-/.test(S.visaEnd||'')&&/^\d{4}-/.test(S.entry||'')&&byId('visaEnd')&&active(byId('visaEnd'))&&S.visaEnd<S.entry};
+const active=f=>(!f.ask||ASK[f.ask]())&&(!f.heat||C.heatMonths.includes(+(S.entry||'').slice(5,7)))&&(!f.when||Object.entries(f.when).every(([k,v])=>byId(k)&&active(byId(k))&&picked(k,v)))
+  &&(!f.has||!!(S[f.has]?.list?.length||S[f.has]?.other?.trim()))
+  &&(!f.age||/^\d{4}-\d\d-\d\d$/.test(S.birth)&&age(S.birth)>=f.age[0]&&age(S.birth)<f.age[1]);
+const foreigner=()=>lang!=='ja'||S.foreign==='日本以外';
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const jp=v=>{const[y,m,d]=v.split('-').map(Number);return`${y}年${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
+const fmt=v=>{if(lang==='ja')return jp(v);const[y,m,d]=v.split('-').map(Number);return new Intl.DateTimeFormat(LOC[lang],{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date(y,m-1,d))};
+const fmtYm=v=>{const[y,m]=v.split('-').map(Number);return lang==='ja'?`${y}年${m}月`:new Intl.DateTimeFormat(LOC[lang],{year:'numeric',month:'long'}).format(new Date(y,m-1,1))};
+const realDate=v=>{const[y,m,d]=v.split('-').map(Number),t=new Date(y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d};
+const age=b=>{const on=S.entry||ymd(new Date());return +on.slice(0,4)-+b.slice(0,4)-(on.slice(5)<b.slice(5)?1:0)};
+const PARTS={ym:'-',bp:'/'};   // 欄が分かれる質問の区切り
+const empty=(f,v=S[f.id])=>f.type==='quals'?!(v&&(v.none||v.list?.length||v.other?.trim())):PARTS[f.type]?!v||v===PARTS[f.type]||v!==UNK&&v.split(PARTS[f.type][0]).some(x=>!x.trim()):!String(v??'').trim();
+
+// '' = 問題なし、'miss' = 未入力、それ以外 = 直す理由
+function check(f){
+  if(!active(f))return'';
+  const v=S[f.id];
+  if(PARTS[f.type]&&v&&empty(f)&&v!==PARTS[f.type])return{ym:'年と月を両方選んでください',bp:'最高と最低を両方入力してください'}[f.type];
+  if(empty(f))return f.required?'miss':'';
+  if(f.type==='tel'){const n=v.replace(/\D/g,'');if(!(/^0\d{9,10}$/.test(n)&&!/[^\d\-() ]/.test(v))&&!(f.intl&&/^\+[\d\-() ]+$/.test(v)&&n.length>8&&n.length<16))return'電話番号の数字を確かめてください（10けたか11けた）'}
+  if(f.type==='kana'){if(foreigner()){if(!/^[\p{Script=Latin}\p{M}ぁ-ゖァ-ヺー・.,'’\-\s　]+$/u.test(v))return'カタカナか、ローマ字で入力してください'}else if(!/^[ぁ-ゖー・\s　]+$/.test(v))return'ひらがなで入力してください'}
+  if(f.type==='number'&&(!/^\d+$/.test(v)||+v>(f.maxNum??999)))return'数字を確かめてください';
+  if(f.type==='ym'&&v>ymd(new Date()).slice(0,7))return'今月より後になっています';
+  if(f.type==='bp'&&v!==UNK){const[h,l]=v.split('/').map(Number);if(!/^\d+\/\d+$/.test(v)||h<50||h>300||l<20||l>=h)return'血圧の数字を確かめてください（最高は最低より大きい数字）'}
+  if(f.type==='birth'){if(!/^\d{4}-\d\d-\d\d$/.test(v)||!realDate(v))return'この日付はありません';if(v>ymd(new Date()))return'日付を確かめてください'}
+  if(f.type==='calendar'&&v!==UNK){if(!/^\d{4}-\d\d-\d\d$/.test(v)||v<'1950')return'日付を確かめてください';if(f.past&&v>ymd(new Date()))return'今日より後の日付になっています'}
+  return'';
+}
+const msg=c=>t(c==='miss'?'まだ入力されていません':c);
+// 答えを文にする。紙は日本語、画面（ui）は選んだ言語
+function text(f,ui){
+  const v=S[f.id],tr=ui?t:x=>x;
+  if(empty(f))return'';
+  if(v===UNK)return tr(f.unknown);
+  if(f.type==='calendar')return ui?fmt(v):jp(v);
+  if(f.type==='birth')return!realDate(v)?'':ui&&lang!=='ja'?`${fmt(v)} (${t('{n}歳',{n:age(v)})})`:`${jp(v).replace(/（.*/,'')}（${age(v)}歳）`;
+  if(f.type==='ym')return ui?fmtYm(v):v.replace(/(\d+)-0?(\d+)/,'$1年$2月');
+  if(f.type==='bp'){const[h,l]=v.split('/');return`${tr('最高')} ${h} ／ ${tr('最低')} ${l}`}
+  if(f.type==='number')return v+(f.unit?(ui&&lang!=='ja'?' ':'')+tr(f.unit):'');
+  if(f.type==='choice')return tr(v);
+  if(f.type==='quals'){
+    if(v.none)return tr(v.none);
+    const o=v.other?.trim(),sep=ui&&lang!=='ja'?'; ':'、';
+    return [...Object.entries(f.groups).map(([g,l])=>{const on=l.filter(x=>v.list?.includes(x)).map(x=>tr(x)).join(sep);return on&&(g?`【${tr(g)}】${on}`:on)}),o&&(f.groups['']?o:`【${tr('その他')}】${o}`)].filter(Boolean).join(f.groups['']?sep:'\n');
+  }
+  return String(v).trim();
+}
+
+// ---- 答えどうしの食い違い（知らせるだけで、先へは進める） ----
+function odds(){
+  if(!C.crossCheck)return[];
+  const out=[],today=ymd(new Date()),same=(a,b)=>a.replace(/[\s　()\-]/g,'')===b.replace(/[\s　()\-]/g,'');
+  // ids が全部正しく入力されているときだけ比べる。test が文を返したら食い違い
+  const rule=(ids,test,note)=>{   // note=true は、食い違いではなくお知らせ
+    const fs=ids.map(byId);
+    if(fs.some(f=>!f||!active(f)||empty(f)||check(f)||S[f.id]===UNK))return;
+    const m=test(...ids.map(i=>S[i]));if(m)out.push({fs,m,note});
+  };
+  const years=(from,to)=>+to.slice(0,4)-+from.slice(0,4)-(to.slice(5)<from.slice(5)?1:0);   // from から to までの満の年数
+  const on=byId('entry')&&S.entry||today,min=C.minWorkAge;
+  rule(['entry'],e=>Math.abs(new Date(e)-new Date(today))>366*864e5&&t('入場年月日が、今日から1年以上はなれています（{x}）。',{x:fmt(e)}));
+  rule(['birth','years'],(b,y)=>{const a=years(b,on);return a-y<min&&(+y>a?t('{a}歳なのに、経験年数が{y}年になっています。',{a,y:+y}):t('{a}歳で経験{y}年だと、{b}歳から働いていたことになります。',{a,y:+y,b:a-y}))});
+  rule(['birth','joined'],(b,j)=>{const a=years(b.slice(0,7),j);return a<min&&(j<b.slice(0,7)?t('今の会社に入った年月が、生まれる前になっています。'):t('今の会社に入ったのが、{a}歳のときになっています。',{a}))});
+  rule(['years','joined'],(y,j)=>{const a=years(j,on.slice(0,7)),bad=out.some(o=>o.fs.some(f=>f.id==='joined'));return !bad&&a>+y+1&&t('今の会社に入って{a}年たつのに、経験年数が{y}年になっています。',{a,y:+y})});
+  rule(['joined','hire'],(j,h)=>h.slice(0,7)<j&&t('雇入れ時の教育（{x}）が、会社に入った年月（{z}）より前になっています。',{x:fmtYm(h),z:fmtYm(j)}));
+  rule(['joined','send'],(j,d)=>d.slice(0,7)<j&&t('送り出し教育（{x}）が、会社に入った年月（{z}）より前になっています。',{x:fmtYm(d),z:fmtYm(j)}));
+  rule(['entry','send'],(e,d)=>d>e&&t('送り出し教育を受けた日が、入場年月日より後になっています。'));
+  for(const i of['hire','send','check'])rule(['birth',i],(b,d)=>{const a=years(b,d),x=t(byId(i).label);return a<min&&(i!=='hire'||!S.joined)&&(d<b?t('「{x}」が、生まれる前になっています。',{x}):t('「{x}」が、{a}歳のときになっています。',{x,a}))});
+  rule(['tel','etel'],(a,b)=>same(a,b)&&t('本人と緊急連絡先の電話番号が同じです。'));
+  rule(['name','ename'],(a,b)=>same(a,b)&&t('本人と緊急連絡先の氏名が同じです。'));
+  rule(['firm','prime'],(a,b)=>same(a,b)&&t('1次ではないのに、所属会社と一次請負会社が同じ名前です。'));
+  rule(['name','boss','foreman'],(a,b,c)=>same(a,b)&&c==='受けていない'&&t('職長が自分になっていますが、職長教育は「受けていない」になっています。'));
+  // stop は、解決しないと現場に入れないこと。ja は紙に出す文
+  const stop=(ids,test,ja)=>{const n=out.length;rule(ids,test,true);if(out.length>n)Object.assign(out[n],{stop:true,ja})};
+  const mind=(ids,test,ja)=>{const n=out.length;rule(ids,test,true);if(out.length>n)out[n].mind=ja};
+  for(const f of used.filter(f=>f.doc)){const x=t(f.label);
+    stop([f.id],v=>v==='まだ'?t('「{x}」が出ていないと、現場に入れません。入場する日までに、会社か職長に確かめて提出してください。',{x}):'',`${f.label}（未提出）`)}
+  // 日付や数字のかわりに「まだ」「受けていない」を選んだとき
+  const none=(id,m,o)=>{const f=byId(id);if(f&&active(f)&&S[id]===UNK)out.push({fs:[f],note:true,m,...o})};
+  none('hire',t('入社したときの安全教育は、会社が必ず行うものです。入場する前に、会社に頼んで受けてください。'),{stop:true,ja:'雇入れ時の安全教育を受けていない'});
+  none('send',t('送り出し教育を受けていないと、現場に入れません。入場する日までに、会社に頼んで受けてください。'),{stop:true,ja:'送り出し教育を受けていない'});
+  none('bp',t('入場する日までに血圧を測って、数字を入れてください。血圧計は、薬局や現場事務所にあることがあります。'),{stop:true,ja:'血圧をまだ測っていない'});
+  stop(['rosai'],v=>v==='加入していない'&&t('労災保険に特別加入していないと、現場に入れません。入場する日までに加入して、証明書の写しを出してください。'),'労災保険の特別加入をしていない');
+  const months=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(b.slice(5,7)-a.slice(5,7))-(b.slice(8)<a.slice(8)?1:0);
+  if(C.checkupMonths&&!out.some(o=>o.fs[0].id==='entry'&&o.fs.length===1)){   // 入場日の年ちがいのときは、重ねて出さない
+    none('check',t('健康診断を受けていません。いつ受けられるか、入場する前に会社に確かめてください。'),{mind:'健康診断を受けていない'});
+    const was=out.length;rule(['check'],d=>{const n=months(d,on);return n>C.checkupMonths||n===C.checkupMonths&&d.slice(8)!==on.slice(8)?t('入場の日には、直近の健康診断から{n}か月たっています。次の健康診断の予定を、会社に確かめてください。',{n}):''},true);if(out.length>was)out[was].mind=`健康診断から${months(S.check,on)}か月`;
+  }
+  // 期間が終わる前に更新などを申請していれば、結果が出るまで、長くて2か月は今の資格で働ける（特例期間）
+  const grace=d=>{const[y,m,a]=d.split('-').map(Number);return ymd(new Date(y,m+1,Math.min(a,new Date(y,m+2,0).getDate())))},pending=S.renew==='申請中'&&S.visaEnd&&S.entry<=grace(S.visaEnd);
+  stop(['entry','visaEnd'],(e,d)=>d<e&&!pending&&(S.renew==='申請中'?t('在留期間が終わってから2か月を過ぎています。新しい在留カードを受け取るまで、入場できません。'):t('在留期間が、入場年月日より前に終わっています。このままでは入場できません。すぐに会社に相談してください。')),'在留期間が入場年月日より前に終わる');
+  mind(['entry','visaEnd'],(e,d)=>d<e&&pending&&t('申請中だとわかるもの（在留カードの裏など）を、会社と職長に見せてください。'),'在留期間の更新などを申請中');
+  stop(['permit'],p=>p==='ない'&&t('資格外活動の許可が「ない」になっています。働けるかどうか、入場する前に会社に確かめてください。'),'資格外活動の許可がない');
+  // 体調。法律に「この数字なら禁止」という線はないので、赤は「医師や会社に確かめるまで始めない」、黄色は「作業の内容を考える」。mind は紙に出す文
+  const cleared=S.clear==='作業してよいと言われた',bpv=v=>{const[h,l]=v.split('/');return{h:+h,l:+l}};
+  stop(['bp'],v=>over(v,C.bpStop)&&!cleared&&t('血圧が {h}／{l} で、とても高い数字です。5分ほど休んで、測り直してください。下がらなければ、病院で相談してください。医師に作業してよいと言われるまで、入場できません。強い頭痛や胸の痛みがあれば、すぐに病院へ行ってください。',bpv(v)),`血圧がとても高い（${S.bp}）`);
+  mind(['bp','clear'],v=>over(v,C.bpStop)&&cleared&&t('医師に作業してよいと言われたことを、会社と職長に伝えてください。高い所の作業や機械の運転ができるかも、確かめてください。'),`血圧がとても高い（${S.bp}、医師は作業してよいと判断と本人が回答）`);
+  mind(['bp'],v=>!over(v,C.bpStop)&&over(v,C.bpWatch)&&t('血圧が {h}／{l} で、高めです。高い所の作業や機械の運転をしてよいか、会社と職長に確かめてください。病院でも相談してください。',bpv(v)),`血圧が高め（${S.bp}）`);
+  stop(['cond'],v=>v==='悪い'&&t('体調が悪いまま、作業を始めないでください。会社と職長に伝えて、良くなってから入場してください。'),'体調が悪い');
+  stop(['dizzy'],v=>v==='よくある'&&!cleared&&t('めまいがよくあると、墜落や機械の事故につながります。病院で相談してください。医師に作業してよいと言われるまで、入場できません。'),'めまいがよくある');
+  mind(['dizzy','clear'],v=>v==='よくある'&&cleared&&t('医師に作業してよいと言われたことを、会社と職長に伝えてください。高い所の作業や機械の運転ができるかも、確かめてください。'),'めまいがよくある（医師は作業してよいと判断と本人が回答）');
+  mind(['dizzy'],v=>v==='ときどきある'&&t('高い所の作業や機械の運転をする前に、めまいがあることを職長に伝えてください。'),'めまいがときどきある');
+  mind(['eye'],v=>v==='見えにくい'&&t('足元や合図が見えにくいと危険です。作業の前に、職長に伝えてください。'),'見えにくい');
+  mind(['ear'],v=>v==='聞こえにくい'&&t('合図や車の音に気づきにくいと危険です。作業の前に、職長に伝えてください。'),'聞こえにくい');
+  stop(['doctor'],v=>v==='仕事を止められている'&&t('医師に仕事を止められている間は、入場しないでください。働いてよいと医師に言われてから、会社と職長に伝えてください。'),'医師に仕事を止められている');
+  mind(['doctor'],v=>v==='条件つきで働いてよい'&&t('医師に言われた条件を、作業の前に会社と職長に伝えてください。'),'医師の条件つき');
+  for(const f of used)if(f.options?.includes(TALK)||[f.none].flat().includes(TALK)){const n=out.length;
+    rule([f.id],v=>(v===TALK||v.none===TALK)&&t('「{x}」のことは、入場する前に、会社か職長に直接話してください。',{x:t(f.label)}),true);if(out.length>n)out[n].talk=f.label}
+  // 熱中症
+  mind(['hotWork'],v=>v!=='ほとんど毎日していた'&&t('体が暑さに慣れていません。はじめの1週間ほどは、作業の時間を短めにし、休けいを多くとれるよう、職長に相談してください。'),'暑さに慣れていない');
+  mind(['heatPast'],v=>v==='ある'&&t('前に熱中症になったことを、職長に伝えてください。'),'熱中症になったことがある');
+  mind(['heatRisk'],v=>v.list?.length&&t('暑い所で作業してよいか、医師に確かめて、会社と職長に伝えてください。'),'熱中症になりやすくなる病気がある');
+  mind(['heatRule'],v=>v==='まだ聞いていない'&&t('作業を始める前に、熱中症のときの連絡先と手順を、職長に聞いてください。'),'熱中症の手順をまだ聞いていない');
+  mind(['card'],c=>c==='持ち歩いていない'&&t('在留カードは、いつも持ち歩く決まりです。入場の日に持ってきてください。'),'在留カードを持ち歩いていない');
+  mind(['speak','helper'],(a,b)=>a==='ほとんどわからない'&&b==='いない'&&t('日本語がほとんどわからず、言葉を助けてくれる人もいません。入場する前に、職長に伝えてください。'),'日本語がほとんどわからず、助ける人がいない');
+  mind(['understood'],u=>u==='わからないところがあった'&&t('安全教育でわからないところが残っています。入場する前に、もう一度説明を受けてください。'),'安全教育にわからないところがある');
+  return out;
+}
+// まだ答えていない書類。確認の画面と別紙では、出ていない書類と同じ扱いにする
+const blankDocs=()=>used.filter(f=>f.doc&&active(f)&&!S[f.id]).map(f=>({fs:[f],stop:true,note:true,ja:`${f.label}（未入力）`,m:t('「{x}」を出したか、まだ答えていません。出ていないと、現場に入れません。',{x:t(f.label)})}));
+// この画面にある質問のうち、食い違いに関わる最後の質問の下に出す
+function showOdds(){
+  const h=here(),by={};for(const o of odds()){const f=h.filter(f=>o.fs.includes(f)).pop();if(f)(by[f.id]||=[]).push(o)}
+  for(const f of h){const p=$(`f-${f.id}-w`);if(!p)continue;const l=by[f.id]||[];p.hidden=!l.length;p.classList.toggle('stop',l.some(o=>o.stop));
+    p.innerHTML=l.map(o=>{const rest=o.fs.filter(x=>x!==f).map(x=>t(x.label)).join(lang==='ja'?'」「':', ');return esc(o.m+(o.note?'':(lang==='ja'?'':' ')+(rest?t('「{x}」も合わせて確かめてください。',{x:rest}):t('確かめてください。'))))}).join('<br>')}
+  return Object.values(by).flat().length;
+}
+
+// ---- 途中保存（このスマホの中だけ） ----
+function wipeStore(){try{localStorage.removeItem(C.storageKey)}catch{}}
+function save(){edited=Date.now();try{localStorage.setItem(C.storageKey,JSON.stringify({t:edited,lang,S,step:Math.min(step,LAST-1),demo}))}catch{storeOK=false}}
+function load(){try{C.oldKeys?.forEach(k=>localStorage.removeItem(k));const d=JSON.parse(localStorage.getItem(C.storageKey)||'null');if(!d)return null;if(!(Date.now()-d.t<C.keepHours*36e5)){wipeStore();return null}for(const f of used)if(!f.unknown&&d.S[f.id]===UNK||f.type==='choice'&&d.S[f.id]&&!f.options.includes(d.S[f.id])||f.type==='quals'&&d.S[f.id]?.none&&![f.none].flat().includes(d.S[f.id].none))delete d.S[f.id];for(const f of used)if(f.type==='birth'&&!/^\d{4}-\d\d-\d\d$/.test(d.S[f.id]))delete d.S[f.id];if(C.langs.includes(d.lang))lang=d.lang;return d}catch{wipeStore();return null}}
+function reset(){S={};agree={};demo=false;edited=0;saved=null;step=0;tried=fixing=false;if(url)URL.revokeObjectURL(url);url='';$('print').innerHTML='';sheetUrls.forEach(u=>URL.revokeObjectURL(u));sheetUrls=[];wipeStore()}
+const expire=()=>{if(edited&&Date.now()-edited>=C.keepHours*36e5){reset();draw()}};
+setInterval(expire,60000);document.addEventListener('visibilitychange',expire);
+
+// ---- カレンダー ----
+const calText=v=>`<span>${v&&v!==UNK?fmt(v):t('日付を選ぶ')}</span><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 6h22v19H3zM3 12h22M9 2v7M19 2v7" fill="none" stroke="#16181a" stroke-width="2.5"/></svg>`;
+const era=y=>y>2019?`令和${y-2018}`:y===2019?'平成31・令和元':y>1989?`平成${y-1988}`:y===1989?'昭和64・平成元':`昭和${y-1925}`;
+const yearText=y=>lang==='ja'?`${y}年（${era(y)}年）`:y;
+const yearRange=f=>{const n=new Date().getFullYear();return f.type==='birth'?[n-90,n-15]:f.past?[n-60,n]:[n-1,n+(f.ahead||2)]};
+// y・m（0〜11）が null のときは、年と月を選ぶまで日にちを出さない
+function calendar(id,y,m){
+  const f=byId(id),[lo,hi]=yearRange(f),today=ymd(new Date()),last=f.past||f.type==='birth'?today:'9999',ready=y!=null&&m!=null;
+  if(ready){const d=new Date(y,m,1);y=d.getFullYear();m=d.getMonth()}
+  const box=$(`f-${id}-cal`),ym=(a,b)=>`${a}-${String(b+1).padStart(2,'0')}`;box.dataset.y=y??'';box.dataset.m=m??'';box.hidden=false;$('f-'+id).setAttribute('aria-expanded',true);
+  const ys=Array.from({length:hi-lo+1},(_,i)=>f.past||f.type==='birth'?hi-i:lo+i);if(y!=null&&!ys.includes(y))ys.unshift(y);
+  const sel=(k,name,arr,v)=>`<select data-cal="${k}" aria-label="${t(name)}">${v==null?`<option value="">${t(name)}</option>`:''}${arr.map(([x,l])=>`<option value="${x}" ${x===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const mv=(d,sign,name,off)=>`<button type="button" data-mv="${d}" aria-label="${t(name)}" ${off?'disabled':''}>${sign}</button>`;
+  box.innerHTML=`<div class="caly">${sel('y','年を選ぶ',ys.map(x=>[x,yearText(x)]),y)}</div><div class="calh">${mv(-1,'◀','前の月',!ready||y<=lo&&m===0)}${sel('m','月',Array.from({length:12},(_,i)=>[i,lang==='ja'?`${i+1}月`:new Intl.DateTimeFormat(LOC[lang],{month:'long'}).format(new Date(2023,i,1))]),m)}${mv(1,'▶','次の月',!ready||y>=hi&&m===11||ym(y,m)>=last.slice(0,7))}</div>`+
+  (!ready?`<p class="help" style="margin:12px 4px 4px">${t('年と月を選ぶと、日にちが出ます。')}</p>`:`<div class="days">${(lang==='ja'?[...'日月火水木金土']:Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(LOC[lang],{weekday:'short'}).format(new Date(2023,0,1+i)))).map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(new Date(y,m,1).getDay())}${Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{const v=ymd(new Date(y,m,i+1));return`<button type="button" data-day="${v}" aria-label="${fmt(v)}" aria-pressed="${S[id]===v}" ${v>last?'disabled':''} ${v===today?'class="today" aria-current="date"':''}>${i+1}</button>`}).join('')}</div>`);
+}
+function closeCal(id){$(`f-${id}-cal`).hidden=true;$('f-'+id).setAttribute('aria-expanded',false)}
+function calClick(b){
+  const id=b.closest('.q').id.slice(2),f=byId(id),box=$(`f-${id}-cal`);
+  if('today'in b.dataset||b.dataset.day){S[id]=b.dataset.day||ymd(new Date());$('f-'+id).innerHTML=calText(S[id]);closeCal(id);$('f-'+id).focus();agree={};save();recheck();showOdds()}
+  else if(b.dataset.mv){const mv=b.dataset.mv;calendar(id,+box.dataset.y,+box.dataset.m+ +mv);const n=box.querySelector(`[data-mv="${mv}"]`);(n.disabled?box.querySelector('[data-cal=m]'):n).focus()}
+  else if(!box.hidden)closeCal(id);
+  else{const v=S[id]||f.openAt&&S[f.openAt];
+    if(/^\d{4}-\d\d/.test(v))calendar(id,+v.slice(0,4),v.slice(5,7)-1);else if(f.type==='birth')calendar(id,null,null);else{const n=new Date();calendar(id,n.getFullYear(),n.getMonth())}
+    box.scrollIntoView({block:'nearest'})}
+}
+function calSelect(el){
+  const id=el.closest('.q').id.slice(2),box=$(`f-${id}-cal`),k=el.dataset.cal,g=i=>{const v=box.querySelector(`[data-cal=${i}]`).value;return v===''?null:+v};
+  calendar(id,g('y'),g('m'));box.querySelector(`[data-cal=${k}]`).focus({preventScroll:true});box.scrollIntoView({block:'nearest'});
+}
+
+// ---- 入力欄 ----
+function field(f){
+  const v=S[f.id],id='f-'+f.id,help=f.help||foreigner()&&f.helpForeign,h=help?`<p class="help" id="${id}-h">${esc(t(help))}</p>`:'',lab=esc(t(f.label))+(f.doc&&lang!=='ja'?`<small lang="ja">${esc(f.label)}</small>`:'')+(f.required?'':`<span class="tag">${t('任意')}</span>`),
+    a=`data-f="${f.id}" aria-describedby="${help?id+'-h ':''}${id}-e" autocomplete="off"`;
+  let b='',set=false;
+  const opt=(type,val,txt,on,extra='')=>`<label class="opt"><input type="${type}" name="${id}" value="${esc(val)}" ${on?'checked':''} data-f="${f.id}" ${extra}><span>${esc(t(txt))}${f.showJa&&lang!=='ja'&&t(txt)!==txt?`<small lang="ja">${esc(txt)}</small>`:''}</span></label>`;
+  if(f.type==='area')b=`<textarea id="${id}" ${a} maxlength="${f.max||100}">${esc(v)}</textarea>`;
+  else if(f.type==='choice'){set=true;b=f.options.map(o=>opt('radio',o,o,v===o)).join('');if(f.doc)b=`<div class="trio">${b}</div>`}
+  else if(f.type==='calendar'||f.type==='birth'){set=true;b=`${f.today?`<button type="button" class="btn today" data-today>${t('本日：{x}',{x:fmt(ymd(new Date()))})}</button>`:''}<button type="button" class="pick" id="${id}" ${v===UNK?'disabled':''} data-pick aria-expanded="false" aria-controls="${id}-cal" aria-describedby="${id}-e">${calText(v)}</button><div class="cal" id="${id}-cal" hidden></div>${f.unknown?opt('checkbox',UNK,f.unknown,v===UNK,'data-u'):''}`}
+  else if(f.type==='bp'){set=true;const p=(v&&v!==UNK?v:'/').split('/');
+    b=['最高','最低'].map((n,i)=>`<div class="unit bp"><label for="${id}-${i}">${t(n)}</label><input id="${id}-${i}" ${a} data-p="${i}" inputmode="numeric" maxlength="3" value="${esc(p[i])}" ${v===UNK?'disabled':''}></div>`).join('')+opt('checkbox',UNK,f.unknown,v===UNK,'data-u')}
+  else if(f.type==='ym'){set=true;
+    const p=(v||PARTS.ym).split('-'),now=new Date().getFullYear();
+    const sel=(i,n,arr)=>`<select id="${id}-${i}" ${a} data-p="${i}" aria-label="${t(n)}"><option value="">${t(n)}</option>${arr.map(([x,l])=>`<option value="${x}" ${p[i]===x?'selected':''}>${l}</option>`).join('')}</select>`;
+    b=`<div class="ym">${sel(0,'年を選ぶ',Array.from({length:61},(_,i)=>[String(now-i),yearText(now-i)]))}${sel(1,'月',Array.from({length:12},(_,i)=>[String(i+1).padStart(2,'0'),i+1+(lang==='ja'?'月':'')]))}</div>`}
+  else if(f.type==='quals'){set=true;const q=v||{};
+    b=Object.entries(f.groups).map(([g,l])=>(g?`<p class="grp">${esc(t(g))}</p>`:'')+l.map(o=>opt('checkbox',o,o,q.list?.includes(o),'data-q')).join('')).join('')+(f.other?`<p class="grp"><label for="${id}-o">${esc(t(f.other))}</label></p><input type="text" id="${id}-o" ${a} data-o maxlength="80" value="${esc(q.other)}">`:'')+[f.none].flat().map(n=>opt('checkbox',n,n,q.none===n,'data-n')).join('')}
+  else{const i=`<input id="${id}" ${a} type="${f.type==='tel'?'tel':'text'}" ${f.type==='number'?'inputmode="numeric"':''} maxlength="${f.type==='number'?3:f.type==='tel'?20:f.max||60}" value="${esc(v)}">`;b=f.unit?`<div class="unit">${i}<span>${esc(t(f.unit))}</span></div>`:i}
+  const e=`<p class="err" id="${id}-e" role="alert" hidden></p><p class="odd" id="${id}-w" role="status" hidden></p>`;
+  return set?`<fieldset class="q" id="q-${f.id}" tabindex="-1" aria-describedby="${id}-e"><legend>${lab}</legend>${h}${b}${e}</fieldset>`:`<div class="q" id="q-${f.id}"><label for="${id}">${lab}</label>${h}${b}${e}</div>`;
+}
+function mark(f){const c=check(f),q=$('q-'+f.id);if(!q)return c;q.hidden=!active(f);q.classList.toggle('bad',!!c&&tried);const e=$(`f-${f.id}-e`);e.hidden=!c||!tried;e.textContent=msg(c);return c}
+// 答えによって質問がなくなる画面は飛ばす
+const shown=i=>['start','confirm','done'].includes(SCREENS[i][0])||used.some(f=>f.screen===SCREENS[i][0]&&active(f));
+const move=d=>{let n=step+d;while(!shown(n))n+=d;go(n)};
+const here=()=>used.filter(f=>f.screen===SCREENS[step][0]);
+// 直し終わったら、入力もれの知らせを消す
+function recheck(){if(here().map(mark).some(Boolean)||$('left').hidden||showOdds())return;$('left').hidden=true;main.querySelector('[data-a=next]').textContent=t(step?'次へ':'入力を始める')}
+
+const stopBox=(l,go)=>!l.length?'':`<div class="odds stop"><strong>${t(C.strict?'解決するまで、入場できません。調査票も発行できません（{n}つ）':'入場する前に、必ず解決してください（{n}つ）',{n:l.length})}</strong>${C.strict?`<p>${t('入力した内容は{n}時間残ります。解決したら、続きから入力して直してください。',{n:C.keepHours})}</p>`:''}<ul>${l.map(o=>`<li>${esc(o.m)}${go?'<br>'+o.fs.map(f=>`<button data-go="${f.id}">${esc(t('{x}を見る',{x:t(f.label)}))}</button>`).join(''):''}</li>`).join('')}</ul></div>`;
+function draw(focus){
+  const k=SCREENS[step][0];
+  if(k!=='done')$('print').innerHTML='';   // 直している間に、前の調査票を印刷できないようにする
+  if(k==='start')saved=edited?null:load();   // 続きがあれば、そのときの言語で出す
+  const name=t(SCREENS[step][1]);
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;$('title').textContent=t(C.title);
+  $('dlgt').textContent=t('入力内容を消しますか？');$('dlgp').textContent=t('この画面の内容と、途中保存を消します。元には戻せません。');$('yes').textContent=t('消す');$('no').textContent=t('やめる');
+  const seen=SCREENS.map((_,i)=>i).filter(shown),pos=seen.indexOf(step)+1;$('count').textContent=`${pos} / ${seen.length}`;
+  $('bar').firstElementChild.style.width=pos/seen.length*100+'%';$('bar').setAttribute('aria-valuenow',pos);$('bar').setAttribute('aria-valuemax',seen.length);
+  if(k==='confirm')fixing=false;
+  const quick=fixing?'<button class="btn" data-a="tocheck">'+t('確認の画面へ戻る')+'</button>':'';
+  const F=here().map(field).join(''),nav=`<div class="nav"><p class="err" id="left" role="alert" hidden></p><button class="btn go" data-a="next">${t('次へ')}</button>${quick}<button class="btn" data-a="back">${t('戻る')}</button></div>`;
+  if(k==='start'){
+    main.innerHTML=`${C.langs.length>1?`<div class="in langs" role="group" aria-label="言語 / Language">${C.langs.map(l=>`<button type="button" lang="${l}" data-lang="${l}" aria-pressed="${l===lang}">${LANGS[l]}</button>`).join('')}</div>`:''}<div class="site"><div class="in"><p>${esc(C.company)}</p><strong>${esc(C.site)}</strong><p>${esc(t(C.siteNote))}</p></div></div><div class="in">
+    ${/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent)?`<div class="warn">${t('このアプリの中では、PDFの保存や印刷ができないことがあります。右上や右下のメニューから、SafariかChromeで開き直してください。')}</div>`:''}
+    ${saved?`<div class="note"><strong>${t('前回の続きが残っています')}</strong><p>${t('自分の入力でなければ、消してから始めてください。')}</p><div class="nav" style="margin-top:12px"><button class="btn go" data-a="resume">${t('続きから入力する')}</button><button class="btn" data-a="fresh">${t('消して、新しく始める')}</button></div></div>`:`
+    <h2 tabindex="-1">${t('入場前に、スマホで記入')}</h2>
+    <div class="steps"><svg width="104" height="142" viewBox="0 0 104 142" role="img" aria-label="調査票の絵。下の署名欄だけが黄色"><path d="M3 3h98v136H3z" fill="#fff" stroke="#16181a" stroke-width="3"/><path d="M12 13h48v7H12z" fill="#16181a"/><path d="M12 30h80M12 42h80M12 54h80M12 66h80M12 78h80M12 90h80M50 30v36M36 66v24" stroke="#8b9197" stroke-width="2"/><path d="M12 102h80v27H12z" fill="#ffd400" stroke="#16181a" stroke-width="2"/><path d="M24 119c7-13 11-11 9-1 6-11 11-9 10 0 7-8 9-4 15-2s12-8 21-5" fill="none" stroke="#16181a" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <ol><li>${t('質問に答える')}</li><li>${t('A4の紙に印刷する')}</li><li>${t('現場で名前だけ手書き')}</li></ol></div>
+    <div class="note"><strong>${t('入力した内容は、外部に送信しません。')}</strong><p>${t('途中の内容は、このスマホの中だけに残ります。最後の入力から{n}時間を過ぎると、次に開いたときに消えます。',{n:C.keepHours})}</p></div>${lang==='ja'?'':`<div class="note">${t('名前や会社名などは、日本語かローマ字で書いてください。できあがる紙は日本語です。')}</div>`}
+    ${F}<div class="nav"><p class="err" id="left" role="alert" hidden></p><button class="btn go" data-a="next">${t('入力を始める')}</button>${quick}${C.demo?`<button class="btn" data-a="demo">${t('見本を入れてみる')}</button>${C.heatMonths.length?`<button class="btn" data-a="demo" data-summer>${t('夏の見本を入れてみる')}</button>`:''}`:''}${edited?`<button class="btn" data-a="erase">${t('入力内容を消す')}</button>`:''}</div>`}</div>`;
+  }else if(k==='confirm'){
+    const list=used.filter(active),all=odds(),odd=all.filter(o=>!o.stop),stops=[...all.filter(o=>o.stop),...blankDocs()],bad=list.filter(f=>!f.doc).map(f=>[f,check(f)]).filter(x=>x[1]),wrong=bad.some(x=>x[1]!=='miss');
+    main.innerHTML=`<div class="in"><h2 tabindex="-1">${name}</h2>
+    ${bad.length?`<div class="warn"><strong>${t('確かめるところが{n}つあります',{n:bad.length})}</strong><p>${t('押すと、その質問に戻ります。')} ${C.strict?t('全部入力すると、調査票を発行できます。'):wrong?'':t('空欄のまま印刷して、手書きすることもできます。')}</p><ul class="miss">${bad.map(([f,c])=>`<li><button data-go="${f.id}">${esc(t(f.label))}${lang==='ja'?'：':': '}${esc(t(c==='miss'?'未入力':c))}</button></li>`).join('')}</ul></div>`:stops.length?'':`<div class="note"><strong>${t('入力もれはありません。')}</strong> ${t('内容を確かめてください。')}</div>`}
+    ${stopBox(stops,true)}
+    ${odd.length?`<div class="odds"><strong>${t('食い違いなど、確かめてほしいところが{n}つあります',{n:odd.length})}</strong><p>${t('打ちまちがいがないか確かめてください。合っていれば、このまま進めます。')}</p><ul>${odd.map(o=>`<li>${esc(o.m)}<br>${o.fs.map(f=>`<button data-go="${f.id}">${esc(t('{x}を見る',{x:t(f.label)}))}</button>`).join('')}</li>`).join('')}</ul></div>`:''}
+    <dl class="sum">${list.map(f=>`<div><dt>${esc(t(f.label))}</dt><dd>${esc(text(f,1))||t('（空欄）')}</dd></div>`).join('')}</dl>
+    <fieldset class="q"><legend>${t('現場のルールについて')}</legend><p>${esc(t(C.pledge))}</p><label class="opt"><input type="checkbox" id="ag-p" data-ag="p" ${agree.p?'checked':''}><span>${t('守ります')}</span></label></fieldset>
+    <fieldset class="q"><legend>${t('個人情報について')}</legend><p>${esc(t(C.consent))}</p><p class="help">${esc(t('問い合わせ先：{x}',{x:C.contact}))}</p><label class="opt"><input type="checkbox" id="ag-c" data-ag="c" ${agree.c?'checked':''}><span>${t('同意します')}</span></label></fieldset>
+    ${stops.length?`${sheetHead()}<div id="sheetout"><p class="help" id="swhy">${t('上の「同意します」にチェックを入れると、別紙を作れます。')}</p><div class="nav" style="margin-top:10px"><button class="btn go" data-a="sheet" id="sheet">${t('別紙を作る')}</button></div></div>`:''}
+    <div class="nav"><p class="help" id="why"></p><button class="btn go" data-a="make" id="make">${t('調査票を作る')}</button><button class="btn" data-a="back">${t('戻る')}</button><button class="btn" data-a="erase">${t('入力内容を消す')}</button></div></div>`;
+    main.dataset.wrong=C.strict&&stops.length?'stop':C.strict&&bad.length?'miss':wrong?'wrong':'';gate();
+  }else if(k==='done'){
+    const fit=paper();
+    main.innerHTML=`<div class="in"><h2 tabindex="-1">${t('調査票ができました')}</h2><p>${t('PDFで保存するか、印刷してください。印刷したら、「氏名（自署）」に自分の名前を手書きします。')}</p>
+    ${fit?'':`<div class="warn">${t('文字が多く、A4・1枚に入りきっていません。担当作業などを短くしてください。')}</div>`}
+    ${stopBox(odds().filter(o=>o.stop))}
+    <div class="nav" style="margin-top:18px"><button class="btn go" data-a="pdf">${t('PDFで保存する')}</button>${framed?'':`<button class="btn" data-a="print">${t('印刷する')}</button>`}<button class="btn" data-a="img">${t('画像で保存する')}</button></div>
+    <p id="msg" role="status"></p>
+    <img id="paper" alt="${t('できあがった調査票')}" src="${url}">
+    ${odds().length?sheetHead()+sheetView():''}
+    <div class="warn"><strong>${t('保存や印刷が終わったら、消してください')}</strong><p>${t('住所や電話番号が、このスマホに残らないようにするためです。保存したPDFや画像は消えないので、渡したあとに自分で消してください。')}</p><button class="btn del" data-a="erase">${t('入力内容を消す')}</button></div>
+    <div class="nav"><button class="btn" data-a="back">${t('戻って直す')}</button></div></div>`;
+  }else main.innerHTML=`<div class="in"><h2 tabindex="-1">${name}</h2>${storeOK?'':`<div class="warn">${t('このスマホでは途中保存ができません。最後まで続けて入力してください。')}</div>`}${k==='heat'?`<div class="note"><strong>${t('こんなときは、すぐに作業をやめて知らせてください')}</strong><p>${t('めまい、頭痛、吐き気、足がつる、体がだるい、大量の汗。まわりの人の返事がおかしいときも同じです。')}</p><p>${t('涼しい所で体を冷やします。具合の悪い人を1人にしないでください。返事がおかしいときや、水が飲めないときは、119番に電話します。')}</p></div>`:''}${k==='docs'?`<div class="note"><strong>${t('出ていない書類があると、現場に入れません。')}</strong><p>${t('会社がまとめて出した書類も「提出した」です。会社か職長に聞いて、出したと確かめられるまでは「まだ」を選んでください。')}</p></div>`:''}${F}${nav}</div>`;
+  here().forEach(f=>mark(f));showOdds();
+  if(focus){const q=$('q-'+focus);q.scrollIntoView();(q.querySelector('input:not(:disabled),select,textarea,.pick')||q).focus({preventScroll:true})}
+  else{scrollTo(0,0);main.querySelector('h2')?.focus({preventScroll:true})}
+}
+function gate(){if($('sheet')){$('sheet').disabled=!agree.c;$('swhy').hidden=!!agree.c}else if($('sheetout')&&!agree.c){draw();return}const w=main.dataset.wrong,ok=agree.p&&agree.c&&!w;$('make').disabled=!ok;$('why').textContent=w==='stop'?t('赤いところを解決するまで、調査票は発行できません。'):w==='miss'?t('まだ入力していない質問があるので、調査票は発行できません。'):w?t('赤い質問のうち、直しが必要なものがあります。'):ok?'':t('上の2つにチェックを入れると、作れます。')}
+function go(n){step=n;tried=false;draw()}
+
+main.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.ag){agree[el.dataset.ag]=el.checked;gate();return}
+  const f=used.find(x=>x.id===el.dataset.f);if(!f)return;
+  if('u'in el.dataset){S[f.id]=el.checked?UNK:'';$('q-'+f.id).querySelectorAll('input:not([data-u]),.pick').forEach(d=>{if(d.matches('.pick')){closeCal(f.id);d.innerHTML=calText('')}else d.value='';d.disabled=el.checked})}
+  else if(PARTS[f.type]){const c=PARTS[f.type],p=(S[f.id]||c).split(c[0]);p[el.dataset.p]=el.value.normalize('NFKC').trim();S[f.id]=p.join(c[0])}
+  else if(f.type==='quals'){const q=S[f.id]||={list:[],other:''},box=$('q-'+f.id);
+    if('n'in el.dataset){q.none=el.checked&&el.value;if(el.checked){box.querySelectorAll('[data-n]').forEach(x=>x.checked=x===el);q.list=[];q.other='';box.querySelectorAll('[data-q]').forEach(x=>x.checked=false);const o=box.querySelector('[data-o]');if(o)o.value=''}}
+    else{if('o'in el.dataset)q.other=el.value;else q.list=[...box.querySelectorAll('[data-q]:checked')].map(x=>x.value);if(q.list.length||q.other.trim()){q.none=false;box.querySelectorAll('[data-n]').forEach(x=>x.checked=false)}}}
+  else S[f.id]=el.value;
+  agree={};save();recheck();
+});
+main.addEventListener('change',e=>{
+  if(e.target.dataset.cal){calSelect(e.target);return}
+  const el=e.target,f=used.find(x=>x.id===el.dataset.f);if(!f)return;setTimeout(showOdds);if(!['tel','kana','number'].includes(f.type))return;
+  let v=el.value.normalize('NFKC').trim();
+  if(f.type==='kana'&&!foreigner())v=v.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt()-96));
+  if(f.type==='tel')v=v.replace(/[‐‑–—―−ーｰ]/g,'-');
+  el.value=S[f.id]=v;save();mark(f);
+});
+main.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lang){const y=scrollY;lang=b.dataset.lang;if(edited)save();else if(saved){saved.lang=lang;try{localStorage.setItem(C.storageKey,JSON.stringify(saved))}catch{}}draw();scrollTo(0,y);main.querySelector('[aria-pressed=true]').focus({preventScroll:true});return}
+  if('pick'in b.dataset||'today'in b.dataset||b.dataset.mv||b.dataset.day){calClick(b);return}
+  if(b.dataset.go){const f=used.find(x=>x.id===b.dataset.go);step=SCREENS.findIndex(s=>s[0]===f.screen);tried=fixing=true;draw(f.id);return}
+  const a=b.dataset.a;
+  if(a==='next'){const bad=here().filter(f=>check(f));
+    if(bad.length&&!tried){tried=true;here().forEach(f=>mark(f));$('left').hidden=false;$('left').textContent=t('確かめるところが{n}つあります。あとで入力することもできます。',{n:bad.length});b.textContent=t('あとで入力して、次へ');$('q-'+bad[0].id).scrollIntoView();return}
+    if(!bad.length&&!tried&&showOdds()){tried=true;$('left').hidden=false;$('left').textContent=t('確かめてほしいところがあります。黄色のところを見てください。合っていれば、このまま進めます。');b.textContent=t('このまま次へ');if(main.querySelector('.odd.stop:not([hidden])'))$('left').textContent=t('現場に入るために必要なことが残っています。赤いところを解決するまで、調査票は発行できません。');main.querySelector('.odd:not([hidden])').closest('.q').scrollIntoView();return}
+    move(1);if(edited)save()}
+  else if(a==='back')move(-1);
+  else if(a==='tocheck')go(LAST-1);
+  else if(a==='make')go(LAST);
+  else if(a==='resume'){S=saved.S;demo=saved.demo;edited=saved.t;go(shown(saved.step||0)?saved.step||0:0)}
+  else if(a==='fresh'){reset();draw()}
+  else if(a==='demo'){S=structuredClone({...C.sample,...(lang==='ja'?{}:C.sampleForeign),...('summer'in b.dataset?C.sampleSummer:{})});demo=true;save();go(1)}
+  else if(a==='erase')$('dlg').showModal();
+  else if(a==='print')printOut([url]);
+  else if(a==='sprint')printOut(sheetUrls);
+  else if(a==='sheet'){$('sheetout').innerHTML=sheetView();b.hidden=true;$('sheetout').scrollIntoView()}
+  else if(['pdf','img','spdf'].includes(a))keep(a);
+});
+$('yes').onclick=()=>{$('dlg').close();reset();draw()};$('no').onclick=()=>$('dlg').close();
+
+// ---- A4の紙を描く（画面・PDF・印刷で同じ絵を使う） ----
+let jpg=null,sheetJpg=[],sheetUrls=[];
+async function printOut(urls){$('print').innerHTML=urls.map(u=>`<img src="${u}" alt="">`).join('');await Promise.all([...$('print').children].map(i=>i.decode().catch(()=>{})));print()}
+const M=8,W=210,H=297,L=25,R=198;   // 1mmの点の数、A4の幅と高さ、書く範囲。左25mmはとじ代
+function kit(cv){
+  const x=cv.getContext('2d'),font=(mm,b)=>x.font=`${b?700:400} ${mm*M}px "Hiragino Sans","BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif`;
+  const T=(s,px,py)=>x.fillText(s,px*M,py*M),box=(a,b,w,h,lw=.2)=>{x.lineWidth=lw*M;x.strokeRect(a*M,b*M,w*M,h*M)};
+  const wrap=(s,mm,w,b)=>{font(mm,b);const out=[];for(const para of s.split('\n')){let l='';for(const u of para.match(/□[^　]+|[\p{Script=Latin}\p{M}0-9\-()./,;:+'’]+|[\s\S]/gu)||['']){const parts=x.measureText(u).width>w*M?[...u]:[u];for(const c of parts){if(l&&x.measureText(l+c).width>w*M&&!/^[、。）」ー]$/.test(c)){out.push(l);l=c}else l+=c}}out.push(l)}return out};
+  return{x,font,T,box,wrap};
+}
+const stamp=x=>{if(!demo)return;x.save();x.translate(W*M/2+40,H*M/2);x.rotate(-.5);x.globalAlpha=.1;x.textAlign='center';x.font=`700 ${60*M}px sans-serif`;x.fillText('見本',0,20*M);x.restore()};
+const jpeg=cv=>({w:cv.width,h:cv.height,b:Uint8Array.from(atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),c=>c.charCodeAt())});
+function paper(){
+  const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;
+  const{x,font,T,box,wrap}=kit(cv);
+  const blank=f=>f.type==='choice'?f.options.map(o=>'□'+o).join('　'):f.type==='calendar'?'　　　　年　　月　　日':f.type==='birth'?'　　　　年　　月　　日（　　歳）':f.type==='ym'?'　　　　年　　月':f.type==='bp'?'最高　　　　／ 最低':f.type==='quals'&&f.groups['']?[...Object.values(f.groups).flat(),...(f.other?['その他']:[]),...[f.none].flat()].map(o=>'□'+o).join('　'):'';
+  const same=f=>!active(f)&&f.elseSame&&C.fields.find(x=>x.id===f.elseSame);
+  const list=used.filter(f=>active(f)||f.elseSame||Object.keys(f.when||{}).some(k=>!S[k]&&byId(k)&&active(byId(k))&&!byId(k).blankSkip));let end=0,s=1,limit;
+  // 書類は1つの欄にまとめ、必ず解決することと一緒に、紙の上の方に出す
+  const DS='事前に出す書類',docs=list.filter(f=>f.doc),all=odds(),stops=all.filter(o=>o.stop).map(o=>o.ja),talks=all.filter(o=>o.talk).map(o=>o.talk),minds=[...all.filter(o=>o.mind).map(o=>o.mind),...(talks.length?[`本人から直接聞く（${talks.join('、')}）`]:[])],by=v=>docs.filter(f=>(S[f.id]||'')===v).map(f=>f.label);
+  const status=docs.every(f=>!S[f.id])?docs.map(f=>'□'+f.label).join('　'):[['提出した','提出した'],['まだ','まだ'],['','未回答']].filter(([v])=>by(v).length).map(([v,n])=>`【${n}】${by(v).join('、')}`).join('\n');
+  const top=[...list.filter(f=>f.section==='現場'),...list.filter(f=>f.section===DS&&!f.doc),...(docs.length?[{id:'_docs',section:DS,label:'提出の状況（本人の回答）',w:12,paper:status}]:[])];
+  list.splice(0,list.length,...top,...list.filter(f=>f.section!=='現場'&&f.section!==DS));
+  for(;s>=.52;s-=.02){
+    x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle=x.strokeStyle='#000';x.textBaseline='alphabetic';x.textAlign='left';
+    let y=9;font(7,1);T(C.title,L,y+6);font(3);x.textAlign='right';const n=new Date();T(`作成日 ${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日${lang==='ja'?'':`　／　入力した画面：${LANG_JA[lang]}`}`,R,y+6);x.textAlign='left';y+=10;
+    const head=wrap(C.site,4.2,R-L-28,1),hh=Math.max(13,8+head.length*5.4);box(L,y,R-L,hh,.4);font(2.8);T('元請会社',L+2,y+5);T('現場名',L+2,y+11);font(3.8);T(C.company,L+24,y+5.2);font(4.2,1);head.forEach((l,i)=>T(l,L+24,y+11+i*5.4));y+=hh+2.5*s;
+    if(stops.length){const ls=wrap('入場前に解決：'+stops.join('、'),3.8*s,R-L-6,1),h=(3+ls.length*5)*s;box(L,y,R-L,h,.8);ls.forEach((l,i)=>T(l,L+3,y+(5.2+i*5)*s));y+=h+1.8*s}
+    if(minds.length){const ls=wrap('確認・配慮すること：'+minds.join('、'),3.4*s,R-L-6),h=(2.6+ls.length*4.5)*s;box(L,y,R-L,h,.4);ls.forEach((l,i)=>T(l,L+3,y+(4.6+i*4.5)*s));y+=h+1.8*s}
+    for(const sec of[...new Set(list.map(f=>f.section))]){
+      x.fillRect(L*M,y*M,(R-L)*M,4.6*s*M);x.fillStyle='#fff';font(3.2*s,1);T(sec,L+2,y+3.5*s);x.fillStyle='#000';y+=4.6*s;
+      const rows=[];let row=[],sum=0;for(const f of list.filter(f=>f.section===sec)){if(sum+f.w>12){rows.push(row);row=[];sum=0}row.push(f);sum+=f.w}rows.push(row);
+      for(const r of rows){
+        const tot=r.reduce((a,f)=>a+f.w,0);let cx=L,h=9.4*s;
+        const cells=r.map(f=>{const w=(R-L)*f.w/tot,g=same(f)||f,val=f.paper??(check(g)||g.type==='bp'&&S[g.id]===UNK?'':text(g));const isBlank=!val,v=wrap(val||blank(f),(isBlank?3.2:4)*s,w-4);h=Math.max(h,(4.6+v.length*4.8)*s);return{f,w,v,isBlank}});
+        for(const c of cells){box(cx,y,c.w,h);font(Math.max(2.4*s,1.9));T(c.f.label,cx+2,y+3.1*s);font((c.isBlank?3.2:4)*s);c.v.forEach((l,i)=>T(l,cx+2,y+(7.7+i*4.8)*s));cx+=c.w}
+        y+=h;
+      }
+      y+=1.4*s;
+    }
+    // 誓約・同意・署名は下にまとめる
+    for(const[ja,b]of[[C.pledge,'現場のルール：守ります'],[C.consent,'個人情報の利用：同意します']]){const ls=[ja,...(t(ja)!==ja?[t(ja)]:[])].flatMap(p=>wrap(p,2.9*s,R-L-4));const h=(6+ls.length*4.1+1)*s;box(L,y,R-L,h);font(3.1*s,1);T('☑ '+b,L+2,y+4.6*s);font(2.9*s);ls.forEach((l,i)=>T(l,L+2,y+(9+i*4.1)*s));y+=h}
+    y+=1.5*s;const sh=17;box(L,y,120,sh,.6);font(3.2,1);T('氏名（自署）',L+2,y+5);font(2.6);T('印刷したあと、本人が手書きしてください',L+27,y+5);
+    box(L+123,y,R-L-123,sh);font(2.8);T('元請確認欄',L+125,y+5);end=y+sh;limit=H-9;
+    if(end<=limit)break;
+  }
+  stamp(x);jpg=jpeg(cv);
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([jpg.b],{type:'image/jpeg'}));$('print').innerHTML=`<img src="${url}" alt="">`;
+  return end<=limit;
+}
+// ---- 別紙「報告・確認書」（だれがだれに報告し、だれが何を確かめるか。何枚にもなる） ----
+function sheets(){
+  const mine=[...odds(),...blankDocs()],was=lang;lang='ja';const ja=odds();lang=was;   // 紙は日本語。ほかの言語なら、本人用の訳も添える
+  const co=S.employ==='一人親方'?'仕事を頼んだ会社':S.employ==='事業主・役員'?'自分の会社':'所属会社';
+  const P={...C.posts,会社:S.employ==='一人親方'?`${co}の現場責任者`:S.employ==='事業主・役員'?`${co}の責任者`:`${co}の${C.posts.会社}`};
+  const fill=v=>(v||'').replace(/\{会社\}/g,co).replace(/\{会社担当\}/g,P.会社).replace(/\{(安全|代理人)\}/g,(m,k)=>P[k]).replace('{stop0}',C.bpStop[0]??180).replace('{stop1}',C.bpStop[1]??110).replace('{limit}',C.checkupMonths);
+  const cards=new Map();
+  mine.forEach((o,i)=>{const f=o.fs.at(-1),key=o.talk?'talk':!o.stop&&!o.mind?'odd':f.doc?'x_doc':(o.stop?'x_':'m_')+f.id+(S[f.id]===UNK?'_none':'');
+    const c=cards.get(key)||{red:!!o.stop,g:GUIDE.ITEM[key]||GUIDE.ITEM.odd,names:[],own:[]};cards.set(key,c);
+    c.names.push(o.stop?o.ja:o.mind||o.talk||ja[i].m);if(was!=='ja')c.own.push(o.m)});
+  for(const[k,c]of cards){if(k==='talk')c.names=[`本人から直接聞く：${c.names.join('、')}`];if(k==='x_doc'){c.doc=true;c.names=[`まだ出ていない書類（${c.names.length}件）`];c.own=[]}}
+  const all=[...cards].sort((a,b)=>(b[0]==='x_doc')-(a[0]==='x_doc')).map(c=>c[1]),red=all.filter(c=>c.red),yellow=all.filter(c=>!c.red),miss=used.filter(f=>active(f)&&!f.doc&&check(f)).map(f=>f.label),late=used.filter(f=>f.doc&&active(f)&&S[f.id]!=='提出した');
+  const cv=document.createElement('canvas');cv.width=W*M;cv.height=H*M;const{x,font,T,box,wrap}=kit(cv),B=H-14,n=new Date();
+  let out=[],total=0;
+  for(const dry of[true,false]){   // 1回目は枚数を数えるだけ
+    let y=0,page=0;
+    const close=()=>{font(2.8);x.textAlign='right';T(`${page} / ${total}`,R,H-6);x.textAlign='left';T('健康などの個人情報が入っています。関係する人だけが見て、鍵のかかる所に保管してください。',L,H-6);stamp(x);if(!dry)out.push(jpeg(cv))};
+    const open=()=>{if(page)close();page++;x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle=x.strokeStyle='#000';x.textBaseline='alphabetic';x.textAlign='left';font(page>1?4:6.4,1);T('入場前の報告・確認書',L,15);
+      font(3);x.textAlign='right';T(`作成日 ${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日　／　${S.name||'氏名 未記入'}`,R,15);x.textAlign='left';y=19};
+    const need=h=>{if(y+h>B)open()};
+    const lines=(ls,px,py,mm,b,lh)=>{font(mm,b);ls.forEach((l,i)=>T(l,px,py+i*lh))};
+    const bar=(s,keep)=>{need(7+keep);x.fillRect(L*M,y*M,(R-L)*M,6*M);x.fillStyle='#fff';font(3.8,1);T(s,L+2,y+4.4);x.fillStyle='#000';y+=7.4};
+    open();
+    const info=[['現場名',C.site],['元請会社',C.company],['所属会社',S.firm||'未記入'],['職長',S.boss||'未記入'],['入場年月日',S.entry&&!check(byId('entry'))?jp(S.entry):'未記入'],['職種・担当作業',[S.job,S.task].filter(Boolean).join('／')||'未記入']];
+    for(let i=0;i<info.length;i+=2){const cw=(R-L)/2,cs=info.slice(i,i+2).map(([a,v])=>[a,wrap(v,3.4,cw-28)]),h=Math.max(...cs.map(c=>c[1].length))*4.5+2.4;cs.forEach(([a,ls],k)=>{box(L+k*cw,y,cw,h);font(2.7);T(a,L+k*cw+2,y+4.7);lines(ls,L+k*cw+25,y+4.7,3.4,0,4.5)});y+=h}
+    y+=2.5;
+    const verdict=red.length||miss.length?['入場できません',(red.length?`下の「入場できない理由」${red.length}件が全部解決するまで、入場できず、調査票も発行できません。`:'まだ入力していない質問があり、調査票を発行できません。')]:['入場する前に、報告と確認が必要です',`下の${yellow.length}件を、作業を始める前に終わらせてください。`];
+    box(L,y,R-L,13,1);font(5.2,1);T(verdict[0],L+4,y+6);font(3.2);T(verdict[1],L+4,y+11);y+=15.5;if(C.postNote){font(2.9);T(`※ ${C.postNote}`,L,y+1.4);y+=4}
+    if(miss.length){const ls=wrap('入力していない質問：'+miss.join('、'),3.2,R-L-4);need(ls.length*4.5+3);lines(ls,L+2,y+3.4,3.2,0,4.5);y+=ls.length*4.5+3}
+    // 書類の表。見るところ、理由、確認する役職と記入欄
+    const cols=[[34,'書類'],[61,'見るところ'],[42,'なぜ必要か'],[36,'確認する人']],headRow=()=>{let cx=L;for(const[cw,a]of cols){box(cx,y,cw,5.4);font(2.9,1);T(a,cx+1.5,y+3.9);cx+=cw}y+=5.4};
+    const table=list=>{
+      const rows=list.map(f=>{const g=GUIDE.DOCS[f.id]||{who:['代理人'],see:'・本人の名前と、期限を見る',why:''},c=[wrap(f.label,3.1,31,1),wrap(fill(g.see),3,56),wrap(fill(g.why),3,37)],who=g.who.map(k=>wrap(P[k],2.7,32.5,1));
+        return{st:S[f.id]==='まだ'?'★ 未提出':'★ 未入力',c,who,h:Math.max(c[0].length*4.2+11,c[1].length*4.2,c[2].length*4.2,who.reduce((a,l)=>a+l.length*3.5+6,5))+2.4}});
+      need(rows[0].h+6);headRow();
+      for(const q of rows){if(y+q.h>B){open();headRow()}
+        let cx=L;for(const[cw]of cols){box(cx,y,cw,q.h);cx+=cw}
+        lines(q.c[0],L+1.5,y+4,3.1,1,4.2);font(3.1,1);const sy=y+q.c[0].length*4.2+4.6;T(q.st,L+1.5,sy);font(2.7);T('出した日　　月　　日',L+1.5,sy+5);
+        lines(q.c[1],L+35.5,y+4,3,0,4.2);lines(q.c[2],L+96.5,y+4,3,0,4.2);
+        let wy=y+3.8;for(const l of q.who){lines(l,L+138.5,wy,2.7,1,3.5);wy+=l.length*3.5+1.2;font(2.6);T('氏名　　　　　　　　 ／',L+138.5,wy);wy+=4.8}
+        font(2.9);T('□ よい　□ 不備',L+138.5,y+q.h-2);y+=q.h}
+    };
+    let no=0;
+    for(const[title,list]of[['入場できない理由（解決するまで入場できません）',red],['入場する前に、報告・確認すること',yellow]]){
+      if(!list.length)continue;let first=true;
+      for(const c of list){
+        no++;const tw=R-L-24,head=c.names.flatMap((v,i)=>wrap((c.names.length>1?'・':'')+v,3.9,R-L-14,1)),own=c.own.flatMap(v=>wrap(v,2.8,R-L-14));
+        const rows=[['報告',fill(c.g.report)],...(c.doc?[]:[['確認',fill(c.g.check)],['必要な理由',fill(c.g.why)]])].map(([a,v])=>[a,wrap(v,3.2,tw-5.5)]);
+        // 結果の欄は、記入項目の途中で行が変わらないように並べる
+        const res=[];if(!c.doc){font(3.2);for(const q of c.g.result){const l=res.at(-1);if(l&&x.measureText(l+'　／　'+q).width<=(tw-5)*M)res[res.length-1]=l+'　／　'+q;else res.push(...wrap(q,3.2,tw-5))}}
+        const hh=head.length*5+own.length*3.8+2.4,rh2=res.length*6+1.4,h=hh+rows.reduce((a,[,l])=>a+l.length*4.5+2,0)+(c.doc?0:rh2+11);
+        if(first){bar(title,h);first=false}else need(h);
+        const y0=y;font(5,1);T(String(no),L+2.5,y+5.4);lines(head,L+11,y+5,3.9,1,5);lines(own,L+11,y+head.length*5+3.6,2.8,0,3.8);y+=hh;
+        for(const[a,ls]of rows){const rh=ls.length*4.5+2;box(L,y,24,rh);box(L+24,y,tw,rh);font(3,1);T(a,L+2,y+4.4);lines(ls,L+25.5,y+4.4,3.2,0,4.5);y+=rh}
+        if(c.doc){box(L,y0,R-L,y-y0,.5);table(late);y+=2.6;continue}
+        box(L,y,24,rh2);box(L+24,y,tw,rh2);font(3,1);T('結果',L+2,y+4.4);font(2.2);if(res.length>1)T('○で囲む・書く',L+2,y+8.4);else T('○・記入',L+11,y+4.4);lines(res,L+25.5,y+4.9,3.2,0,6);y+=rh2;
+        const sg=c.g.sign,sw=(R-L)/sg.length;sg.forEach((k,i)=>{box(L+i*sw,y,sw,11);const l=wrap(P[k],2.7,sw-4,1);lines(l.slice(0,1),L+i*sw+2,y+3.9,2.7,1,3.5);font(2.7);T('氏名',L+i*sw+2,y+9);T('月　　日',L+(i+1)*sw-16,y+9)});y+=11;
+        box(L,y0,R-L,y-y0,.5);y+=2.6;
+      }
+    }
+    need(27);font(3.2,1);T('最後の確認（全部済んだら書く）',L,y+3.4);y+=5;const end=[['本人','報告した内容は正しいです'],[P.職長,'作業の配置を決めました'],[P.安全,'安全の確認をしました'],[P.代理人,'入場：してよい・できない']],cw=(R-L)/end.length;
+    end.forEach(([a,b],i)=>{box(L+i*cw,y,cw,21,.5);lines(wrap(a,2.9,cw-3.5,1).slice(0,1),L+i*cw+2,y+4.6,2.9,1,3.6);font(2.6);T(b,L+i*cw+2,y+8.8);T('氏名',L+i*cw+2,y+14.4);T('月　　日',L+(i+1)*cw-15,y+19.2)});
+    total=page;close();
+  }
+  sheetJpg=out;sheetUrls.forEach(u=>URL.revokeObjectURL(u));sheetUrls=out.map(p=>URL.createObjectURL(new Blob([p.b],{type:'image/jpeg'})));
+}
+function sheetView(){
+  sheets();
+  return`<div class="nav" style="margin-top:14px"><button class="btn go" data-a="spdf">${t('別紙をPDFで保存する')}</button>${framed?'':`<button class="btn" data-a="sprint">${t('別紙を印刷する')}</button>`}</div><p id="smsg" role="status"></p>${sheetUrls.map((u,i)=>`<img class="sheet" alt="${t('できあがった別紙')} ${i+1}" src="${u}">`).join('')}`;
+}
+const sheetHead=()=>`<h2 style="margin-top:34px">${t('別紙：報告・確認書')}</h2><p>${t('だれがだれに報告し、だれが何を確かめるかを書いた、日本語の紙です。職長に渡してください。')}</p>`;
+function pdf(list){
+  const en=new TextEncoder(),parts=[],off=[],N=list.length*3+2;let n=0;const add=p=>{p=typeof p==='string'?en.encode(p):p;parts.push(p);n+=p.length},obj=(i,b)=>{off[i]=n;add(`${i} 0 obj\n${b}\nendobj\n`)};
+  add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Kids[${list.map((_,i)=>`${i*3+3} 0 R`).join(' ')}]/Count ${list.length}>>`);
+  list.forEach((g,i)=>{const p=i*3+3,c='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    obj(p,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${p+1} 0 R>>>>/Contents ${p+2} 0 R>>`);
+    off[p+1]=n;add(`${p+1} 0 obj\n<</Type/XObject/Subtype/Image/Width ${g.w}/Height ${g.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${g.b.length}>>\nstream\n`);add(g.b);add('\nendstream\nendobj\n');
+    obj(p+2,`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
+  const x=n;add(`xref\n0 ${N+1}\n0000000000 65535 f \n`+Array.from({length:N},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function keep(a){
+  const sh=a==='spdf',p=a==='pdf'||sh,data=p?pdf(sh?sheetJpg:[jpg]):new Blob([jpg.b],{type:'image/jpeg'}),filename=`${sh?'報告・確認書':C.title}_${(S.name||'').replace(/[\\/:*?"<>|\s　]/g,'')||'未記入'}.${p?'pdf':'jpg'}`;
+  const say=m=>{const e=$(sh?'smsg':'msg');if(e)e.textContent=t(m)};
+  try{
+    if(framed){dl||=await window.claude?.use?.('downloads');if(!dl)throw 0;await dl.save({filename,data})}
+    else{const l=document.createElement('a'),u=URL.createObjectURL(data);l.href=u;l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+    say('保存の操作をしました。スマホの「ファイル」や「ダウンロード」を確かめてください。');
+  }catch{say('保存できませんでした。下の調査票の絵を長押しすると、画像で保存できることがあります。')}
+}
+draw();
+}
+</script>
+</body>
+</html>
