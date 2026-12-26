@@ -156,13 +156,37 @@ const CONFIG = {
   // 毎日予定を入れてもらう会社。入れ忘れを知らせるために使う（ここにない会社も入力できる）
   companies: ['見本解体工業', '見本足場', '見本運輸', '見本設備'],
   places: ['1階', '2階', '屋根', '外まわり・足場', '前の道路'],
-  quals: ['車両系建設機械（解体用）', '玉掛け', '小型移動式クレーン', '移動式クレーン運転士', '足場の組立て等作業主任者', '鉄骨の組立て等作業主任者', '石綿作業主任者', 'ガス溶接', 'アーク溶接', '高所作業車', 'フルハーネス特別教育'],
+  quals: ['車両系建設機械（整地等）', '車両系建設機械（解体用）', '車両系建設機械（基礎工事用）', 'ローラー', '不整地運搬車', 'フォークリフト', '高所作業車', '玉掛け', '小型移動式クレーン', '移動式クレーン運転士', '足場の組立て等作業主任者', '型枠支保工の組立て等作業主任者', '地山・土止め作業主任者', '鉄骨の組立て等作業主任者', '石綿作業主任者', 'ガス溶接', 'アーク溶接', 'フルハーネス特別教育'],
+  // KYK用紙の1番の下に出る4つの役（KEY, 用紙に出す名前）
+  roles: [['chief', '作業主任者'], ['lead', '作業指揮者'], ['sling', '玉掛者'], ['flag', '合図者']],
   // 作業名・くわしい内容・機械に w の言葉があるのに、q の資格が選ばれていないと知らせる
   qualCheck: [
-    {w:'ラフター|ラフテレーン|レッカー', q:'移動式クレーン運転士', t:'つり上げ荷重5t以上の運転には、移動式クレーン運転士免許がいります'},
+    {w:'バックホ|ユンボ|ブルドーザ|ホイールローダ', q:'車両系建設機械', t:'機体重量3t以上は技能講習、3t未満は特別教育がいります'},
+    {w:'高所作業車', q:'高所作業車', t:'作業床の高さが10m以上は技能講習、10m未満は特別教育がいります'},
+    {w:'ローラー(?!足場)', q:'ローラー', t:'運転には特別教育がいります'},
+    {w:'フォークリフト', q:'フォークリフト', t:'最大荷重1t以上は技能講習、1t未満は特別教育がいります'},
+    {w:'ラフター(?!フォーク)|ラフテレーン|レッカー', q:'移動式クレーン運転士', t:'つり上げ荷重5t以上の運転には、移動式クレーン運転士免許がいります'},
     {w:'鉄骨.*建て?方|建て?方.*鉄骨', q:'鉄骨の組立て等作業主任者', t:'骨組みの高さが5m以上なら、作業主任者がいります'},
   ],
-  cars: ['軽トラ・バン', '2tダンプ', '3t車', '4tダンプ', '10tダンプ', '4t車（平）', '4tユニック', '生コン車', 'コンクリートポンプ車', 'ラフタークレーン', '高所作業車', '10t回送車', 'トレーラー', '産廃収集車'],   // 車の候補。ここにない車も自由に書ける
+  // 車両と機械の候補（種類、m＝使う機械で先に出す、名前）。ここにない車も自由に書ける
+  cars: [
+    ['ダンプ', '', '軽ダンプ 2tダンプ 3tダンプ 4tダンプ 6tダンプ 8tダンプ 10tダンプ 深ダンプ 大型深ダンプ ダンプトレーラー 重ダンプ'],
+    ['トラック・バン', '', '軽トラ 軽バン ワンボックス 1tトラック 2t車（平） 2tロング車 3t車（平） 4t車（平） 4tロング車 6t増トン車（平） 10t車（平） 2t箱車 4t箱車 10t箱車 4tウイング車 10tウイング車 パワーゲート車 宅配便・メーカー便 マイクロバス'],
+    ['ユニック（クレーン付き）', '', '2tユニック 3tユニック 4tユニック 8tユニック 10tユニック ユニック付トレーラー'],
+    ['トレーラー・回送車', '', 'トレーラー（平） 低床トレーラー 高床トレーラー 伸縮トレーラー ポールトレーラー ウイングトレーラー コンテナトレーラー トレーラーヘッド 積載車 3t回送車 4t回送車 10t回送車 重機運搬車'],
+    ['生コン・ポンプ車', '', '小型生コン車 中型生コン車 大型生コン車 生コン車 コンクリートポンプ車 ポンプ車（ブーム） ポンプ車（配管） ポンプ車（スクイズ） モルタルポンプ車 バラセメント車 骨材運搬車 移動式生コンプラント車'],
+    ['クレーン', 'm', 'ラフタークレーン 4.9tラフター 13tラフター 16tラフター 25tラフター 35tラフター 50tラフター 60tラフター 70tラフター 80tラフター 100tラフター オールテレーンクレーン トラッククレーン クローラークレーン ミニクローラークレーン カニクレーン 相番クレーン ホイールクレーン タワークレーン 門型クレーン ウエイト運搬車'],
+    ['高所作業車・リフト', 'm', '高所作業車 高所作業車（トラック） 高所作業車（自走） 高所作業車（垂直） 高所作業車（ブーム） 高所作業車（屋根用） 橋梁点検車 はしご車（荷揚げ用） 荷揚げ用リフト車 フォークリフト ラフターフォーク テレハンドラー 工事用エレベーター'],
+    ['掘削・積込', 'm', 'ミニバックホウ バックホウ0.1 バックホウ0.2 バックホウ0.25 バックホウ0.45 バックホウ0.7 バックホウ1.4 後方小旋回バックホウ クレーン付バックホウ ロングバックホウ ホイールバックホウ 水陸両用バックホウ クラムシェル ドラグライン トレンチャー ホイールローダー クローラーローダー スキッドステアローダー バックホウローダー ブルドーザー 湿地ブルドーザー スクレーパー クローラーダンプ 不整地運搬車 ミニダンプ 動力運搬車（ねこ） ベルトコンベヤー'],
+    ['解体・破砕', 'm', '解体用つかみ機 フォークグラップル 鉄骨切断機 圧砕機（大割） 圧砕機（小割） ブレーカー ロングブーム解体機 解体ロボット 自走式破砕機 自走式スクリーン 木材破砕機 自走式土質改良機 マグネット付バックホウ ウォータージェット車 コンクリートカッター ワイヤーソー'],
+    ['杭・地盤改良', 'm', '杭打機（三点式） 小型杭打機 アースオーガ アースドリル 全周回転掘削機 リバース掘削機 BH掘削機 連続壁掘削機 杭圧入引抜機 バイブロハンマー 油圧ハンマー クローラードリル 柱状改良機 深層混合処理機 中層混合処理機 高圧噴射改良機 サンドパイル打機 薬液注入車 ボーリングマシン グラウトポンプ車 泥水プラント車 穴掘建柱車'],
+    ['締固め・舗装・道路', 'm', 'ロードローラー マカダムローラー タイヤローラー 振動ローラー コンバインドローラー タンデムローラー ハンドガイドローラー モーターグレーダー スタビライザー アスファルトフィニッシャー コンクリートフィニッシャー 路面切削機 アスファルト乳剤散布車 アスファルトクッカー車 ラインマーカー車 区画線消去車 路面ヒーター車 支柱打込機 ランマー・プレート'],
+    ['道路の保安・維持', '', '標識車 保安車 規制車 衝撃緩和車 誘導・警備車 道路パトロール車 散水車 路面清掃車 側溝清掃車 道路作業車 草刈車 除雪車 除雪グレーダー ロータリー除雪車 凍結防止剤散布車'],
+    ['産廃・吸引・洗浄', '', '産廃収集車 パッカー車 アームロール車 コンテナ車 脱着コンテナ車 バキューム車 強力吸引車 汚泥吸排車 高圧洗浄車 給水車 残土運搬車 石綿廃棄物運搬車 廃液タンク車'],
+    ['電気・設備・燃料', '', '電気工事車 電源車 発電機車 照明車 ケーブル車 ウインチ車 架線作業車 溶接車 コンプレッサー車 設備工事車 ガス工事車 水道工事車 管内カメラ車 管更生車 通信工事車 タンクローリー ミニローリー ボンベ運搬車 工作車 測量・調査車'],
+    ['鉄道・トンネル・橋', 'm', '軌陸車 軌陸バックホウ 軌陸ダンプ 軌陸高所作業車 軌陸クレーン バッテリー機関車 ドリルジャンボ 自由断面掘削機 シールド・推進機 トンネル用ダンプ ずり積み機 コンクリート吹付機 集じん機車 型枠台車（セントル） 送り出し台車 多軸台車'],
+    ['造園・その他', '', '造園車 樹木運搬車 チッパー車 クレーン付造園車 薬剤散布車 移動事務所車 トイレ運搬車 仮設ハウス運搬車 ガラス運搬車 石膏ボード運搬車 家具・設備搬入車'],
+  ],
   hours: [7, 18],                                    // 搬入出の時刻を選べる範囲（時）
   weather: ['晴れ', 'くもり', '雨', '雪', '強い風', '晴れのちくもり', 'くもりのち雨'],
   jobsA4: 8,                                         // 日誌の1枚目に入る作業の数（9作業目からは2枚目に続く）
@@ -178,7 +202,7 @@ const CONFIG = {
   // KYK用紙の6番。作業が終わったあとに、職長が○で囲むこと
   endChecks: [['安全対策', '実施完了・変更（　　　　　　　　　　　　）'], ['足場', '点検済・使用なし・要是正（　　　　　　　）'], ['退場', '全員退場・残留者（　　　　　　　　　　　）'], ['不具合・事故', 'なし・あり（　　　　　　　　　　　　　　）']],
   // 日誌の狭い欄に出すときの、資格の短い名前
-  short: {'車両系建設機械（解体用）':'車両系', '小型移動式クレーン':'小型クレーン', '移動式クレーン運転士':'クレーン運転士', '鉄骨の組立て等作業主任者':'鉄骨主任', '足場の組立て等作業主任者':'足場主任', '石綿作業主任者':'石綿主任', 'フルハーネス特別教育':'ハーネス'},
+  short: {'車両系建設機械（整地等）':'車両系整地', '車両系建設機械（基礎工事用）':'車両系基礎', '型枠支保工の組立て等作業主任者':'型枠主任', '地山・土止め作業主任者':'地山主任', '車両系建設機械（解体用）':'車両系', '小型移動式クレーン':'小型クレーン', '移動式クレーン運転士':'クレーン運転士', '鉄骨の組立て等作業主任者':'鉄骨主任', '足場の組立て等作業主任者':'足場主任', '石綿作業主任者':'石綿主任', 'フルハーネス特別教育':'ハーネス'},
   // AIに渡す文に入れる、現場の情報。会社名と人の名前は書かない
   formMark: '商用版',                                // フォームのスクリプトの mark と同じにする。AIが、ほかの現場の回答シートを読まないための印
   aiUrl: 'https://script.google.com/macros/s/AKfycbxjSuxsqWoc4eKOqkaB2gs-GM4rz_7g0wgNM2hgpznm6396teWkFxDlC4cBfyZyT9a2bA/exec',                                         // AIの中継のアドレス（https://script.google.com/macros/s/…/exec）。入れると、ホームページでも「AIで危険予知をする」が出る
@@ -212,47 +236,49 @@ const CONFIG = {
   risks: [
     {w:'建て?方', p:10, s:3, k:2, h:'【梁・柱上】からの墜落', m:'親綱の先行設置、フルハーネス使用'},
     {w:'建て?方', p:9, s:3, k:2, h:'【建て方中】の部材の倒壊', m:'仮ボルト本数の確認、控えワイヤ設置'},
-    {w:'コンクリート|生コン|打設|ポンプ車|土間打', p:9, s:3, k:2, h:'【ポンプ車】の転倒・ブーム接触', m:'アウトリガー最大張出し、敷板の設置'},
-    {w:'コンクリート|生コン|打設|ポンプ車', p:8, s:2, k:2, h:'【圧送ホース】の振れによる打撲', m:'先端ホースの保持、筒先前方の立入禁止'},
+    {w:'コンクリート(?!カッター|吹付機|フィニ)|生コン|打設|ポンプ車|土間打', p:9, s:3, k:2, h:'【ポンプ車】の転倒・ブーム接触', m:'アウトリガー最大張出し、敷板の設置'},
+    {w:'コンクリート(?!カッター|吹付機|フィニ)|生コン|打設|ポンプ車', p:8, s:2, k:2, h:'【圧送ホース】の振れによる打撲', m:'先端ホースの保持、筒先前方の立入禁止'},
     {w:'生コン|打設|アジテータ|ミキサー車', p:7, s:3, k:2, h:'【生コン車】の後退時の接触・はさまれ', m:'誘導員の配置、車両後方の立入禁止'},
-    {w:'モルタル|左官|コンクリート|生コン|セメント', p:4, s:2, k:2, h:'【セメント】による皮膚・目の炎症', m:'ゴム手袋・保護メガネの着用'},
+    {w:'モルタル|左官|コンクリート(?!カッター|吹付機|フィニ)|生コン|セメント', p:4, s:2, k:2, h:'【セメント】による皮膚・目の炎症', m:'ゴム手袋・保護メガネの着用'},
     {w:'型枠|支保工', p:9, s:3, k:2, h:'【型枠・支保工】の倒壊', m:'組立図どおりの施工、打設前の緊結点検'},
     {w:'型枠|脱型|ばらし', p:6, s:2, k:2, h:'【型枠解体材】の落下による受傷', m:'直下の立入禁止、材料の投下禁止'},
     {w:'鉄筋|配筋', p:7, s:2, k:2, h:'【差し筋】への転倒による刺傷', m:'鉄筋キャップの取付け、歩み板の設置'},
     {w:'アーク|電気溶接|溶接', p:8, s:3, k:2, h:'【溶接機】による感電', m:'自動電撃防止装置と絶縁手袋の点検'},
     {w:'アーク|溶接', p:5, s:2, k:2, h:'【溶接ヒューム】の吸入、目の炎症', m:'防じんマスク・遮光面の着用'},
-    {w:'塗装|吹付|防水|シンナー|接着剤|プライマー|ウレタン', p:9, s:3, k:2, h:'【有機溶剤】による中毒・引火', m:'換気の確保、防毒マスク着用、火気厳禁'},
+    {w:'塗装|吹付(?!機)|防水|シンナー|接着剤|プライマー|ウレタン', p:9, s:3, k:2, h:'【有機溶剤】による中毒・引火', m:'換気の確保、防毒マスク着用、火気厳禁'},
     {w:'防水|改質|トーチ|アスファルト', p:7, s:2, k:2, h:'【高温材・トーチ】によるやけど', m:'革手袋の着用、消火器の設置'},
     {w:'左官|塗り壁|漆喰|タイル', p:5, s:2, k:2, h:'【足場板・脚立】上での踏み外し', m:'作業床の幅の確認、身の乗り出し禁止'},
     {w:'高所作業車', p:9, s:3, k:2, h:'【高所作業車】からの墜落・はさまれ', m:'フルハーネス使用、上部障害物の確認'},
-    {w:'クレーン|ラフター|レッカー|ユニック', p:8, s:3, k:1, h:'【クレーン】の転倒', m:'地盤の確認、アウトリガー最大張出し'},
-    {w:'クレーン|ラフター|レッカー|ポンプ車|高所作業車', p:7, s:3, k:1, h:'【架空線】への接触による感電', m:'離隔距離の確保、監視人の配置'},
-    {w:'フォークリフト|リフト', p:9, s:3, k:2, h:'【フォークリフト】との接触・はさまれ', m:'走行範囲の立入禁止、誘導員の配置'},
+    {w:'クレーン|ラフター(?!フォーク)|レッカー|ユニック', p:8, s:3, k:1, h:'【クレーン】の転倒', m:'地盤の確認、アウトリガー最大張出し'},
+    {w:'クレーン|ラフター(?!フォーク)|レッカー|ポンプ車|高所作業車', p:7, s:3, k:1, h:'【架空線】への接触による感電', m:'離隔距離の確保、監視人の配置'},
+    {w:'フォークリフト|リフト|ラフターフォーク|テレハンドラー', p:9, s:3, k:2, h:'【フォークリフト】との接触・はさまれ', m:'走行範囲の立入禁止、誘導員の配置'},
     {w:'ピット|マンホール|槽|地下|酸欠|暗渠', p:10, s:3, k:2, h:'【酸欠・硫化水素】による中毒', m:'作業前の濃度測定、送風機による換気'},
-    {w:'杭|地盤改良|柱状改良', p:9, s:3, k:2, h:'【杭打機】の転倒・巻き込まれ', m:'敷鉄板の設置、旋回範囲の立入禁止'},
+    {w:'ローラー|グレーダー|ブルドーザ|ローダー|フィニッシャー|切削機|スタビライザー|クローラーダンプ|不整地運搬|スクレーパー', p:9, s:3, k:2, h:'【走行する機械】との接触・轢かれ', m:'作業半径内の立入禁止、誘導員の配置'},
+    {w:'高圧洗浄|ウォータージェット', p:8, s:3, k:2, h:'【高圧水】の噴射による受傷', m:'噴射方向の立入禁止、保護具の着用'},
+    {w:'杭|地盤改良|(?<!土質)改良機|柱状改良|オーガ|アースドリル|建柱車|(?:回転|リバース|BH|連続壁)掘削機', p:9, s:3, k:2, h:'【杭打機】の転倒・巻き込まれ', m:'敷鉄板の設置、旋回範囲の立入禁止'},
     {w:'山留|土留|矢板', p:9, s:3, k:2, h:'【土留め】の崩壊による埋没', m:'支保工の点検、掘削底への単独立入禁止'},
     {w:'ガラス|サッシ|建具', p:7, s:2, k:2, h:'【ガラス・サッシ】の落下による切創', m:'2人での運搬、耐切創手袋の着用'},
     {w:'石こうボード|クロス|軽鉄|LGS|造作|大工|木工事', p:5, s:2, k:2, h:'【切断工具・カッター】による切創', m:'刃の交換時の電源遮断、手袋の着用'},
     {w:'ガス管|都市ガス|プロパン', p:9, s:3, k:2, h:'【ガス漏れ】による引火・爆発', m:'元栓の閉止、ガス検知器での確認'},
-    {w:'活線|受電|キュービクル|盤|結線', p:9, s:3, k:2, h:'【充電部】への接触による感電', m:'停電・検電の確認、投入禁止札の掲示'},
+    {w:'活線|受電|キュービクル|(?<!地|路)盤|結線', p:9, s:3, k:2, h:'【充電部】への接触による感電', m:'停電・検電の確認、投入禁止札の掲示'},
     {w:'伐採|草刈|チェーンソー|植栽', p:8, s:3, k:2, h:'【刈払機・チェーンソー】による切創', m:'作業半径内の立入禁止、保護衣の着用'},
     {w:'アンカー|コア|穿孔|削孔', p:6, s:2, k:2, h:'【穿孔工具】の振れによる手首の受傷', m:'両手での保持、埋設物の事前確認'},
     {w:'清掃|片付|美装', p:5, s:2, k:2, h:'【床の段差・残材】によるつまずき', m:'通路の先行整理、照明の確保'},
     {w:'雨|ぬれ|ぬかる', p:5, s:2, k:2, h:'【濡れた足元】での滑り・転倒', m:'水分の除去、滑りにくい靴の着用'},
     {w:'強風|風が', p:6, s:3, k:2, h:'【強風】による資材の飛散・落下', m:'資材の結束、10分平均10m/s以上で中止'},
     {w:'夜間|暗い|照度', p:6, s:2, k:2, h:'【暗所作業】での踏み外し・接触', m:'投光器の設置、反射ベストの着用'},
-    {w:'重機|バックホ|ユンボ|車両系', p:9, s:3, k:2, h:'【重機旋回】による接触・巻き込まれ', m:'旋回範囲の立入禁止、合図者の配置'},
+    {w:'重機(?!運搬)|バックホ|ユンボ|車両系|つかみ機|グラップル|圧砕機|切断機|クラムシェル', p:9, s:3, k:2, h:'【重機旋回】による接触・巻き込まれ', m:'旋回範囲の立入禁止、合図者の配置'},
     {w:'重機|バックホ|ユンボ', p:6, s:3, k:2, h:'【重機死角】への立入りによる接触', m:'合図後、重機の停止を確認して接近'},
-    {w:'外壁|柱|梁|建物|建屋|重機.*解体|壁を倒', p:8, s:3, k:2, h:'【壁・柱】の不意の倒壊による下敷き', m:'上部から順に解体、倒壊側の立入禁止'},
+    {w:'外壁|(?<!建|支)柱(?!状)|(?<!橋)梁|建物|建屋|重機.*解体|壁を倒', p:8, s:3, k:2, h:'【壁・柱】の不意の倒壊による下敷き', m:'上部から順に解体、倒壊側の立入禁止'},
     {w:'屋根|瓦', p:9, s:3, k:2, h:'【屋根端部・踏み抜き】による墜落', m:'フルハーネス使用、歩み板の設置'},
     {w:'足場', p:9, s:3, k:2, h:'【足場】からの転落・墜落', m:'親綱の先行設置、フルハーネス使用'},
     {w:'足場|シート', p:6, s:3, k:1, h:'【部材手渡し】時の部材落下', m:'下部の立入禁止、声掛け後の受渡し'},
     {w:'足場|シート|囲い', p:5, s:3, k:1, h:'【足場・シート】の強風による倒壊', m:'壁つなぎの先行設置、強風時の作業中止'},
-    {w:'脚立|はしご|天井', p:7, s:2, k:2, h:'【脚立】からの転落・墜落', m:'水平な場所に設置、天板上の作業禁止'},
-    {w:'天井|内装|ボード|壁をはが|2階.*はが', p:7, s:2, k:2, h:'【天井材・壁材】の落下による受傷', m:'直下の立入禁止、上部から順に撤去'},
-    {w:'床', p:8, s:3, k:2, h:'【床開口部】からの墜落', m:'開口部周囲の手すり設置、立入禁止'},
-    {w:'床|下ろ|シュート', p:7, s:3, k:2, h:'【ガラ下ろし】時の飛来・落下', m:'下部に監視人を配置、合図後に投下'},
-    {w:'内装|ボード|はが|こわ|解体|はつり|粉', p:4, s:2, k:2, h:'【粉じん】の吸入', m:'散水、防じんマスクの着用'},
+    {w:'脚立|はしご(?!車)|天井', p:7, s:2, k:2, h:'【脚立】からの転落・墜落', m:'水平な場所に設置、天板上の作業禁止'},
+    {w:'天井|内装|ボード(?!運搬車)|壁をはが|2階.*はが', p:7, s:2, k:2, h:'【天井材・壁材】の落下による受傷', m:'直下の立入禁止、上部から順に撤去'},
+    {w:'(?<!低|高)床', p:8, s:3, k:2, h:'【床開口部】からの墜落', m:'開口部周囲の手すり設置、立入禁止'},
+    {w:'(?<!低|高)床|下ろ|シュート', p:7, s:3, k:2, h:'【ガラ下ろし】時の飛来・落下', m:'下部に監視人を配置、合図後に投下'},
+    {w:'内装|ボード(?!運搬車)|はが|こわ|解体|はつり|粉', p:4, s:2, k:2, h:'【粉じん】の吸入', m:'散水、防じんマスクの着用'},
     {w:'内装|はが|くぎ|木くず|解体', p:3, s:1, k:2, h:'【残存釘】の踏み抜き', m:'釘の先行除去、踏抜き防止靴の着用'},
     {w:'石綿|アスベスト', p:10, s:3, k:2, h:'【石綿】の吸入・飛散', m:'作業主任者の指揮、湿潤化後の除去'},
     {w:'@車|ダンプ|トラック|ユニック|回送|トレーラー', p:8, s:3, k:2, h:'【車両後退】時の第三者接触', m:'誘導員の配置、第三者の通行優先'},
@@ -263,10 +289,10 @@ const CONFIG = {
     {w:'ガス溶接|溶断|ボンベ', p:5, s:3, k:1, h:'【ガスボンベ】の転倒・ガス漏れ', m:'直立で固定、未使用時の元栓閉止'},
     {w:'サンダー|丸のこ|電動|はつり|切断', p:6, s:2, k:2, h:'【電動工具】の刃・破片による切創', m:'安全カバーの点検、保護メガネの着用'},
     {w:'配線|電気|電線|照明|分電', p:9, s:3, k:2, h:'【残存配線】への接触による感電', m:'検電後に切断、作業中札の掲示'},
-    {w:'水道|給水|排水|配管|ガス管', p:7, s:2, k:2, h:'【残存配管】切断時の漏水・ガス漏れ', m:'元栓の閉止、図面と現物の照合'},
+    {w:'水道(?!工事車)|給水(?!車)|排水|配管|ガス管', p:7, s:2, k:2, h:'【残存配管】切断時の漏水・ガス漏れ', m:'元栓の閉止、図面と現物の照合'},
     {w:'掘|基礎|埋設|試掘', p:8, s:3, k:1, h:'【埋設管】の損傷', m:'手掘りによる位置確認、目印の設置'},
     {w:'掘', p:6, s:3, k:1, h:'【掘削面】の崩壊による埋没', m:'安全勾配の確保、法肩への重量物禁止'},
-    {w:'運|重い|2人|ボード', p:3, s:1, k:2, h:'【重量物】運搬時の腰痛・足の受傷', m:'2人での運搬、通路の事前整理'},
+    {w:'運(?!搬車)|重い|2人|ボード(?!運搬車)', p:3, s:1, k:2, h:'【重量物】運搬時の腰痛・足の受傷', m:'2人での運搬、通路の事前整理'},
     {w:'道路|外まわり|囲い', p:5, s:3, k:1, h:'【道路際作業】での通行人との接触', m:'カラーコーンで区画、監視人の配置'},
     {w:'解体|はつり|重機', p:2, s:1, k:1, h:'【騒音・振動】による近隣への影響', m:'作業時間の遵守、近隣への事前声掛け'},
     {w:'@変更', p:7, s:2, k:2, h:'【手順変更】による誤作業', m:'作業開始前に変更手順を全員で周知'},
@@ -413,15 +439,15 @@ function aiRead(t){
 // 作業予定フォームの回答（回答_予定）を読む。見出しで列を探すので、列の順番は変わってもよい
 function formRead(t){
   const R=table(t),hi=R.findIndex(x=>x.some(v=>v.startsWith('作業日'))&&x.some(v=>v.startsWith('作業名')));if(hi<0)return{jobs:[],bad:0};
-  const H=R[hi],all=n=>H.flatMap((v,i)=>v.startsWith(n)?[i]:[]),at=n=>all(n)[0]??-1,I={ts:at('タイムスタンプ'),d:at('作業日'),co:at('会社名'),boss:at('職長名'),up:at('一次会社名'),name:at('作業名'),det:at('作業内容'),mac:at('使う機械'),pl:at('場所'),n:at('予定人員'),dup:at('人数の数え方'),nw:at('初めて'),kind:at('作業手順区分'),q:at('必要資格'),lead:at('資格を持つ人'),fire:at('火気'),note:at('連絡事項')},CI=['搬入・搬出（','資材名','車両','台数','到着の時刻','出発の時刻'].map(all);if(!CI[0].length)CI[0]=H.flatMap((v,i)=>v==='搬入・搬出'?[i]:[]);
+  const H=R[hi],all=n=>H.flatMap((v,i)=>v.startsWith(n)?[i]:[]),at=n=>all(n)[0]??-1,I={ts:at('タイムスタンプ'),d:at('作業日'),co:at('会社名'),boss:at('職長名'),up:at('一次会社名'),name:at('作業名'),det:at('作業内容'),mac:at('使う機械'),pl:at('場所'),n:at('予定人員'),dup:at('人数の数え方'),nw:at('初めて'),kind:at('作業手順区分'),q:at('必要資格'),lead:at('資格を持つ人'),r1:at('作業主任者'),r2:at('作業指揮者'),r3:at('玉掛者'),r4:at('合図者'),fire:at('火気'),note:at('連絡事項')},CI=['搬入・搬出（','資材名','車両','台数','到着の時刻','出発の時刻'].map(all);if(!CI[0].length)CI[0]=H.flatMap((v,i)=>v==='搬入・搬出'?[i]:[]);
   const by=new Map;let bad=0;const tm=v=>(v||'').normalize('NFKC').match(/^\d{1,2}:\d{2}/)?.[0]||'';
   for(const x of R.slice(hi+1)){const v=k=>x[I[k]]||'',date=isoD(v('d')),n=num(v('n').normalize('NFKC').replace(/\D/g,''));if(!date||!v('co')||!v('name')||!n){bad++;continue}
     const cars=[0,1].map(i=>{const[io,mat,car,count,from,to]=CI.map(c=>x[c[i]]||'');return{io,mat:mat.slice(0,14),car,count:num(count.normalize('NFKC').replace(/\D/g,''))||1,from:tm(from),to:tm(to)}}).filter(c=>c.io&&c.from&&c.to&&mins(c.to)>mins(c.from));
-    const o={date,co:canon(v('co')).slice(0,20),boss:v('boss').slice(0,12),up:v('up')?canon(v('up')):'',name:v('name').slice(0,20),detail:v('det').slice(0,120),machine:v('mac').slice(0,24),place:v('pl'),n,dup:v('dup').includes('同じ人'),newN:num(v('nw').normalize('NFKC').replace(/\D/g,''))||0,kind:v('kind').slice(0,2)||'継続',quals:v('q').split(/[,、]\s*/).filter(Boolean),leader:v('lead').slice(0,24),fire:/^(有|使う)/.test(v('fire')),fireK:v('fire').match(/^有[（(](.+)[）)]$/)?.[1]||'',cars,note:v('note').slice(0,60),ts:v('ts')};
+    const o={date,co:canon(v('co')).slice(0,20),boss:v('boss').slice(0,12),up:v('up')?canon(v('up')):'',name:v('name').slice(0,20),detail:v('det').slice(0,120),machine:v('mac').slice(0,40),roles:{chief:v('r1').slice(0,12),lead:v('r2').slice(0,12),sling:v('r3').slice(0,12),flag:v('r4').slice(0,12)},place:v('pl'),n,dup:v('dup').includes('同じ人'),newN:num(v('nw').normalize('NFKC').replace(/\D/g,''))||0,kind:v('kind').slice(0,2)||'継続',quals:v('q').split(/[,、]\s*/).filter(Boolean),leader:v('lead').slice(0,24),fire:/^(有|使う)/.test(v('fire')),fireK:v('fire').match(/^有[（(](.+)[）)]$/)?.[1]||'',cars,note:v('note').slice(0,60),ts:v('ts')};
     const k=`${date}|${norm(o.co)}|${norm(o.name)}`;by.delete(k);by.set(k,o)}   // 下の行ほど新しい。同じ作業は新しいほうに入れ替わる
   return{jobs:[...by.values()],bad};
 }
-const sigK=(dt,c)=>hash([ofCo(dt,c).map(j=>[sigJ(j),j.n,j.dup,hz(j)]),dayOf(dt).adj]);
+const sigK=(dt,c)=>hash([ofCo(dt,c).map(j=>[sigJ(j),j.n,j.dup,hz(j),...(roleT(j)?[roleT(j)]:[])]),dayOf(dt).adj]);
 
 /* ---------- 重なり・抜け・食い違い ---------- */
 const deliveries=dt=>{const L=jobs(dt).flatMap(j=>j.cars.map(c=>({...c,co:j.co,a:mins(c.from),b:mins(c.to)}))).sort((a,b)=>a.a-b.a||a.b-b.b);for(const d of L)d.hit=L.some(e=>e!==d&&e.a<d.b&&d.a<e.b);return L};
@@ -461,13 +487,18 @@ const val=p=>p.split('.').reduce((o,k)=>o?.[k],draft);
 const setv=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],draft)[l]=v};
 const inp=(p,max,o='')=>`<input id="i-${p}" data-p="${p}" maxlength="${max}" value="${esc(val(p))}" ${o}>`;
 const area=(p,max,ph='',lab='')=>`<textarea class="one" id="i-${p}" data-p="${p}" maxlength="${max}" placeholder="${esc(ph)}" ${lab?`aria-label="${esc(lab)}"`:''}>${esc(val(p))}</textarea>`;
+// 種類を選ぶと、その種類の車が次の欄に出る。選んだ名前は、自由に書ける欄に入る
+const pickOpts=g=>`<option value="">名前を選ぶ</option>${C.cars[g][2].split(' ').map(n=>`<option>${esc(n)}</option>`).join('')}`;
+const pick=(p,m)=>{const O=C.cars.map((g,i)=>[g,i]);if(m)O.sort((a,b)=>(b[0][1]?1:0)-(a[0][1]?1:0)||a[1]-b[1]);const v=m?'':String(val(p)||''),at=v?C.cars.findIndex(g=>g[2].split(' ').includes(v)):-1;
+  return`<div class="row" style="margin-bottom:10px"><select data-pg="${p}" aria-label="車両・機械の種類"><option value="">種類から探す</option>${O.map(([g,i])=>`<option value="${i}" ${i===at?'selected':''}>${esc(g[0])}</option>`).join('')}</select><select data-pk="${p}" ${m?'data-m':''} aria-label="車両・機械の名前" ${at<0?'hidden':''}>${at<0?'':pickOpts(at)}</select></div>`};
 const sel=(p,opts,ph='選んでください')=>`<select id="i-${p}" data-p="${p}"><option value="">${ph}</option>${opts.map(o=>`<option ${String(val(p))===String(o)?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
 const radios=(p,label,opts,help='')=>`<fieldset class="q"><legend>${label}</legend>${help?`<p class="help">${help}</p>`:''}${opts.map(o=>`<label class="opt"><input type="radio" name="${p}" data-p="${p}" value="${esc(o)}" ${val(p)===o?'checked':''}><span>${esc(o)}</span></label>`).join('')}</fieldset>`;
 const btn=(a,t,k='',o='')=>`<button class="btn ${k}" data-a="${a}" ${o}>${t}</button>`;
 const list=(L,cls='')=>L.length?`<div class="odds ${cls}"><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
 const err=L=>tried&&L.length?`<div class="warn" id="err" role="alert" tabindex="-1"><strong>まだ終わっていません</strong><ul style="margin:6px 0 0;padding-left:1.2em">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
 const checks=(p,label,opts,help='')=>`<fieldset class="q"><legend>${label}</legend>${help?`<p class="help">${help}</p>`:''}${opts.map(([v,t])=>`<label class="opt"><input type="checkbox" data-l="${p}" value="${esc(v)}" ${val(p).map(String).includes(String(v))?'checked':''}><span>${rounds(esc(t))}</span></label>`).join('')}</fieldset>`;
-const jobSum=j=>`<dl class="sum" style="margin-top:8px">${[['くわしく',j.detail],...(j.machine?[['使う機械',j.machine]]:[]),['場所',j.place],['人数',`${j.n}人${j.dup?'（ほかの作業と同じ人）':''}${j.newN?`　初めての人 ${j.newN}人`:''}`],['手順',j.kind],['資格',j.quals.length?`${j.quals.join('、')}\n${j.leader||''}`:'なし'],['火気',j.fire?'使う':'使わない'],['搬入出',j.cars.map(carT).join('\n')||'なし'],...(j.note?[['連絡',j.note]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd style="white-space:pre-line">${esc(b)}</dd></div>`).join('')}</dl>`;
+const roleT=j=>C.roles.filter(([k])=>j.roles?.[k]).map(([k,t])=>`${t}：${j.roles[k]}`).join('\n');
+const jobSum=j=>`<dl class="sum" style="margin-top:8px">${[['くわしく',j.detail],...(j.machine?[['使う機械',j.machine]]:[]),['場所',j.place],['人数',`${j.n}人${j.dup?'（ほかの作業と同じ人）':''}${j.newN?`　初めての人 ${j.newN}人`:''}`],['手順',j.kind],['資格',j.quals.length?`${j.quals.join('、')}\n${j.leader||''}`:'なし'],...(roleT(j)?[['役割',roleT(j)]]:[]),['火気',j.fire?'使う':'使わない'],['搬入出',j.cars.map(carT).join('\n')||'なし'],...(j.note?[['連絡',j.note]]:[])].map(([a,b])=>`<div><dt>${a}</dt><dd style="white-space:pre-line">${esc(b)}</dd></div>`).join('')}</dl>`;
 const perSheet=()=>C.kykRisks;   // 用紙に入る危険の数
 const srcC=r=>r.src==='g'?'cg':r.src==='s'?'cs':'ca',mine=()=>isK()?'s':'g';
 const risk=(r,i)=>`<li class="${i?'':'top'}"><span>${i?'':'<b class="tag2">いちばん大事</b>'}<span class="${srcC(r)}">${esc(r.h)}<br>→ ${esc(r.m)}</span><small class="pr p${pri(r)}">評価 ${pri(r)}　${esc(C.priority[pri(r)-1])}</small></span></li>`;
@@ -519,7 +550,7 @@ V.job=()=>{const D=draft;return`<h2 tabindex="-1">${D.id?(use==='all'?'予定の
   ${isD()?`${F('co','協力会社名',inp('co',20,'list="cl"'))}<datalist id="cl">${C.companies.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${F('boss','職長名',inp('boss',12))}`:''}
   ${F('name','作業名',inp('name',20,'placeholder="例：2階の内装解体"'),'短く書いてください。くわしい内容は次に書きます。')}
   ${F('detail','作業の内容（くわしく）',area('detail',120,'例：2階の床をはがして、ガラを1階へ下ろす。バールと電動工具を使う。階段の横に穴があく'),'キーボードのマイクを押して、話して入れてもかまいません。どこで、何を、どうやって、使う機械、高さ、気になること。ここから危険を予測します。')}
-  ${F('machine','使う機械と台数 <span class="tag">なければ空欄</span>',inp('machine',24,'placeholder="例：バックホウ0.25 1台"'))}
+  ${F('machine','使う機械と台数 <span class="tag">なければ空欄</span>',pick('machine',1)+inp('machine',40,'placeholder="例：バックホウ0.25 1台"'),'種類から選ぶか、自由に書いてください。2つめも続けて選べます。')}
   ${F('place','場所',sel('place',C.places))}
   ${F('n','人数',`<div class="unit">${inp('n',2,'inputmode="numeric" data-n')}人</div>`)}
   <label class="opt"><input type="checkbox" data-b="dup" ${D.dup?'checked':''}><span>同じ日のほかの作業と、同じ人がする<small>人数の合計に、二重に入れません</small></span></label>
@@ -527,9 +558,10 @@ V.job=()=>{const D=draft;return`<h2 tabindex="-1">${D.id?(use==='all'?'予定の
   ${radios('kind','作業のやり方',['新規','継続','変更'],'新規＝初めてする作業。継続＝前と同じやり方。変更＝機械、順番、やり方が前と変わった。')}
   ${checks('quals','必要な資格',C.quals.map(q=>[q,q]),'いらないときは、選ばずに進んでください。')}
   ${D.quals.length?F('leader','その資格を持っていて、作業する人の名前',inp('leader',24)):''}
+  <fieldset class="q"><legend>役割の人の名前 <span class="tag">いなければ空欄</span></legend><p class="help">KYK用紙の1番に出ます。空欄にした所は、紙に手で書けます。</p>${C.roles.map(([k,t])=>`<div style="margin-top:12px"><label for="i-roles.${k}">${t}</label>${inp(`roles.${k}`,12)}</div>`).join('')}</fieldset>
   <fieldset class="q"><legend>火を使いますか</legend><div class="row two">${[['使わない',false],['使う',true]].map(([t,v])=>`<label class="opt"><input type="radio" name="fire" data-fire="${v?1:0}" ${D.fire===v?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
 
-  <h2>搬入・搬出</h2><datalist id="cars">${C.cars.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${D.cars.map((c,i)=>{const p=`cars.${i}.`;return`<div class="item"><strong>${i+1}件目</strong>${radios(p+'io','どちらですか',['搬入','搬出'])}${F(p+'mat','運ぶ物',inp(p+'mat',14,'placeholder="例：木くず、足場材"'))}${F(p+'car','車',inp(p+'car',16,'list="cars" placeholder="例：生コン車、4tダンプ"'),'自由に書けます。候補から選んでもかまいません。')}${F(p+'count','台数',`<div class="unit">${inp(p+'count',2,'inputmode="numeric" data-n')}台</div>`)}${F(p+'from','着く時刻',sel(p+'from',times.slice(0,-1)))}${F(p+'to','出ていく時刻',sel(p+'to',times.slice(1)),'何台か続けて来るときは、最後の車が出る時刻。')}<button class="x" data-a="delcar" data-i="${i}">この搬入出を消す</button></div>`}).join('')}
+  <h2>搬入・搬出</h2>${D.cars.map((c,i)=>{const p=`cars.${i}.`;return`<div class="item"><strong>${i+1}件目</strong>${radios(p+'io','どちらですか',['搬入','搬出'])}${F(p+'mat','運ぶ物',inp(p+'mat',14,'placeholder="例：木くず、足場材"'))}${F(p+'car','車',pick(p+'car')+inp(p+'car',16,'placeholder="例：生コン車、4tダンプ"'),'種類から選ぶか、自由に書いてください。')}${F(p+'count','台数',`<div class="unit">${inp(p+'count',2,'inputmode="numeric" data-n')}台</div>`)}${F(p+'from','着く時刻',sel(p+'from',times.slice(0,-1)))}${F(p+'to','出ていく時刻',sel(p+'to',times.slice(1)),'何台か続けて来るときは、最後の車が出る時刻。')}<button class="x" data-a="delcar" data-i="${i}">この搬入出を消す</button></div>`}).join('')}
   ${D.cars.length<2?`<div class="row">${btn('addcar',D.cars.length?'もう1件入れる':'搬入・搬出がある','s')}</div>`:''}
   ${use==='all'?F('note','元請への連絡 <span class="tag">なければ空欄</span>',area('note',60)):''}
   <div class="nav">${btn('savejob',use==='all'?'この予定を届ける':'この作業を決める','go')}${btn('back','やめる')}</div>`};
@@ -778,7 +810,7 @@ function kykSheet(dt,co,ex){
     title(1,'作業予定');const WC=[['№',7],['場所',23],['作業内容（区分）',44],['作業方法・使用機械',52],['予定',10],['実際',11],['必要資格・保有者',39]];heads8(WC,4);
     J.forEach((j,m)=>{let a=X;[[i*PER+m+1,{al:1,b:1}],[j.place,{c:INK.s}],[`${j.name}（${j.kind}）`,{c:INK.s,b:1,f:3.2}],[j.detail+(j.machine?`［${j.machine}］`:''),{c:INK.s,f:2.7}],[(j.dup?`(${j.n})`:j.n)+'人',{al:1,c:INK.s}],[ex?(j.dup?`(${j.n})`:j.n)+'人':'　　人',{al:ex?1:2,c:ex?V:'#000'}],[j.quals.length?`${j.quals.map(z=>C.short[z]||z).join('・')}：${j.leader||''}`:'なし',{c:INK.s,f:2.7}]].forEach(([t,o],c)=>{put(a,y,WC[c][1],hJ,t,o);a+=WC[c][1]});y+=hJ;line(X,y,R,y)});
     line(X+126,y-hJ*J.length,X+126,y);line(X+136,y-hJ*J.length,X+136,y);line(X+147,y-hJ*J.length,X+147,y);
-    ['作業主任者','作業指揮者','玉掛者','合図者'].forEach((t,m)=>{const a=X+m*WD/4;tag(a,y,40,t);if(ex)put(a+16,y+.8,WD/4-16,6.4,[E.chief,E.lead,'',E.flag][m]||'該当なし',{c:V});if(m)line(a,y,a,y+7.5)});y+=7.5;line(X,y,R,y,.35,'#000');
+    C.roles.forEach(([k,t],m)=>{const a=X+m*WD/4,v=[...new Set(J.flatMap(j=>(j.roles?.[k]||(j.quals.length===1&&(k==='chief'?/作業主任者/.test(j.quals[0]):k==='sling'&&j.quals[0]==='玉掛け')?j.leader:'')||'').split(/[・、,，]/)).map(v=>v.trim()).filter(Boolean))].join('・');tag(a,y,40,t);if(v)put(a+16,y+.8,WD/4-16,6.4,v,{c:INK.s,b:1});else if(ex)put(a+16,y+.8,WD/4-16,6.4,[E.chief,E.lead,'',E.flag][m]||'該当なし',{c:V});if(m)line(a,y,a,y+7.5)});y+=7.5;line(X,y,R,y,.35,'#000');
     // 2 元請から
     title(2,'元請連絡調整事項');for(const[t,v,c,hit]of tell){if(hit)fill(X,y,WD,4.4,INK.w);put(X,y,16,4.4,t,{f:2.6,b:1});put(X+16,y,WD-16,4.4,v,{f:3,c,b:hit});y+=4.4;line(X,y,R,y)}
     // 3 危険と対策
@@ -918,8 +950,8 @@ async function savePdf(){
 
 /* ---------- 操作 ---------- */
 const blankCar=()=>({io:'',mat:'',car:'',count:'1',from:'',to:''});
-const blank=date=>({id:'',date,name:'',detail:'',machine:'',leader:'',place:'',n:'',dup:false,newN:'',kind:'',quals:[],fire:null,cars:[],note:''});
-const toForm=j=>{const{hz,at,co,boss,up,off,...r}=structuredClone(j);return{...r,newN:r.newN||''}};
+const blank=date=>({id:'',date,name:'',detail:'',machine:'',leader:'',place:'',n:'',dup:false,newN:'',kind:'',quals:[],roles:{},fire:null,cars:[],note:''});
+const toForm=j=>{const{hz,at,co,boss,up,off,...r}=structuredClone(j);return{...r,roles:r.roles||{},newN:r.newN||''}};
 const FIELDS=['name','detail','place','kind','fire'];
 const jobBy=b=>DB.jobs.find(j=>j.id===b.dataset.id);
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -936,7 +968,7 @@ const A={
   off(b){const j=jobBy(b);j.off=true;msg=use==='all'?`「${j.name}」を中止にしました。`:`「${j.name}」を取り消しました。`;back()},
   none(b){DB.none[key(day(+b.dataset.n),me.co)]=1;msg='作業なしと届けました。';back()},
   addcar(){draft.cars.push(blankCar());redraw()},delcar(b){draft.cars.splice(+b.dataset.i,1);redraw()},
-  savejob(){if(jobLeft().length)return fail();const W=who(),{copied,...D}=draft,o=DB.jobs.find(j=>j.id===D.id),r={...D,id:D.id||uid(),...W,at:o?.at??Date.now(),name:D.name.trim(),detail:D.detail.trim(),note:D.note.trim(),machine:D.machine.trim(),leader:D.quals.length?D.leader.trim():'',n:num(D.n),newN:num(D.newN)||0,cars:D.cars.map(c=>({...c,mat:c.mat.trim(),car:c.car.trim(),count:num(c.count)}))};
+  savejob(){if(jobLeft().length)return fail();const W=who(),{copied,...D}=draft,o=DB.jobs.find(j=>j.id===D.id),r={...D,id:D.id||uid(),...W,at:o?.at??Date.now(),name:D.name.trim(),detail:D.detail.trim(),note:D.note.trim(),machine:D.machine.trim(),roles:Object.fromEntries(C.roles.map(([k])=>[k,String(D.roles?.[k]||'').trim()])),leader:D.quals.length?D.leader.trim():'',n:num(D.n),newN:num(D.newN)||0,cars:D.cars.map(c=>({...c,mat:c.mat.trim(),car:c.car.trim(),count:num(c.count)}))};
     if(o)Object.assign(o,r);else DB.jobs.push(r);delete DB.none[key(D.date,W.co)];msg=use!=='all'?(o?'作業を直しました。':'作業を入れました。同じ日にほかの作業があれば、続けて入れてください。'):o?'訂正が元請に届きました。':'予定が元請に届きました。同じ日にほかの作業があれば、続けて入れてください。';back()},
   endco(b){const co=b.dataset.co,L=ofCo(day(0),co),e=DB.ends[key(day(0),co)];draft={paper:'',trouble:'',troubleText:'',...structuredClone(e||{}),co,ns:Object.fromEntries(L.map(j=>[j.id,e?.ns?.[j.id]??j.n]))};go('end')},
   saveend(){if(endLeft().length)return fail();const{co,...e}=draft,L=ofCo(day(0),co);L.forEach(j=>e.ns[j.id]=num(e.ns[j.id]));DB.ends[key(day(0),co)]={...e,n:L.reduce((t,j)=>t+(j.dup?0:e.ns[j.id]),0)};msg=`${co}の、実際の人数を入れました。安全日誌に入ります。`;back()},
@@ -994,6 +1026,8 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.use){use=d.use;DB=empty();role=gDate='';me={co:'',boss:'',up:''};draft=null;load();gDate||=day(0);try{history.replaceState(null,'','#'+use)}catch{}view=[''];draw(false);$('main').querySelector(`[data-use=${use}]`).focus();return}
   // 前に入れた会社なら、職長名を写す
   if(d.p==='co'&&isD()&&!draft.boss){const j=DB.jobs.findLast(j=>norm(j.co)===norm(t.value));if(j){draft.boss=j.boss;return redraw()}}
+  if('pg'in d){const n=t.nextElementSibling;n.hidden=t.value==='';n.innerHTML=t.value===''?'':pickOpts(t.value);return}
+  if('pk'in d){if(!t.value)return;const o=$('i-'+d.pk),old=o.value.trim(),v='m'in d?`${old?old+'、':''}${t.value} 1台`:t.value;if(v.length<=o.maxLength){o.value=v;setv(d.pk,v);save()}if('m'in d)t.value='';return}
   if('re'in d)redraw();
   else if(d.l){const L=val(d.l).map(String).filter(x=>x!==t.value);setv(d.l,t.checked?[...L,t.value]:L);d.l==='quals'?redraw():save()}
   else if(d.b){setv(d.b,t.checked);save()}
