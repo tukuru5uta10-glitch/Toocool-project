@@ -23,9 +23,11 @@ async function find(im,r,max){const k=Math.min(max/Math.max(r.w,r.h),2),w=Math.m
   // 横に長い行の傾きを、短い行にも使う
   const long=L.filter(b=>Math.abs(b.a)<.5&&(q=>q.w>q.h*3)(box(b,b.a))).map(b=>b.a).sort((a,b)=>a-b),mid=long[long.length>>1]||0;
   return L.map(b=>{let a=b.a,q=box(b,a);if(Math.abs(a)>.5||q.w<q.h*3)q=box(b,a=mid);const g=q.w*q.h*1.6/(2*(q.w+q.h)),c=Math.cos(a),s=Math.sin(a),u=(q.u0+q.u1)/2,v=(q.v0+q.v1)/2;return{x:r.x+(u*c-v*s)*sx,y:r.y+(u*s+v*c)*sy,w:(q.w+2*g)*sx,h:(q.h+2*g)*sy,a}}).filter(b=>b.w>5&&b.h>5&&b.h<b.w*1.6)}
+/* 字の地の色（上下のふちの、まん中の値）。板の外の字を見分けるため */
+const ground=w=>{const d=[cx.getImageData(0,1,w,3).data,cx.getImageData(0,44,w,3).data];return[0,1,2].map(c=>{const v=[];for(const a of d)for(let i=c;i<a.length;i+=4)v.push(a[i]);return v.sort((p,q)=>p-q)[v.length>>1]})};
 /* 1行を読む */
 async function read(im,b){const w=Math.min(1600,Math.max(24,Math.round(b.w*48/b.h))),W=Math.max(160,Math.ceil(w/32)*32),k=48/b.h;size(W,48);cx.save();cx.beginPath();cx.rect(0,0,w,48);cx.clip();cx.translate(w/2,24);cx.scale(k,k);cx.rotate(-b.a);cx.drawImage(im,-b.x,-b.y);cx.restore();
-  const o=await rec.run({[rec.inputNames[0]]:tensor(w,48,W)}),t=o[rec.outputNames[0]],[,T,N]=t.dims,d=t.data;let s='',c=0,n=0,last=0;for(let i=0;i<T;i++){let m=0,v=-1;for(let j=i*N,e=j+N,q=j;q<e;q++)if(d[q]>v){v=d[q];m=q-j}if(m&&m!==last){s+=ji[m]??'';c+=v;n++}last=m}return{...b,t:s.trim(),c:n?c/n:0}}
+  const g=ground(w);const o=await rec.run({[rec.inputNames[0]]:tensor(w,48,W)}),t=o[rec.outputNames[0]],[,T,N]=t.dims,d=t.data;let s='',c=0,n=0,last=0;for(let i=0;i<T;i++){let m=0,v=-1;for(let j=i*N,e=j+N,q=j;q<e;q++)if(d[q]>v){v=d[q];m=q-j}if(m&&m!==last){s+=ji[m]??'';c+=v;n++}last=m}return{...b,t:s.trim(),c:n?c/n:0,g}}
 /* 近くにある行どうしを、1つの板としてまとめる */
 function groups(B){const g=B.map((_,i)=>i),f=i=>g[i]===i?i:g[i]=f(g[i]);B.forEach((a,i)=>B.slice(0,i).forEach((b,j)=>{const h=Math.max(a.h,b.h),dx=Math.abs(a.x-b.x)-(a.w+b.w)/2,dy=Math.abs(a.y-b.y)-(a.h+b.h)/2;if(dx<h*3&&dy<h*1.8&&Math.min(a.h,b.h)>h*.35)g[f(i)]=f(j)}));const m={};B.forEach((b,i)=>(m[f(i)]||=[]).push(b));return Object.values(m).filter(l=>l.length>1).sort((a,b)=>b.length-a.length)}
 async function photo(blob){const im=await createImageBitmap(blob,{imageOrientation:'from-image'});try{const W=im.width,H=im.height,g=groups(await find(im,{x:0,y:0,w:W,h:H},960)),out=[],did=[];
