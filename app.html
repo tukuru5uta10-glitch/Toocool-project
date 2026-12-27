@@ -12,13 +12,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
-<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程の4つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
+<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程、出退勤の5つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&family=Zen+Old+Mincho:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261227b">
+<link rel="stylesheet" href="css/site.css?v=20261227c">
 </head>
 <body class="sub">
 <header>
@@ -34,7 +34,7 @@
 <div class="ph">
   <span class="en">App</span>
   <h1>現場の書類を、スマホで</h1>
-  <p>新規、KYK、日誌、絵工程。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
+  <p>新規、KYK、日誌、絵工程、出退勤。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
 </div>
 <section class="blk">
   <ul class="grid apps">
@@ -42,8 +42,9 @@
     <li><a href="#kyk"><b>KYK</b><em>安全ミーティング報告書</em>今日の作業を入れると、危険と対策が並んだ用紙ができます。</a></li>
     <li><a href="#nisshi"><b>日誌</b><em>安全日誌</em>作業、危険と対策、搬入出、巡視が、A4横・1枚にまとまります。</a></li>
     <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
+    <li><a href="#kintai"><b>出退勤</b><em>出退勤ロガー</em>現場に貼ったQRをスマホで読むと、出勤と退勤の時刻と場所が残ります。直行直帰の現場に。</a></li>
   </ul>
-  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。</p>
+  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。出退勤の時刻と位置情報も送りません。</p>
 </section>
 <section class="blk" id="shinki">
   <h2 class="bh">新規　新規入場者調査票</h2>
@@ -143,6 +144,25 @@
     </div>
   </div>
   <figure class="sheetfig wide"><a href="img/ekoutei-form.png"><img class="pp" src="img/ekoutei-form.png" alt="絵工程をA3横に印刷した見本" width="1600" height="1132" loading="lazy"></a><figcaption>鉄骨建て方の日の印刷見本。車と重機の寸法、通り道、旋回範囲は目安です。クレーンの能力や地盤は計算していません。必ず実際の車両の諸元と性能表、現場で確かめてください。</figcaption></figure>
+</section>
+<section class="blk" id="kintai">
+  <h2 class="bh">出退勤　出退勤ロガー</h2>
+  <p class="lead">事務所に寄らない、現場への直行直帰に。現場に貼ったQRをスマホのカメラで読むと、その時の時刻と場所が残ります。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/kintai-screen.png" alt="出勤用のQRを読んだ画面。出勤しました、時刻、現場名が大きく出ている" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>読むだけで打刻</dt><dd>アプリを入れたり、ログインしたりする手間はありません。出勤用か退勤用のQRを読むと、結果が大きく出ます。</dd>
+        <dt>場所も残ります</dt><dd>時刻と一緒に位置情報を記録し、地図で確かめられます。QRの写真を使って離れた所で打刻しても、その場所が残ります。位置情報を許可していない打刻には、印が付きます。</dd>
+        <dt>まちがいを知らせます</dt><dd>二重の打刻は記録しません。別の現場のQRを読むと、現場の移動として記録するかを聞きます。打刻忘れには印が付きます。</dd>
+        <dt>月の集計とCSV</dt><dd>出勤日数、勤務時間の合計、1日の平均が出ます。CSVで書き出して、エクセルで開けます。</dd>
+        <dt>QRも作れます</dt><dd>現場名を入れると、出勤用と退勤用のQRがA4・1枚に並びます。印刷して詰所に貼るだけです。</dd>
+      </dl>
+      <a class="btn" href="kintai.html">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。QRがなくても、ボタンで打刻を試せます。</p>
+    </div>
+  </div>
+  <figure class="sheetfig"><a href="img/kintai-qr.png"><img class="pp" src="img/kintai-qr.png" alt="現場に貼る出勤用と退勤用のQRの見本" width="1000" height="1415" loading="lazy"></a><figcaption>現場に貼るQRの見本。スマホのカメラで読むと、実際に打刻を試せます。記録は本人のスマホの中だけに残り、本人が消すこともできます。会社へは、CSVを書き出して渡す形です。</figcaption></figure>
 </section>
 <section class="blk" id="rendou">
   <h2 class="bh">必要な場合は、つなげます</h2>
