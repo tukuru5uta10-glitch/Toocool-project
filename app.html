@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
-<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程、出退勤の5つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
+<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程、出退勤、写真台帳の6つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +34,7 @@
 <div class="ph">
   <span class="en">App</span>
   <h1>現場の書類を、スマホで</h1>
-  <p>新規、KYK、日誌、絵工程、出退勤。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
+  <p>新規、KYK、日誌、絵工程、出退勤、写真台帳。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
 </div>
 <section class="blk">
   <ul class="grid apps">
@@ -43,8 +43,9 @@
     <li><a href="#nisshi"><b>日誌</b><em>安全日誌</em>作業、危険と対策、搬入出、巡視が、A4横・1枚にまとまります。</a></li>
     <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
     <li><a href="#kintai"><b>出退勤</b><em>出退勤ロガー</em>現場に貼ったQRをスマホで読むと、出勤と退勤の時刻と場所が残ります。直行直帰の現場に。</a></li>
+    <li><a href="#shashin"><b>写真台帳</b><em>工事写真台帳</em>スマホで撮った写真から、黒板のある写真だけを集めて、工種ごとの台帳にします。</a></li>
   </ul>
-  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。出退勤のお試し版の時刻と位置情報も送りません。</p>
+  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。出退勤のお試し版の時刻と位置情報、写真台帳の写真と文字も送りません。</p>
 </section>
 <section class="blk" id="shinki">
   <h2 class="bh">新規　新規入場者調査票</h2>
@@ -174,6 +175,25 @@
   <figure class="sheetfig wide"><a href="img/kintai-honsha.png"><img class="pp" src="img/kintai-honsha.png" alt="左に現場のスマホ、右に本社の表。今、現場にいる人と打刻の時刻が並んでいる" width="1440" height="900" loading="lazy"></a><figcaption>左が現場のスマホ、右が本社の画面の見本です。会社、人、現場は架空です。一度開いたスマホなら、電波がない現場でも時刻を残し、つながった時に送ります。送るのは打刻した時の位置だけで、勤務中の居場所は追いません。</figcaption></figure>
   <a class="btn" href="kintai-honsha-mihon.html">本社の画面の見本を試す</a>
   <p class="note">時間外は、会社の終業より後の時間です。1日8時間・週40時間を超えたかどうかと、深夜の割増は計算しません。給料の計算に使う前に、就業規則と合っているかを確かめてください。御社のGoogleスプレッドシートにつなぐ設定が必要です。別途お見積りします。</p>
+</section>
+<section class="blk" id="shashin">
+  <h2 class="bh">写真台帳　工事写真台帳</h2>
+  <p class="lead">写真を1枚ずつ選んで、黒板の字を打ちこむ作業を減らします。いつものカメラや電子黒板アプリで撮った写真から、黒板のある写真を見つけて字を読み、台帳に並べます。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/shashin-screen.png" alt="写真台帳の画面。工種のボタンの下に、写真と文字の入った台帳が出ている" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>写真を選びません</dt><dd>写真のフォルダを1度決めれば、あとはボタンを押すたびに新しい写真だけを見ます。黒板のない写真は台帳に入れません。要らない写真は、できた台帳を見て外します。</dd>
+        <dt>黒板の字を読みます</dt><dd>工事名、工種、測点、内容を読んで、台帳の欄に入れます。読みに自信のない写真は番号で知らせるので、そこを見て直せます。</dd>
+        <dt>現場と工種に分けます</dt><dd>いくつかの現場の写真が混ざっていても、黒板の工事名で分けて、現場ごと、工種ごとの台帳にします。</dd>
+        <dt>PDFとエクセルで出ます</dt><dd>A3横に6枚の台帳です。工種ごとのフォルダに分けた写真と一緒に、1つのZIPにもまとめられます。</dd>
+        <dt>写真は外に出ません</dt><dd>字を読むのもスマホの中です。元の写真には手を加えません。黒板の書きまちがいは、写真を直さずに備考に書きます。</dd>
+      </dl>
+      <a class="btn" href="shashin.html">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。開くと架空の現場の見本が出ます。自分の写真で試すときは、最初の1回だけ約36MBを受け取るので、Wi-Fiで開いてください。</p>
+    </div>
+  </div>
+  <figure class="sheetfig wide"><a href="img/shashin-form.jpg"><img class="pp" src="img/shashin-form.jpg" alt="工事写真台帳の見本。左右に3枚ずつ、鉄筋工事の写真と文字が並んでいる" width="1600" height="1131" loading="lazy"></a><figcaption>台帳の見本。写真は見本のために描いた絵で、現場は架空です。フォルダから自動で集める使い方は、AndroidのChromeで確かめています。iPhoneでは、写真をまとめて選ぶか、この画面から撮る形です（実機ではまだ確かめていません）。手書きの黒板は、字によって読みまちがえることがあります。出す前に、写真と文字が合っているかを必ず確かめてください。写真はブラウザの中に残るので、ときどきZIPで控えを取ってください。電子納品の形式には対応していません。</figcaption></figure>
 </section>
 <section class="blk" id="rendou">
   <h2 class="bh">必要な場合は、つなげます</h2>
