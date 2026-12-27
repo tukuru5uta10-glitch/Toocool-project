@@ -30,10 +30,19 @@ async function read(im,b){const w=Math.min(1600,Math.max(24,Math.round(b.w*48/b.
   const g=ground(w);const o=await rec.run({[rec.inputNames[0]]:tensor(w,48,W)}),t=o[rec.outputNames[0]],[,T,N]=t.dims,d=t.data;let s='',c=0,n=0,last=0;for(let i=0;i<T;i++){let m=0,v=-1;for(let j=i*N,e=j+N,q=j;q<e;q++)if(d[q]>v){v=d[q];m=q-j}if(m&&m!==last){s+=ji[m]??'';c+=v;n++}last=m}return{...b,t:s.trim(),c:n?c/n:0,g}}
 /* 近くにある行どうしを、1つの板としてまとめる */
 function groups(B){const g=B.map((_,i)=>i),f=i=>g[i]===i?i:g[i]=f(g[i]);B.forEach((a,i)=>B.slice(0,i).forEach((b,j)=>{const h=Math.max(a.h,b.h),dx=Math.abs(a.x-b.x)-(a.w+b.w)/2,dy=Math.abs(a.y-b.y)-(a.h+b.h)/2;if(dx<h*3&&dy<h*1.8&&Math.min(a.h,b.h)>h*.35)g[f(i)]=f(j)}));const m={};B.forEach((b,i)=>(m[f(i)]||=[]).push(b));return Object.values(m).filter(l=>l.length>1).sort((a,b)=>b.length-a.length)}
+/* 黒板の板がどこまでかを、見出しのまわりの地の色から広げて調べ、板の外の字に印（o）を付ける */
+function ita(im,r,L){const A=L.filter(b=>/工\s*[種事]|測\s*点|内\s*容|件\s*名|^[種点]/.test(b.t));if(!A.length)return;
+  const R=L.filter(b=>A.some(a=>a===b||b.x>a.x&&Math.abs(a.y-b.y+(b.x-a.x)*Math.sin(a.a))<.6*Math.max(a.h,b.h))),G=R.map(b=>b.g),k=Math.min(1,360/Math.max(r.w,r.h)),w=Math.round(r.w*k),h=Math.round(r.h*k);size(w,h);cx.drawImage(im,r.x,r.y,r.w,r.h,0,0,w,h);
+  const d=cx.getImageData(0,0,w,h).data,D=new Float32Array(w*h),on=new Uint8Array(w*h),st=[];for(let i=0;i<w*h;i++){let m=1e9;for(const g of G)m=Math.min(m,Math.hypot(d[i*4]-g[0],d[i*4+1]-g[1],d[i*4+2]-g[2]));D[i]=m}
+  const put=i=>{on[i]=1;st.push(i)};for(const b of A){const x0=Math.max(0,(b.x-b.w/2-r.x)*k|0),x1=Math.min(w-1,(b.x+b.w/2-r.x)*k|0),y0=Math.max(0,(b.y-b.h/2-r.y)*k|0),y1=Math.min(h-1,(b.y+b.h/2-r.y)*k|0);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x;if(D[i]<60&&!on[i])put(i)}}
+  // 罫線（3点まで）は飛びこえる。木の枠や、色のちがう物の先へは広げない
+  let X0=w,X1=0,Y0=h,Y1=0;while(st.length){const i=st.pop(),x=i%w,y=i/w|0;if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y;
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let s=1;s<4;s++){const u=x+a*s,v=y+b*s;if(u<0||v<0||u>=w||v>=h)break;const j=v*w+u;if(on[j])break;if(D[j]<60||s===1&&D[j]<110&&Math.hypot(d[i*4]-d[j*4],d[i*4+1]-d[j*4+1],d[i*4+2]-d[j*4+2])<12){put(j);break}}}
+  const out=b=>{const x=(b.x-r.x)*k,y=(b.y-r.y)*k,m=b.h*k*.3;return x<X0-m||x>X1+m||y<Y0-m||y>Y1+m};if(!R.some(out))for(const b of L)if(out(b))b.o=1}
 async function photo(blob){const im=await createImageBitmap(blob,{imageOrientation:'from-image'});try{const W=im.width,H=im.height,g=groups(await find(im,{x:0,y:0,w:W,h:H},960)),out=[],did=[];
   for(const l of g.slice(0,3)){if(did.some(r=>l.every(b=>b.x>r.x&&b.x<r.x+r.w&&b.y>r.y&&b.y<r.y+r.h)))continue;let x0=1e9,y0=1e9,x1=0,y1=0;for(const b of l){const d=Math.abs(Math.sin(b.a))*b.w/2+b.h/2;x0=Math.min(x0,b.x-b.w/2);x1=Math.max(x1,b.x+b.w/2);y0=Math.min(y0,b.y-d);y1=Math.max(y1,b.y+d)}
     const m=l.map(b=>b.h).sort((a,b)=>a-b)[l.length>>1]*1.5;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W,x1+m*3);y1=Math.min(H,Math.max(y1+m*1.5,y0+(x1-x0)*.85)); // 内容だけ離れて下に書く黒板があるので、板1枚分の高さまで見る
     const r={x:x0,y:y0,w:x1-x0,h:y1-y0},L=[];did.push(r);
-    for(const b of(await find(im,r,736)).slice(0,40)){const q=await read(im,b);if(q.t&&q.c>.5)L.push(q)}out.push(L)}
+    for(const b of(await find(im,r,736)).slice(0,40)){const q=await read(im,b);if(q.t&&q.c>.5)L.push(q)}ita(im,r,L);out.push(L)}
   return out}finally{im.close()}}
 let ready;onmessage=async e=>{const{id,blob}=e.data;try{await(ready||=load());if(blob){const t=performance.now();postMessage({id,r:await photo(blob),ms:Math.round(performance.now()-t)})}else postMessage({id,r:1})}catch(x){if(!det)ready=null;postMessage({id,err:String(x?.message||x)})}};
