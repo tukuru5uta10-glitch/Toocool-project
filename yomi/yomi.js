@@ -32,7 +32,8 @@ async function read(im,b){const w=Math.min(1600,Math.max(24,Math.round(b.w*48/b.
 function groups(B){const g=B.map((_,i)=>i),f=i=>g[i]===i?i:g[i]=f(g[i]);B.forEach((a,i)=>B.slice(0,i).forEach((b,j)=>{const h=Math.max(a.h,b.h),dx=Math.abs(a.x-b.x)-(a.w+b.w)/2,dy=Math.abs(a.y-b.y)-(a.h+b.h)/2;if(dx<h*3&&dy<h*1.8&&Math.min(a.h,b.h)>h*.35)g[f(i)]=f(j)}));const m={};B.forEach((b,i)=>(m[f(i)]||=[]).push(b));return Object.values(m).filter(l=>l.length>1).sort((a,b)=>b.length-a.length)}
 /* 黒板の板がどこまでかを、見出しのまわりの地の色から広げて調べ、板の外の字に印（o）を付ける */
 function ita(im,r,L){const A=L.filter(b=>/工\s*[種事]|測\s*点|内\s*容|件\s*名|^[種点]/.test(b.t));if(!A.length)return;
-  const R=L.filter(b=>A.some(a=>a===b||b.x>a.x&&Math.abs(a.y-b.y+(b.x-a.x)*Math.sin(a.a))<.6*Math.max(a.h,b.h))),G=R.map(b=>b.g),k=Math.min(1,360/Math.max(r.w,r.h)),w=Math.round(r.w*k),h=Math.round(r.h*k);size(w,h);cx.drawImage(im,r.x,r.y,r.w,r.h,0,0,w,h);
+  // 板の色の手本は、見出しと、中身が別の行になっている見出しのすぐ右の字だけ（横に写ったラベルを手本にしない）
+  const bare=a=>!a.t.replace(/工\s*事?\s*(件\s*)?名|工\s*種|測\s*点|撮影|内\s*容|件\s*名|^[種点]|[\s:：|｜]/g,''),R=[...new Set(A.flatMap(a=>{if(!bare(a))return[a];const n=L.filter(b=>b!==a&&b.x>a.x&&Math.abs(a.y-b.y+(b.x-a.x)*Math.sin(a.a))<.6*Math.max(a.h,b.h)).sort((p,q)=>p.x-q.x)[0];return n&&n.x-n.w/2-a.x-a.w/2<a.h*4?[a,n]:[a]}))],G=R.map(b=>b.g),k=Math.min(1,360/Math.max(r.w,r.h)),w=Math.round(r.w*k),h=Math.round(r.h*k);size(w,h);cx.drawImage(im,r.x,r.y,r.w,r.h,0,0,w,h);
   const d=cx.getImageData(0,0,w,h).data,D=new Float32Array(w*h),on=new Uint8Array(w*h),st=[];for(let i=0;i<w*h;i++){let m=1e9;for(const g of G)m=Math.min(m,Math.hypot(d[i*4]-g[0],d[i*4+1]-g[1],d[i*4+2]-g[2]));D[i]=m}
   const put=i=>{on[i]=1;st.push(i)};for(const b of A){const x0=Math.max(0,(b.x-b.w/2-r.x)*k|0),x1=Math.min(w-1,(b.x+b.w/2-r.x)*k|0),y0=Math.max(0,(b.y-b.h/2-r.y)*k|0),y1=Math.min(h-1,(b.y+b.h/2-r.y)*k|0);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x;if(D[i]<60&&!on[i])put(i)}}
   // 罫線（3点まで）は飛びこえる。木の枠や、色のちがう物の先へは広げない

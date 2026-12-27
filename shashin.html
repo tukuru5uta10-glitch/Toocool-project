@@ -66,7 +66,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0 0 6px}
 /* ========== 設定（会社に合わせて変える所は、ここだけ） ========== */
 const C={
   trades:['仮設工事','解体工事','杭工事','山留工事','土工事','地業工事','鉄筋工事','型枠工事','コンクリート工事','鉄骨工事','組積工事','防水工事','外壁工事','屋根工事','石工事','タイル工事','木工事','金属工事','左官工事','建具工事','ガラス工事','塗装工事','内装工事','電気設備工事','機械設備工事','給排水設備工事','空調設備工事','設備工事','外構工事','舗装工事','植栽工事'], // 工種の候補（この順に並ぶ）
-  ver:18,                                  // 読み方を変えたら増やす（黒板が見つからなかった写真を、もう一度読む）
+  ver:18,rr:2,                                  // 読み方を変えたら増やす（黒板が見つからなかった写真を、もう一度読む）
   yomi:'yomi/',                            // 字を読む道具の置き場所
   // まちがえやすい言葉：[見つける形, 正しいと思われる言葉]
   words:[[/清楚/,'清掃'],[/(^|[^ス])ペース/,'ベース'],[/\d\s*M(?![\dA-Za-z])/,'長さの単位は小文字の「m」'],[/摘要状況/,'施工状況'],[/配金/,'配筋'],[/型粋/,'型枠'],[/堀削/,'掘削'],[/低盤/,'底盤']],
@@ -224,10 +224,11 @@ const kaiseki=(()=>{
     // 「内容」の見出しがない電子黒板：見出しの行より下の広い欄に書いてある字を、内容とみなす
     if(!lab.some(l=>l.k==='body')){const l=lab.filter(l=>l.k!=='other'),y=Math.max(...l.map(l=>l.y)),B0={k:'body'};for(const v of val)if(!v.l&&v.y>y+v.h*.6)v.l=B0;}
     // 地の色が、見出しやその横の字とまるでちがう所（材料のラベルなど）は、黒板の字ではない
-    const G=[...lab,...val.filter(v=>v.l&&v.l.y!==undefined)].map(b=>b.g).filter(Boolean);for(const v of val)if(v.g&&G.length&&!(v.l&&v.l.y!==undefined)&&G.every(g=>Math.hypot(...g.map((c,i)=>c-v.g[i]))>90))v.l={k:'none'};
+    const own=lab.map(l=>val.filter(v=>v.l===l).sort((p,q)=>p.x-q.x)[0]).filter(Boolean),G=[...lab,...own].map(b=>b.g).filter(Boolean);for(const v of val)if(v.g&&G.length&&G.every(g=>Math.hypot(...g.map((c,i)=>c-v.g[i]))>90))v.l={k:'none'};
     for(const v of val)if(!v.l){const up=lab.filter(l=>l.y<v.y).sort((p,q)=>q.y-p.y)[0],dn=lab.filter(l=>l.y>v.y&&!l.n).sort((p,q)=>p.y-q.y)[0];v.l=dn&&(!up||up.n&&dn.y-v.y<v.y-up.y+v.h)?dn:up||dn}
     const text=k=>{const l=val.filter(v=>v.l?.k===k).sort((p,q)=>p.y-q.y),o=[];for(const v of l){const q=o.at(-1);if(q&&Math.abs(q.y-v.y)<.5*Math.max(q.h,v.h))q.i.push(v);else o.push({y:v.y,h:v.h,i:[v]})}return o.map(r=>r.i.sort((p,q)=>p.x-q.x).map(v=>v.t).join(' '))};
     R.site=text('site').join('').replace(/^([^(（]*[)）])/,'($1');R.trade=text('trade').join('').replace(/\s/g,'');R.point=text('point').join(' ');const b=text('body');R.l1=b[0]||'';R.l2=b[1]||'';R.n2=b.slice(2).join(' ');
+    for(const k of['site','trade','point','l1','l2'])R[k]=R[k].replace(/^[\s|｜]+|[\s|｜]+$/g,'');
     R.sure=val.every(v=>v.l?.k==='none'||v.l?.k==='site'||v.l?.k==='other'||v.c>.8);return R}
   return g=>{const r=g.map(one).filter(Boolean);return r.find(x=>x.trade&&x.l1)||r[0]||{board:false}}})();
 // 似ている度合い（0〜1）。1字ちがいの読みまちがいを、同じ名前とみなすため
@@ -237,7 +238,7 @@ const GS=!!window.google?.script?.run;
 const LOCAL=!GS&&!framed&&/^http/.test(location.protocol)&&!!window.Worker&&!!window.OffscreenCanvas,FOLDER=LOCAL&&'showDirectoryPicker'in window,TOUCH=matchMedia('(pointer:coarse)').matches;
 /* 字を読む係。余裕のある端末では2人で分担する（2人目は、道具の受け取りが済んでから入る） */
 const yomi=(()=>{let max=(navigator.hardwareConcurrency||1)>=6&&(navigator.deviceMemory||0)>=6?2:1,n=0;const W=[];
-  const add=()=>{const w=new Worker(C.yomi+'yomi.js?v='+C.ver+'c'),me={w,q:new Map()};w.onerror=e=>{e.preventDefault?.();w.terminate();W.splice(W.indexOf(me),1);if(W.length)max=1;for(const f of me.q.values())f.ng(Error('worker'))};
+  const add=()=>{const w=new Worker(C.yomi+'yomi.js?v='+C.ver+'d'),me={w,q:new Map()};w.onerror=e=>{e.preventDefault?.();w.terminate();W.splice(W.indexOf(me),1);if(W.length)max=1;for(const f of me.q.values())f.ng(Error('worker'))};
     w.onmessage=({data:d})=>{if(d.load!==undefined)return d.load<1&&W.length<2&&api.step?.(d.load);me.ok=1;const f=me.q.get(d.id);me.q.delete(d.id);d.err?f?.ng(Error(d.err)):f?.ok(d.r)};W.push(me);return me};
   const one=blob=>new Promise((ok,ng)=>{let me=W.reduce((a,b)=>!a||b.q.size<a.q.size?b:a,null);if(!me||me.q.size&&W.length<max&&W.every(x=>x.ok))me=add();me.q.set(++n,{ok,ng});me.w.postMessage({id:n,blob})});
   // 2人で動かして力つきたときは、1人に戻してやり直す
@@ -323,7 +324,9 @@ async function collect(){if(S.sample)return startAuto();try{await dirs();if(!DIR
   const old=S.skip.splice(0,Math.max(0,S.skip.length-300));for(const p of old){S.gone.push(keyOf(p.name,p.size));URL.revokeObjectURL(TH.get(p.id));TH.delete(p.id)}if(old.length)del(old.map(p=>p.id+':t')).catch(()=>{});
   wl?.release?.().catch(()=>{});const cut=stop;finish();await flush();toast(full?`端末の空きが足りず、途中で止まりました。${d}枚は入っています`:bad>2?`途中で読めなくなりました。${d}枚は入っています。もう一度押すと、続きから読みます`:`${d}枚を台帳に入れました${S.others?.length?`（${S.others.length+1}現場に分けました）`:''}。黒板のない写真${no}枚は入れていません${ng?`。${ng}枚は開けませんでした`:''}${cut?'。もう一度押すと、続きから読みます':''}`)}
 /* 前の版で読みに自信がなかった写真を、1度だけ読み直す。人が直した写真には触らない */
-async function again(){const l=sites().flatMap(s=>s.ph.filter(p=>p.k!=='x'&&p.k!=='j'&&p.sure===0&&!p.rr).map(p=>[s,p]));if(!l.length)return 0;let i=0,n=0;const each=async()=>{while(i<l.length&&!stop){const[s,p]=l[i++];say(`自信のなかった写真を読み直しています　${n+1}／${l.length}枚`);try{const a=kaiseki(await yomi(await get(p.id+':o')));p.rr=1;if(a.board){const o={st:p.st,tr:p.tr};for(const k of['point','l1','l2','n2','gt'])delete p[k];placeL(p,a);const t=p.tn;delete p.tn;delete p.nw;p.st||=o.st;if(t){s.ph=s.ph.filter(q=>q!==p);into(s,p,t)}else{p.sure=0;p.gt=1}}}catch(e){if(e?.message==='worker')return}n++;save()}};await Promise.all(Array.from({length:yomi.wide()},each));tidy();return n}
+async function again(){const l=sites().flatMap(s=>s.ph.filter(p=>p.k!=='x'&&p.k!=='j'&&p.sure===0&&p.rr!==C.rr).map(p=>[s,p]));if(!l.length)return 0;let i=0,n=0,bad=0;const each=async()=>{while(i<l.length&&!stop){const[s,p]=l[i++];say(`自信のなかった写真を読み直しています　${n+1}／${l.length}枚`);try{const a=kaiseki(await yomi(await get(p.id+':o')));p.rr=C.rr;if(a.board){const o={st:p.st,tr:p.tr};for(const k of['point','l1','l2','n2','gt'])delete p[k];placeL(p,a);const t=p.tn;delete p.tn;delete p.nw;p.st||=o.st;if(t){s.ph=s.ph.filter(q=>q!==p);into(s,p,t)}else{p.sure=0;p.gt=1}}}catch(e){if(e?.message==='worker'||++bad>2)return;continue}n++;save()}};await Promise.all(Array.from({length:yomi.wide()},each));tidy();return n}
+// 開いたときに読み直す。写真は端末の中にあるので、許可は要らない
+async function againNow(){if(!LOCAL||!sites().some(s=>s.ph.some(p=>p.k!=='x'&&p.k!=='j'&&p.sure===0&&p.rr!==C.rr)))return;working();const n=await again().catch(()=>0);yomi.step=null;busy(0);if(!n)return;hist=null;ledger=null;PV.src='';await flush();render();toast(`自信のなかった${n}枚を読み直しました`)}
 /* 黒板が見つからなかった写真を、手で台帳に入れる */
 async function rescue(id){const q=S.skip.find(p=>p.id===id);try{await dirs();if(!await allow())return toast('許可がなかったので、写真を開けません');let dh=DIRS[q.at?.n||0];for(const s of q.at?.path||[])dh=await dh.getDirectoryHandle(s);const f=await(await dh.getFileHandle(q.name)).getFile(),x=exif(await f.slice(0,400000).arrayBuffer()),[dt,src]=when(f.name,x,f.lastModified);await store(id,f);S.skip=S.skip.filter(p=>p!==q);S.ph.push({id,name:q.name,size:q.size,dt,src,tr:null,k:null});await flush();render();edit(id)}catch{toast('元の写真を開けませんでした。フォルダから消えているかもしれません')}}
 /* 前に集めたとき、どこを何枚見たか */
@@ -473,5 +476,5 @@ async function sample(){await wipe();const X=SAMPLE;S={site:X.site,sample:2,trad
   for(const[s,t,bd,d,point,l1,l2,n=[],b1,v]of X.ph){const id='s'+i++,name=`2026${d}00.jpg`,b=await scene(s,bd?{site:X.site,tr:X.trades[t<0?3:t],point,l1,l2,b1,v}:null,i%2?30:798);await store(id,b);S.ph.push({id,name,size:b.size,dt:`2026-${d.slice(0,2)}-${d.slice(2,4)}T${d.slice(5,7)}:${d.slice(7)}:00`,src:'exif',tr:t<0?null:'t'+t,k:t<0?(bd?null:'n'):bd?'d':'j',...(t<0?{}:{point,l1,l2,n1:n[0],n2:n[1],n3:n[2]})})}await flush()}
 (async()=>{await openDb();if(GS)return openG();window.claude?.use?.('sample').then(async s=>{if(s&&(await s.limits().catch(()=>0))?.images){AI=s;if(S&&!$('dlg').open&&!$('ed').open)render()}}).catch(()=>{});try{S=await get('S')}catch{db=null}
   if(S)for(const p of[...allPh(),...(S.skip||[])]){const t=await get(p.id+':t').catch(()=>0);if(t)TH.set(p.id,URL.createObjectURL(t))}
-  if(!S||S.sample===1)await sample();if(S.sample)tab=2;if(!S.sample){if(S.ph.some(p=>p.k==='o'&&p.st)){settle();save();if(S.trades.length)tab=2}if(fill(allPh())+gather()){tidy();save()}if(S.trades.some(t=>inT(t.id,'d').length))tab=2}if(!mi().length)cur=S.trades.find(t=>inT(t.id,'d').length)?.id||'mi';if(S.sample)cur='t2';render()})().catch(()=>{$('m').innerHTML='<p>開けませんでした。ブラウザを新しくするか、別のブラウザで開いてください。</p>'});
+  if(!S||S.sample===1)await sample();if(S.sample)tab=2;if(!S.sample){if(S.ph.some(p=>p.k==='o'&&p.st)){settle();save();if(S.trades.length)tab=2}if(fill(allPh())+gather()){tidy();save()}if(S.trades.some(t=>inT(t.id,'d').length))tab=2}if(!mi().length)cur=S.trades.find(t=>inT(t.id,'d').length)?.id||'mi';if(S.sample)cur='t2';render();if(!S.sample)againNow()})().catch(()=>{$('m').innerHTML='<p>開けませんでした。ブラウザを新しくするか、別のブラウザで開いてください。</p>'});
 </script></body></html>
