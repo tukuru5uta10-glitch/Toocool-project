@@ -81,7 +81,10 @@ let S,tab=1,cur='mi',sel=new Set(),hist=null,pageNo=0,ledger=null,TH=new Map();
 let db=null;const mem=new Map();
 const openDb=()=>new Promise(ok=>{try{const r=indexedDB.open('shashin-daicho-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>{db=r.result;ok()};r.onerror=r.onblocked=()=>ok()}catch{ok()}});
 const tx=(m,f)=>new Promise((ok,ng)=>{const t=db.transaction('k',m),r=f(t.objectStore('k'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>ng(t.error||Error('保存できませんでした'))});
-const put=(k,v)=>db?tx('readwrite',s=>s.put(v,k)):Promise.resolve(mem.set(k,v)),get=k=>db?tx('readonly',s=>s.get(k)):Promise.resolve(mem.get(k));
+// Safariのプライベートブラウズは、写真（Blob）のままでは残せない。そのときは中身のバイト列にして残す
+let RAW=false;const put0=(k,v)=>tx('readwrite',s=>s.put(v,k)),raw=async v=>({raw:await v.arrayBuffer(),type:v.type});
+const put=async(k,v)=>{if(!db)return void mem.set(k,v);if(!(v instanceof Blob))return put0(k,v);if(!RAW)try{return await put0(k,v)}catch(e){if(e?.name==='QuotaExceededError')throw e;await put0(k,await raw(v));RAW=true;return}return put0(k,await raw(v))};
+const get=async k=>{if(!db)return mem.get(k);const v=await tx('readonly',s=>s.get(k));return v?.raw instanceof ArrayBuffer?new Blob([v.raw],{type:v.type}):v};
 const del=ks=>db?tx('readwrite',s=>{ks.forEach(k=>s.delete(k))}):Promise.resolve(ks.forEach(k=>mem.delete(k)));
 const wipe=()=>db?tx('readwrite',s=>s.clear()):Promise.resolve(mem.clear());
 let sv;const flush=()=>{clearTimeout(sv);sv=0;if(GS){clearTimeout(psh);psh=setTimeout(push,1200);return Promise.resolve()}return put('S',JSON.parse(JSON.stringify(S))).catch(()=>toast('この端末に残せませんでした。「現場名と控え」から控えを保存してください'))},save=()=>{clearTimeout(sv);sv=setTimeout(flush,250)};
@@ -364,6 +367,7 @@ let tt;function toast(m,undo){TO.textContent=m;if(undo&&hist){const b=document.c
 const card=(p,no)=>`<div class="ph${sel.has(p.id)?' s':''}"><button class="o" data-o="${p.id}"><img src="${TH.get(p.id)||''}" alt="${esc(p.name)}" loading="lazy"><span class="t">${no?`<b>No.${no}</b>`:''}${p.k==='d'&&p.tr?p.l1?esc([p.l1,p.l2].filter(Boolean).join(' ')):'<i>内容が空いています</i>':!p.tr&&p.l1?esc([p.l1,p.l2].filter(Boolean).join(' ')):''}<span>${mdOf(p.dt)}${p.point&&p.tr?'　'+esc(p.point):''}</span></span></button><label><input type="checkbox" data-c="${p.id}" ${sel.has(p.id)?'checked':''} aria-label="${esc(p.name)}を選ぶ"></label></div>`;
 function render(){$('site').textContent=S.site+(S.sample?'（見本・架空の現場）':'');$('t1').setAttribute('aria-selected',tab===1);$('t2').setAttribute('aria-selected',tab===2);if(cur!=='mi'&&!tr(cur))cur='mi';
   let own=S.sample?`<div class="own"><p>写真は、見本のために描いた絵です。このまま押して試せます。</p><div class="acts">${AI||LOCAL?`<button id="try">${AI?'見本をAIに読ませてみる':'見本の黒板を読ませてみる'}</button>`:''}<button id="own">自分の写真で始める</button></div></div>`:'';
+  if(RAW)own+='<p class="note"><b>プライベートブラウズで開いているようです。</b>このまま使えますが、タブを閉じると写真と文字が消えます。残したいときは、ふつうのタブで開いてください。</p>';
   own=own+sitePick();tab===1?sortView(own):bookView(own);bar()}
 function sortView(own){const chip=(id,n,c,k='')=>`<button data-t="${id}" class="${k}" aria-pressed="${cur===id}">${esc(n)}<b>${c}</b></button>`,m=mi();let h=own+`<nav class="acts chips" aria-label="工種">${chip('mi','未整理',m.length,m.length?'mi':'')}${S.trades.map(t=>chip(t.id,t.name,S.ph.filter(p=>p.tr===t.id).length)).join('')}<button class="x" id="tadd">工種を足す・直す</button></nav>`;
   const N=nb(),X=cur==='mi'?[]:inT(cur,'x'),all=l=>l.length?`<button class="x" data-all="${l.map(p=>p.id).join()}">${l.every(p=>sel.has(p.id))?'選ぶのをやめる':'全部選ぶ'}</button>`:'';
