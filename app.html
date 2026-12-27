@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&family=Zen+Old+Mincho:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261227c">
+<link rel="stylesheet" href="css/site.css?v=20261227d">
 </head>
 <body class="sub">
 <header>
@@ -44,7 +44,7 @@
     <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
     <li><a href="#kintai"><b>出退勤</b><em>出退勤ロガー</em>現場に貼ったQRをスマホで読むと、出勤と退勤の時刻と場所が残ります。直行直帰の現場に。</a></li>
   </ul>
-  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。出退勤の時刻と位置情報も送りません。</p>
+  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。出退勤のお試し版の時刻と位置情報も送りません。</p>
 </section>
 <section class="blk" id="shinki">
   <h2 class="bh">新規　新規入場者調査票</h2>
@@ -163,6 +163,16 @@
     </div>
   </div>
   <figure class="sheetfig"><a href="img/kintai-qr.png"><img class="pp" src="img/kintai-qr.png" alt="現場に貼る出勤用と退勤用のQRの見本" width="1000" height="1415" loading="lazy"></a><figcaption>現場に貼るQRの見本。スマホのカメラで読むと、実際に打刻を試せます。記録は本人のスマホの中だけに残り、本人が消すこともできます。会社へは、CSVを書き出して渡す形です。</figcaption></figure>
+  <h3 class="bh cus">本社でリアルタイムに見る（オプション）</h3>
+  <p class="lead">離れた現場の打刻が、数秒ほどで本社のGoogleスプレッドシートに届きます。だれが今どの現場にいるか、退勤の打刻を忘れた人、月の勤務時間が、自動で表になります。</p>
+  <dl class="pts">
+    <dt>締め日に合わせて集計</dt><dd>末日締めも、20日締めや25日締めも選べます。出勤日数と勤務時間を、その期間で出します。</dd>
+    <dt>通常と時間外に分ける</dt><dd>会社の始業、終業、休憩に合わせて分けます。時間外の単位は1分から60分まで、1日ごとの切り上げで計算します。1分単位の時間も残ります。</dd>
+    <dt>休日出勤が分かる</dt><dd>毎週の休み、祝日、お盆や年末年始を1年分入れておくと、休みの日の出勤を分けて表にします。</dd>
+  </dl>
+  <figure class="sheetfig wide"><a href="img/kintai-honsha.png"><img class="pp" src="img/kintai-honsha.png" alt="左に現場のスマホ、右に本社の表。今、現場にいる人と打刻の時刻が並んでいる" width="1440" height="900" loading="lazy"></a><figcaption>左が現場のスマホ、右が本社の画面の見本です。会社、人、現場は架空です。一度開いたスマホなら、電波がない現場でも時刻を残し、つながった時に送ります。送るのは打刻した時の位置だけで、勤務中の居場所は追いません。</figcaption></figure>
+  <a class="btn" href="kintai-honsha-mihon.html">本社の画面の見本を試す</a>
+  <p class="note">時間外は、会社の終業より後の時間です。1日8時間・週40時間を超えたかどうかと、深夜の割増は計算しません。給料の計算に使う前に、就業規則と合っているかを確かめてください。御社のGoogleスプレッドシートにつなぐ設定が必要です。別途お見積りします。</p>
 </section>
 <section class="blk" id="rendou">
   <h2 class="bh">必要な場合は、つなげます</h2>
