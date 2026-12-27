@@ -66,7 +66,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0 0 6px}
 /* ========== 設定（会社に合わせて変える所は、ここだけ） ========== */
 const C={
   trades:['仮設工事','解体工事','杭工事','山留工事','土工事','地業工事','鉄筋工事','型枠工事','コンクリート工事','鉄骨工事','組積工事','防水工事','外壁工事','屋根工事','石工事','タイル工事','木工事','金属工事','左官工事','建具工事','ガラス工事','塗装工事','内装工事','電気設備工事','機械設備工事','給排水設備工事','空調設備工事','設備工事','外構工事','舗装工事','植栽工事'], // 工種の候補（この順に並ぶ）
-  ver:18,rr:3,                                  // 読み方を変えたら増やす（黒板が見つからなかった写真を、もう一度読む）
+  ver:19,rr:4,                                  // 読み方を変えたら増やす（黒板が見つからなかった写真を、もう一度読む）
   yomi:'yomi/',                            // 字を読む道具の置き場所
   // まちがえやすい言葉：[見つける形, 正しいと思われる言葉]
   words:[[/清楚/,'清掃'],[/(^|[^ス])ペース/,'ベース'],[/\d\s*M(?![\dA-Za-z])/,'長さの単位は小文字の「m」'],[/摘要状況/,'施工状況'],[/配金/,'配筋'],[/型粋/,'型枠'],[/堀削/,'掘削'],[/低盤/,'底盤']],
@@ -204,7 +204,7 @@ const kaiseki=(()=>{
   const EX={位置:'point',場所:'point',箇所:'point',部位:'point',状況:'body',備考:'body',略図:'body',寸法:'body',規格:'body',設計:'body',実測:'body',日時:'other',工区:'point'};
   const NOT=/許可票|成立票|確認済|お知らせ|体系図|体制|作業主任者|協力|安全第一|立入禁止|標識/;
   // 中国の字体や、似た記号に読んだ所を戻す
-  const fix=s=>s.replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[况间测舖碎铁钢设检区装车开确认层业图]/g,c=>({况:'況',间:'間',测:'測',舖:'舗',碎:'砕',铁:'鉄',钢:'鋼',设:'設',检:'検',车:'車',开:'開',确:'確',认:'認',层:'層',业:'業',图:'図'}[c]||c)).replace(/([ァ-ヶ])[°゜˚]/g,'$1').replace(/([ァ-ヶ])[-－—一](?=[ァ-ヶ])/g,'$1ー').replace(/(?<=[\dA-Za-zァ-ヶ])\s*[~～∼]\s*(?=[\dA-Za-zァ-ヶ])/g,'〜').replace(/通リ/g,'通り').replace(/[·•]/g,'・').replace(/力(?=ー)/g,'カ').replace(/^[\s|｜]+|[\s|｜]+$/g,'').replace(/エ(?=\s*[事種])/g,'工').replace(/\s+/g,' ').trim();
+  const fix=s=>s.replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[况间测舖碎铁钢设检区装车开确认层业图]/g,c=>({况:'況',间:'間',测:'測',舖:'舗',碎:'砕',铁:'鉄',钢:'鋼',设:'設',检:'検',车:'車',开:'開',确:'確',认:'認',层:'層',业:'業',图:'図'}[c]||c)).replace(/([ァ-ヶ])[°゜˚]/g,'$1').replace(/([ァ-ヶ])[-－—一](?=[ァ-ヶ])/g,'$1ー').replace(/(?<=[\dA-Za-zァ-ヶ])\s*[~～∼]\s*(?=[\dA-Za-zァ-ヶ])/g,'〜').replace(/通リ/g,'通り').replace(/[·•]/g,'・').replace(/力[ー一](?=[ァ-ヶ])/g,'カー').replace(/力(?=ー)/g,'カ').replace(/增/g,'増').replace(/^[\s|｜]+|[\s|｜]+$/g,'').replace(/エ(?=\s*[事種])/g,'工').replace(/\s+/g,' ').trim();
   const label=t=>{const s=t.replace(/\s/g,''),e=s.replace(/[:：]$/,'');if(EX[e])return[EX[e],''];const h=/^種(?!別|類)(.+工事)$/.exec(s);if(h)return['trade',h[1]];for(const[k,r]of LB){const m=r.exec(s);if(m){const rest=s.slice(m[0].length);if(!rest)return[k,''];
     // 「工種 鉄筋工事」のように、見出しと中身が1行につながったもの
     const p=t.search(/[\s:：]/);return[k,p>0&&t.slice(0,p).replace(/\s/g,'')===m[0]?t.slice(p).replace(/^[\s:：]+/,''):rest.replace(/^[:：]/,'')]}}return null};
@@ -241,7 +241,7 @@ const GS=!!window.google?.script?.run;
 const LOCAL=!GS&&!framed&&/^http/.test(location.protocol)&&!!window.Worker&&!!window.OffscreenCanvas,FOLDER=LOCAL&&'showDirectoryPicker'in window,TOUCH=matchMedia('(pointer:coarse)').matches;
 /* 字を読む係。余裕のある端末では2人で分担する（2人目は、道具の受け取りが済んでから入る） */
 const yomi=(()=>{let max=(navigator.hardwareConcurrency||1)>=6&&(navigator.deviceMemory||0)>=6?2:1,n=0;const W=[];
-  const add=()=>{const w=new Worker(C.yomi+'yomi.js?v='+C.ver+'e'),me={w,q:new Map()};w.onerror=e=>{e.preventDefault?.();w.terminate();W.splice(W.indexOf(me),1);if(W.length)max=1;for(const f of me.q.values())f.ng(Error('worker'))};
+  const add=()=>{const w=new Worker(C.yomi+'yomi.js?v='+C.ver+'f'),me={w,q:new Map()};w.onerror=e=>{e.preventDefault?.();w.terminate();W.splice(W.indexOf(me),1);if(W.length)max=1;for(const f of me.q.values())f.ng(Error('worker'))};
     w.onmessage=({data:d})=>{if(d.load!==undefined)return d.load<1&&W.length<2&&api.step?.(d.load);me.ok=1;const f=me.q.get(d.id);me.q.delete(d.id);d.err?f?.ng(Error(d.err)):f?.ok(d.r)};W.push(me);return me};
   const one=blob=>new Promise((ok,ng)=>{let me=W.reduce((a,b)=>!a||b.q.size<a.q.size?b:a,null);if(!me||me.q.size&&W.length<max&&W.every(x=>x.ok))me=add();me.q.set(++n,{ok,ng});me.w.postMessage({id:n,blob})});
   // 2人で動かして力つきたときは、1人に戻してやり直す
@@ -327,9 +327,10 @@ async function collect(){if(S.sample)return startAuto();try{await dirs();if(!DIR
   const old=S.skip.splice(0,Math.max(0,S.skip.length-300));for(const p of old){S.gone.push(keyOf(p.name,p.size));URL.revokeObjectURL(TH.get(p.id));TH.delete(p.id)}if(old.length)del(old.map(p=>p.id+':t')).catch(()=>{});
   wl?.release?.().catch(()=>{});const cut=stop;finish();await flush();toast(full?`端末の空きが足りず、途中で止まりました。${d}枚は入っています`:bad>2?`途中で読めなくなりました。${d}枚は入っています。もう一度押すと、続きから読みます`:`${d}枚を台帳に入れました${S.others?.length?`（${S.others.length+1}現場に分けました）`:''}。黒板のない写真${no}枚は入れていません${ng?`。${ng}枚は開けませんでした`:''}${cut?'。もう一度押すと、続きから読みます':''}`)}
 /* 前の版で読みに自信がなかった写真を、1度だけ読み直す。人が直した写真には触らない */
-async function again(){const l=sites().flatMap(s=>s.ph.filter(p=>p.k!=='x'&&p.k!=='j'&&p.sure===0&&p.rr!==C.rr).map(p=>[s,p]));if(!l.length)return 0;let i=0,n=0,bad=0;const each=async()=>{while(i<l.length&&!stop){const[s,p]=l[i++];say(`自信のなかった写真を読み直しています　${n+1}／${l.length}枚`);try{const a=kaiseki(await yomi(await get(p.id+':o')));p.rr=C.rr;if(a.board){const o={st:p.st,tr:p.tr};for(const k of['point','l1','l2','n2','gt'])delete p[k];placeL(p,a);const t=p.tn;delete p.tn;delete p.nw;p.st||=o.st;if(t){s.ph=s.ph.filter(q=>q!==p);into(s,p,t)}else{p.sure=0;p.gt=1}}}catch(e){if(e?.message==='worker'||++bad>2)return;continue}n++;save()}};await Promise.all(Array.from({length:yomi.wide()},each));tidy();return n}
+const retry=p=>p.k!=='x'&&p.k!=='j'&&p.st!==undefined&&(p.sure===0||!p.l1)&&p.rr!==C.rr;
+async function again(){const l=sites().flatMap(s=>s.ph.filter(retry).map(p=>[s,p]));if(!l.length)return 0;let i=0,n=0,bad=0;const each=async()=>{while(i<l.length&&!stop){const[s,p]=l[i++];say(`自信のなかった写真を読み直しています　${n+1}／${l.length}枚`);try{const a=kaiseki(await yomi(await get(p.id+':o')));p.rr=C.rr;if(a.board){const o={st:p.st,tr:p.tr};for(const k of['point','l1','l2','n2','gt'])delete p[k];placeL(p,a);const t=p.tn;delete p.tn;delete p.nw;p.st||=o.st;if(t){s.ph=s.ph.filter(q=>q!==p);into(s,p,t)}else{p.sure=0;p.gt=1}}}catch(e){if(e?.message==='worker'||++bad>2)return;continue}n++;save()}};await Promise.all(Array.from({length:yomi.wide()},each));tidy();return n}
 // 開いたときに読み直す。写真は端末の中にあるので、許可は要らない
-async function againNow(){if(!LOCAL||!sites().some(s=>s.ph.some(p=>p.k!=='x'&&p.k!=='j'&&p.sure===0&&p.rr!==C.rr)))return;working();const n=await again().catch(()=>0);yomi.step=null;busy(0);if(!n)return;hist=null;ledger=null;PV.src='';await flush();render();toast(`自信のなかった${n}枚を読み直しました`)}
+async function againNow(){if(!LOCAL||!sites().some(s=>s.ph.some(retry)))return;working();const n=await again().catch(()=>0);yomi.step=null;busy(0);if(!n)return;hist=null;ledger=null;PV.src='';await flush();render();toast(`自信のなかった${n}枚を読み直しました`)}
 /* 黒板が見つからなかった写真を、手で台帳に入れる */
 async function rescue(id){const q=S.skip.find(p=>p.id===id);try{await dirs();if(!await allow())return toast('許可がなかったので、写真を開けません');let dh=DIRS[q.at?.n||0];for(const s of q.at?.path||[])dh=await dh.getDirectoryHandle(s);const f=await(await dh.getFileHandle(q.name)).getFile(),x=exif(await f.slice(0,400000).arrayBuffer()),[dt,src]=when(f.name,x,f.lastModified);await store(id,f);S.skip=S.skip.filter(p=>p!==q);S.ph.push({id,name:q.name,size:q.size,dt,src,tr:null,k:null});await flush();render();edit(id)}catch{toast('元の写真を開けませんでした。フォルダから消えているかもしれません')}}
 /* 前に集めたとき、どこを何枚見たか */
