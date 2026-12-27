@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src 'self' blob:;media-src blob:">
+<title>写真の取り込みの試し</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:#16181a;background:#fff;font:17px/1.6 "Hiragino Sans","BIZ UDPGothic","Meiryo","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+main{max-width:680px;margin:auto;padding:16px 16px 60px}
+h1{font-size:22px;line-height:1.35;margin:0 0 8px}h2{font-size:19px;margin:0 0 6px}p{margin:0 0 10px}
+section{border-top:3px solid #16181a;margin-top:26px;padding-top:12px}
+button,label.b{font:inherit;font-weight:700;display:block;width:100%;text-align:center;cursor:pointer;border:2px solid #16181a;background:#ffd400;border-radius:8px;padding:10px 14px;min-height:50px;margin:0 0 10px;color:#16181a}
+button.s{background:#fff}label.b input{position:absolute;opacity:0;width:1px;height:1px}label.b:focus-within,button:focus-visible{outline:4px solid #1767c9;outline-offset:2px}
+.o{background:#eef0f0;padding:10px 12px;white-space:pre-wrap;margin:0 0 10px}.o:empty{display:none}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g img,video{width:100%;display:block;background:#2b2f32}.g img{aspect-ratio:4/3;object-fit:cover}
+</style></head><body><main>
+<h1>写真の取り込みの試し</h1>
+<p>写真を選ばずに取り込めるかを、このスマホで確かめるページです。写真はどこにも送りません。結果の画面を撮って、送ってください。</p>
+<p class="o" id="env"></p>
+<section><h2>1. カメラのフォルダを読む</h2><p id="n1">「フォルダを選ぶ」を押し、DCIM の中の Camera を選んで許可してください。</p>
+<button id="pick">フォルダを選ぶ</button><button id="again" class="s" hidden>前に選んだフォルダをもう一度読む</button><p class="o" id="r1" role="status"></p><div class="g" id="g1"></div></section>
+<section><h2>2. このページのカメラで撮る</h2><p>撮った写真がそのまま入るかと、写真の大きさを見ます。</p>
+<button id="cam">画面の中のカメラを開く</button><video id="v" playsinline muted hidden></video><button id="shot" hidden>撮る</button>
+<label class="b">スマホのカメラで撮る<input type="file" accept="image/*" capture="environment" id="cap"></label><p class="o" id="r2" role="status"></p><div class="g" id="g2"></div></section>
+</main><script>
+{
+const $=i=>document.getElementById(i),P='showDirectoryPicker' in window;
+$('env').textContent=`フォルダを読む機能：${P?'あり':'なし'}\nカメラの機能：${navigator.mediaDevices?.getUserMedia?'あり':'なし'}\n${navigator.userAgent}`;
+if(!P){$('pick').hidden=true;$('n1').textContent='このブラウザには、フォルダを読む機能がありません。2だけ試してください。'}
+/* 選んだフォルダを覚えておく（次に開いたとき、選び直さずに読めるかを見る） */
+const db=()=>new Promise((ok,ng)=>{const r=indexedDB.open('shashin-test',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)});
+const kv=async(v)=>{const d=await db();return new Promise((ok,ng)=>{const t=d.transaction('k',v?'readwrite':'readonly'),s=t.objectStore('k'),q=v?s.put(v,'dir'):s.get('dir');t.oncomplete=()=>ok(q.result);t.onerror=()=>ng(t.error)})};
+const show=(box,b)=>{const i=new Image(),u=URL.createObjectURL(b);i.onload=i.onerror=()=>URL.revokeObjectURL(u);i.alt='';i.src=u;box.append(i)};
+async function read(dir,how){const o=$('r1'),t=performance.now(),names=[];o.textContent='読んでいます';$('g1').textContent='';
+  for await(const[n,h]of dir.entries()){if(h.kind==='file'&&/\.(jpe?g|png|heic|heif|webp)$/i.test(n)){names.push([n,h]);if(names.length%200===0)o.textContent=`読んでいます　${names.length}枚`}}
+  const t1=performance.now();names.sort((a,b)=>a[0]<b[0]?1:-1);const f=[];for(const[,h]of names.slice(0,30))f.push(await h.getFile());f.sort((a,b)=>b.lastModified-a.lastModified);
+  const t2=performance.now();o.textContent=`読めました（${how}）\nフォルダ：${dir.name}\n写真：${names.length}枚\n一覧にかかった時間：${((t1-t)/1000).toFixed(1)}秒\n30枚を開く時間：${((t2-t1)/1000).toFixed(1)}秒\n一番新しい写真：${f[0]?new Date(f[0].lastModified).toLocaleString('ja-JP'):'なし'}`;for(const x of f.slice(0,6))show($('g1'),x)}
+const fail=(o,e)=>o.textContent=`できませんでした\n${e?.name||''} ${e?.message||e}`;
+$('pick').onclick=async()=>{try{const d=await showDirectoryPicker({id:'camera',mode:'read',startIn:'pictures'});await kv(d).catch(()=>{});await read(d,'選んで許可')}catch(e){fail($('r1'),e)}};
+$('again').onclick=async()=>{try{const d=await kv();let p=await d.queryPermission({mode:'read'});const how=p==='granted'?'確認なしで読めた':'もう一度許可した';if(p!=='granted')p=await d.requestPermission({mode:'read'});if(p!=='granted')throw Error('許可されませんでした');await read(d,how)}catch(e){fail($('r1'),e)}};
+if(P)kv().then(d=>{if(d)$('again').hidden=false}).catch(()=>{});
+let st;$('cam').onclick=async()=>{try{st?.getTracks().forEach(t=>t.stop());st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:4096},height:{ideal:3072}}});$('v').srcObject=st;$('v').hidden=$('shot').hidden=false;await $('v').play();$('r2').textContent=`カメラを開けました　${$('v').videoWidth}×${$('v').videoHeight}`}catch(e){fail($('r2'),e)}};
+$('shot').onclick=()=>{const v=$('v'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{if(!b)return fail($('r2'),'写真にできませんでした');$('r2').textContent=`画面の中のカメラ：${c.width}×${c.height}　${Math.round(b.size/1024)}KB`;show($('g2'),b)},'image/jpeg',.9)};
+$('cap').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const i=await createImageBitmap(f);$('r2').textContent=`スマホのカメラ：${i.width}×${i.height}　${Math.round(f.size/1024)}KB　${f.type}`;i.close();show($('g2'),f)}catch(x){fail($('r2'),x)}};
+addEventListener('pagehide',()=>st?.getTracks().forEach(t=>t.stop()));
+}
+</script></body></html>
