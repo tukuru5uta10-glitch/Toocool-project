@@ -26,6 +26,7 @@ tr.on td{background:#e3f3ea}tr.ng td{background:#ffe3dd;color:#8f1d0b}tr.off td{
 tr.new td{animation:n 4s ease-out}@keyframes n{0%,40%{background:#ffe98a}}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;background:#e4ebe7;padding:6px 8px}.tabs button{border:0;background:none;border-radius:7px}.tabs [aria-pressed=true]{background:#fff;font-weight:700;color:var(--g)}
 tr.hol td{background:#fff3d6}td input{font:inherit;width:100%;min-width:110px;min-height:40px;border:1px solid #8fa39a;border-radius:7px;padding:4px 8px}td select{max-width:330px;min-height:40px}td.d{white-space:normal;min-width:220px}.er{color:#b3140c}.si:empty{display:none}
+.ko{padding:0 18px 14px;display:flex;flex-wrap:wrap;gap:10px 18px}.ko label{font-weight:700}.ko select{margin-left:8px;font-weight:400}.ko table{flex:1 1 100%}.ko th{background:#e3f3ea;color:var(--g);position:static}.ko td{font-weight:700}tr.kyu td{background:#eef0ef;color:var(--mut)}
 .nt{font-size:14px;color:var(--mut);margin:12px 0 0}
 @media(max-width:900px){.w{grid-template-columns:minmax(0,1fr);padding:16px}iframe{max-width:390px;margin:0 auto}.phone{order:1}.hqw{order:2}}
 @media(prefers-reduced-motion:reduce){tr.new td{animation:none;background:#ffe98a}}
@@ -39,10 +40,10 @@ tr.hol td{background:#fff3d6}td input{font:inherit;width:100%;min-width:110px;mi
   <label><input type="checkbox" id="off">電波がない所にいる</label></div>
   <iframe id="f" title="現場のスマホの画面"></iframe></div>
 <div class="hqw"><h2>本社のスプレッドシート</h2>
-  <div class="hq"><div class="hh"><b id="cnt"></b><span id="up"></span></div><div class="si" id="si"></div><div class="si" id="nen"></div>
+  <div class="hq"><div class="hh"><b id="cnt"></b><span id="up"></span></div><div class="si" id="si"></div><div class="si" id="nen"></div><div class="ko" id="ko" hidden><label>名前<select id="who"></select></label><label>締め<select id="when"></select></label><table><thead id="sh"></thead><tbody id="sb"></tbody></table></div>
   <div class="sc"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><div class="tabs" id="tabs"></div></div>
   <p style="margin:14px 0 0"><button id="other">ほかの人の打刻を流す</button></p>
-  <p class="nt">見本なので、どこにも送っていません。実際は会社のGoogleスプレッドシートに、この6つの表ができます。「設定」で締め日、勤務時間、時間外の単位を、「年間休日」で休みを変えると、すぐに計算し直します。届くまでの時間は電波の状態で変わり、数秒ほどの見込みです。「今の状況」の勤務時間は、休憩を引く前の時間です。「時間外」は会社の終業より後の時間で、1日8時間・週40時間を超えたかどうかと、深夜の割増は計算していません。</p></div>
+  <p class="nt">見本なので、どこにも送っていません。実際は会社のGoogleスプレッドシートに、この7つの表ができます。「設定」で締め日、勤務時間、時間外の単位を、「年間休日」で休みを変えると、すぐに計算し直します。届くまでの時間は電波の状態で変わり、数秒ほどの見込みです。「今の状況」の勤務時間は、休憩を引く前の時間です。「時間外」は会社の終業より後の時間で、1日8時間・週40時間を超えたかどうかと、深夜の割増は計算していません。</p></div>
 </div>
 <script>
 // ===== まとめの計算（見本の画面と、スプレッドシートで同じものを使う） =====
@@ -241,6 +242,30 @@ function hyouTsuki_(rows, now, C, keep) {
     .map(function (x) { return [x.p.label, x.name, x.org, Object.keys(x.days).length, Object.keys(x.hol).length || '', fun_(x.reg), fun_(r60(x.ot)), fun_(r60(x.sho)), fun_(r60(x.hou)), x.miss || '']; });
 }
 
+// 1人の、締め1回分の表。休みの日や、打刻のない日も1行ずつ出す
+const H_KOJIN = ['日付', '曜日', '現場', '出勤', '退勤', '休憩', '通常', '時間外', '時間外（単位で計算）', '休日の労働', '区分', '知らせ'];
+function namae_(rows) {        // 名前の一覧（空白の違いは同じ人とみなし、新しい書き方を使う）
+  const m = {}; rows.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (r) { m[nameKey_(r.name)] = r.name; });
+  return Object.keys(m).map(function (k) { return m[k]; }).sort();
+}
+function shimeList_(rows, now, C) {   // 締めの一覧（新しい順）
+  const m = {}, add = function (t) { const p = shime_(ymd_(t), C); m[p.key] = p.label; }; add(now); rows.forEach(function (r) { add(r.t); });
+  return Object.keys(m).sort().reverse().map(function (k) { return m[k]; });
+}
+function hyouKojin_(rows, now, C, name, label) {
+  const k = nameKey_(name), R = rows.filter(function (r) { return nameKey_(r.name) === k; }), keep = function (d) { return shime_(d, C).label === label; };
+  const by = {}, m = String(label).match(/^(\d{4})年(\d{1,2})月/), out = [];
+  hyouKinmu_(R, now, C, keep).reverse().forEach(function (r) { (by[r[0]] = by[r[0]] || []).push([r[0], r[1]].concat(r.slice(4))); });
+  if (m) for (let u = Date.UTC(+m[1], m[2] - 2, 1); u <= Date.UTC(+m[1], +m[2], 0); u += 86400000) {
+    const d = dstr_(u); if (!keep(d)) continue;
+    const q = kubun_(d, C);
+    if (by[d]) by[d].forEach(function (r) { out.push(r); });
+    else out.push([d, YOUBI[new Date(u).getUTCDay()], '', '', '', '', '', '', '', '', q === D_NONE ? '' : q, '']);
+  }
+  const s = hyouTsuki_(R, now, C, keep)[0];
+  return { head: H_TSUKI.slice(2), sum: s ? s.slice(2) : ['', 0, '', '', '', '', '', ''], days: out };
+}
+
 const H_LOG = ['日付', '時刻', '区分', '名前', '所属', '現場', '位置', '誤差(m)', '備考', '受信した時刻'];
 const MADA = '位置を取得する前に閉じました';
 function bikou_(r, recv, otherDev) {
@@ -256,7 +281,7 @@ function bikou_(r, recv, otherDev) {
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SITE=['○○ビル新築工事','△△マンション改修工事','□□倉庫増築工事'],POS=[[34.6873,135.5259],[34.5647,135.529],[34.6525,135.5063]];
 const M=60000,H=60*M,D=24*H,now0=Date.now();const V=Object.fromEntries(SETTEI.map(x=>[x[0],x[1]])),Y=+ymd_(now0).slice(0,4);let hol=[...shukujitsu_(Y),...shukujitsu_(Y+1),[Y+'/12/29',(Y+1)+'/01/03','年末年始',D_SHOTEI]].sort((a,b)=>a[0]<b[0]?-1:1),C;
-let rows=[],view='今の状況',fresh='',up=now0;
+let rows=[],view='今の状況',fresh='',up=now0,who='佐藤 健',when='';
 const add=(n,org,s,type,t,note='',recv)=>rows.push({t,type,name:n,org,site:SITE[s],lat:POS[s][0]+(t/M%7)/1e5,lng:POS[s][1]+(t/M%5)/1e5,acc:6+Math.floor(t/M%12),note:bikou_({t,note},recv||t+4000),recv:recv||t+4000});
 const HITO=[['佐藤 健','○○工業',0],['鈴木 誠','○○工業',0],['高橋 翔','△△建設',1],['田中 学','△△建設',1],['グエン・ヴァン・アン','□□設備',2],['伊藤 大輔','□□設備',2]];
 // 過去45日分（日曜は2回に1回、3人だけ出勤）と、今日の分
@@ -265,9 +290,13 @@ for(let d=45;d>0;d--)HITO.forEach(([n,o,s],i)=>{const m0=day0_(ymd_(now0-d*D))-9
 add('グエン・ヴァン・アン','□□設備',2,'in',now0-22*H);
 HITO.forEach(([n,o,s],i)=>{if(i===4||i===5)return;add(n,o,s,'in',now0-(150+i*9)*M,'',i===3?now0-(150+27-22)*M:0)});
 const cell=c=>c&&c.map?`<a href="https://www.google.com/maps?q=${c.map}" target="_blank" rel="noopener">地図</a>`:c&&c.ms!==undefined?Math.floor(c.ms/H)+':'+p2_(Math.floor(c.ms/M)%60):esc(c);
-function head(n){const k=ninzu_(rows,n);$('cnt').textContent=`今、現場にいる人　${k.reduce((a,x)=>a+x[1],0)}人`;$('si').textContent=k.map(x=>`${x[0]} ${x[1]}人`).join('　／　');$('up').textContent=hms_(up)+' 更新';
+function head(n){$('ko').hidden=view!=='個人別';const k=ninzu_(rows,n);$('cnt').textContent=`今、現場にいる人　${k.reduce((a,x)=>a+x[1],0)}人`;$('si').textContent=k.map(x=>`${x[0]} ${x[1]}人`).join('　／　');$('up').textContent=hms_(up)+' 更新';
   $('nen').textContent=view==='年間休日'?`${Y}年の休日 ${nenkan_(Y,C)}日　／　${Y+1}年の休日 ${nenkan_(Y+1,C)}日`:'';
-  $('tabs').innerHTML=['今の状況','打刻','勤務表','月の集計','設定','年間休日'].map(t=>`<button aria-pressed="${t===view}">${t}</button>`).join('')}
+  $('tabs').innerHTML=['今の状況','打刻','勤務表','月の集計','個人別','設定','年間休日'].map(t=>`<button aria-pressed="${t===view}">${t}</button>`).join('')}
+function kojin(n){const N=namae_(rows),L=shimeList_(rows,n,C),ym=when.split('（')[0];if(!N.includes(who))who=N[0];when=L.find(l=>l.split('（')[0]===ym)||L[0];
+  $('who').innerHTML=opt(N,who);$('when').innerHTML=opt(L,when);const o=hyouKojin_(rows,n,C,who,when);
+  $('sh').innerHTML='<tr>'+o.head.map(h=>`<th>${h}</th>`).join('')+'</tr>';$('sb').innerHTML='<tr>'+o.sum.map(x=>`<td class="n">${cell(x)}</td>`).join('')+'</tr>';return[H_KOJIN,o.days]}
+$('who').onchange=()=>{who=$('who').value;draw()};$('when').onchange=()=>{when=$('when').value;draw()};
 const opt=(L,v)=>L.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
 function edit(){                       // 「設定」と「年間休日」は、その場で変えられる
   $('th').innerHTML='<tr>'+(view==='設定'?['項目','値','説明']:['初めの日','終わりの日','名前','区分','']).map(h=>`<th>${h}</th>`).join('')+'</tr>';
@@ -277,9 +306,9 @@ $('tb').addEventListener('change',e=>{const t=e.target;if(t.dataset.k)V[t.datase
 $('tb').addEventListener('click',e=>{if(e.target.id==='hadd'){hol.push(['','','',D_SHOTEI]);draw();$('tb').querySelector(`[data-h="${hol.length-1},0"]`).focus()}});
 function draw(){const n=Date.now();C=settei_(V,hol);head(n);if(view==='設定'||view==='年間休日'){edit();return}
   const p=shime_(ymd_(n),C).key,pq=p.split('/').map(Number),pm=pq[1]===1?pq[0]-1+'/12':pq[0]+'/'+p2_(pq[1]-1),keep=d=>[p,pm].includes(shime_(d,C).key);
-  const G={'今の状況':[H_NOW,hyouNow_(rows,n)],'打刻':[H_LOG,rows.slice().sort((a,b)=>b.recv-a.recv).map(r=>[ymd_(r.t),hms_(r.t),r.type==='in'?'出勤':'退勤',r.name,r.org,r.site,map_(r),r.acc??'',r.note,hms_(r.recv)])],'勤務表':[H_KINMU,hyouKinmu_(rows,n,C,keep)],'月の集計':[H_TSUKI,hyouTsuki_(rows,n,C,keep)]}[view];
+  const G={'今の状況':[H_NOW,hyouNow_(rows,n)],'打刻':[H_LOG,rows.slice().sort((a,b)=>b.recv-a.recv).map(r=>[ymd_(r.t),hms_(r.t),r.type==='in'?'出勤':'退勤',r.name,r.org,r.site,map_(r),r.acc??'',r.note,hms_(r.recv)])],'勤務表':[H_KINMU,hyouKinmu_(rows,n,C,keep)],'月の集計':[H_TSUKI,hyouTsuki_(rows,n,C,keep)],'個人別':view==='個人別'?kojin(n):0}[view];
   $('th').innerHTML='<tr>'+G[0].map(h=>`<th>${h}</th>`).join('')+'</tr>';
-  let mark=fresh;$('tb').innerHTML=G[1].map(r=>{const c=view==='勤務表'&&/休日/.test(r[12])?'hol':view==='今の状況'?{'勤務中':'on','退勤の打刻なし':'ng'}[r[0]]||'off':'',nw=mark&&r.includes(mark)?(mark='',' new'):'';return`<tr class="${c}${nw}">${r.map(x=>`<td class="n">${cell(x)}</td>`).join('')}</tr>`}).join('');}
+  let mark=fresh;$('tb').innerHTML=G[1].map(r=>{const c=view==='個人別'?(/打刻なし/.test(r[11])?'ng':/^休日出勤/.test(r[10])?'hol':r[10]?'kyu':''):view==='勤務表'&&/休日/.test(r[12])?'hol':view==='今の状況'?{'勤務中':'on','退勤の打刻なし':'ng'}[r[0]]||'off':'',nw=mark&&r.includes(mark)?(mark='',' new'):'';return`<tr class="${c}${nw}">${r.map(x=>`<td class="n">${cell(x)}</td>`).join('')}</tr>`}).join('');}
 const got=n=>{fresh=n;up=Date.now();draw();fresh=''};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.textContent;draw()}};
 // スマホの画面から届く所（実際は、スプレッドシートのスクリプトが受ける）
