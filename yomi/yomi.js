@@ -40,10 +40,23 @@ function ita(im,r,L){const A=L.filter(b=>/工\s*[種事]|測\s*点|内\s*容|件
   let X0=w,X1=0,Y0=h,Y1=0;while(st.length){const i=st.pop(),x=i%w,y=i/w|0;if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y;
     for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])for(let s=1;s<4;s++){const u=x+a*s,v=y+b*s;if(u<0||v<0||u>=w||v>=h)break;const j=v*w+u;if(on[j])break;if(D[j]<60||s===1&&D[j]<110&&Math.hypot(d[i*4]-d[j*4],d[i*4+1]-d[j*4+1],d[i*4+2]-d[j*4+2])<12){put(j);break}}}
   const out=b=>{const x=(b.x-r.x)*k,y=(b.y-r.y)*k,m=b.h*k*.3;return x<X0-m||x>X1+m||y<Y0-m||y>Y1+m};if(!R.some(out))for(const b of L)if(out(b))b.o=1}
-async function photo(blob){const im=await createImageBitmap(blob,{imageOrientation:'from-image'});try{const W=im.width,H=im.height,g=groups(await find(im,{x:0,y:0,w:W,h:H},960)),out=[],did=[];
-  for(const l of g.slice(0,3)){if(did.some(r=>l.every(b=>b.x>r.x&&b.x<r.x+r.w&&b.y>r.y&&b.y<r.y+r.h)))continue;let x0=1e9,y0=1e9,x1=0,y1=0;for(const b of l){const d=Math.abs(Math.sin(b.a))*b.w/2+b.h/2;x0=Math.min(x0,b.x-b.w/2);x1=Math.max(x1,b.x+b.w/2);y0=Math.min(y0,b.y-d);y1=Math.max(y1,b.y+d)}
+/* 字を読まずに、行の地の色だけを見る */
+const tint=(im,b)=>{const w=Math.min(400,Math.max(24,Math.round(b.w*48/b.h))),k=48/b.h;size(w,48);cx.save();cx.beginPath();cx.rect(0,0,w,48);cx.clip();cx.translate(w/2,24);cx.scale(k,k);cx.rotate(-b.a);cx.drawImage(im,-b.x,-b.y);cx.restore();return ground(w)};
+const lum=g=>g[0]*.3+g[1]*.59+g[2]*.11,green=g=>lum(g)<150&&g[1]>g[0]+8,MIDASI=/工\s*種|測\s*点|工\s*事\s*名|内\s*容|件\s*名/,KANBAN=/許可票|成立票|体制|体系|作業主任者|安全第一|立入禁止|標識|お知らせ/;
+/* 見出しの位置から、黒板1枚の範囲を決める */
+function waku(B,A,r){const M=[0,1,2].map(c=>A.map(a=>a.g[c]).sort((p,q)=>p-q)[(A.length-1)>>1]),h=A.map(a=>a.h).sort((a,b)=>a-b)[A.length>>1],near=b=>Math.hypot(...b.g.map((v,c)=>v-M[c]))<80;
+  const x0=Math.min(...A.map(a=>a.x-a.w/2))-h,row=B.filter(b=>near(b)&&A.some(a=>b===a||b.x>a.x&&Math.abs(b.y-a.y+(b.x-a.x)*Math.sin(a.a))<.6*Math.max(a.h,b.h))),x1=Math.max(...row.map(b=>b.x+b.w/2))+h*1.5,w=x1-x0;if(w<h*7)return null;
+  const y0=Math.min(...A.map(a=>a.y-a.h/2))-Math.max(h*1.5,w*.12),y1=Math.max(...A.map(a=>a.y+a.h/2),y0+w*1.02),X=Math.max(r.x,x0),Y=Math.max(0,y0);return{x:X,y:Y,w:Math.min(r.x+r.w,x1)-X,h:Math.min(r.H,y1)-Y}}
+async function photo(blob){const im=await createImageBitmap(blob,{imageOrientation:'from-image'});try{const W=im.width,H=im.height,all=groups(await find(im,{x:0,y:0,w:W,h:H},960)),out=[],did=[];
+  // 袋やラベルの字のかたまりが多い写真では、緑の板らしいかたまりから先に見る
+  if(all.length>1)for(const l of all)l.n=l.slice(0,6).filter(b=>green(tint(im,b))).length>=Math.min(2,l.length);const g=[...all.filter(l=>l.n).slice(0,3),...all.filter(l=>!l.n)].slice(0,4);
+  for(const l of g){if(did.some(r=>l.every(b=>b.x>r.x&&b.x<r.x+r.w&&b.y>r.y&&b.y<r.y+r.h)))continue;let x0=1e9,y0=1e9,x1=0,y1=0;for(const b of l){const d=Math.abs(Math.sin(b.a))*b.w/2+b.h/2;x0=Math.min(x0,b.x-b.w/2);x1=Math.max(x1,b.x+b.w/2);y0=Math.min(y0,b.y-d);y1=Math.max(y1,b.y+d)}
     const m=l.map(b=>b.h).sort((a,b)=>a-b)[l.length>>1]*1.5;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(W,x1+m*3);y1=Math.min(H,Math.max(y1+m*1.5,y0+(x1-x0)*.85)); // 内容だけ離れて下に書く黒板があるので、板1枚分の高さまで見る
-    const r={x:x0,y:y0,w:x1-x0,h:y1-y0},L=[];did.push(r);
-    for(const b of(await find(im,r,736)).slice(0,40)){const q=await read(im,b);if(q.t&&q.c>.5)L.push(q)}ita(im,r,L);out.push(L)}
+    const r={x:x0,y:y0,w:x1-x0,h:y1-y0,H};let L=[];did.push(r);let B=await find(im,r,736);
+    // 字が多いときは、緑の地の行から読み、見出しが見つかったら黒板だけに寄って読み直す
+    if(B.length>24){for(const b of B)b.g=tint(im,b);const A=[];let n=0;for(const b of [...B].sort((a,b)=>green(b.g)-green(a.g))){if(++n>60||A.length>2)break;const q=await read(im,b);if(q.c>.5&&MIDASI.test(q.t))A.push({...b,t:q.t});L.push(q)}
+      const z=A.length>1&&waku(B,A,r);if(z&&z.w*z.h<r.w*r.h*.75){L=[];B=await find(im,z,736);r.z=z;for(const b of B.slice(0,40))L.push(await read(im,b))}else{const seen=new Set(L.map(q=>q.x+'|'+q.y));for(const b of B.slice(0,40))if(!seen.has(b.x+'|'+b.y))L.push(await read(im,b))}}
+    else for(const b of B)L.push(await read(im,b));
+    L=L.filter(q=>q.t&&q.c>.5).sort((a,b)=>a.y-b.y);ita(im,r.z||r,L);out.push(L);const t=L.map(q=>q.t).join(' ');if(!KANBAN.test(t)&&/工\s*種/.test(t)&&/測\s*点|工\s*事\s*名|内\s*容/.test(t))break}
   return out}finally{im.close()}}
 let ready;onmessage=async e=>{const{id,blob}=e.data;try{await(ready||=load());if(blob){const t=performance.now();postMessage({id,r:await photo(blob),ms:Math.round(performance.now()-t)})}else postMessage({id,r:1})}catch(x){if(!det)ready=null;postMessage({id,err:String(x?.message||x)})}};
