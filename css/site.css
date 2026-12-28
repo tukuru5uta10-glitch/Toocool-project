@@ -70,7 +70,9 @@ nav a.ct{letter-spacing:.14em;margin-right:-.08em;position:relative}
 .ptb thead tr>:first-child{font-weight:400}
 .note.ptn{margin:12px 0 34px;color:var(--ink)}
 .pex{margin:0;padding:14px 18px;border-left:3px solid var(--oak);background:var(--paper);font-size:14px;line-height:1.9}
+.pzero{margin:0 0 24px}
 .pex b{font-weight:500;color:var(--oak);margin-right:1em}
+.pzero b{font-size:20px;letter-spacing:.06em}
 @media (max-width:820px){.price{grid-template-columns:1fr}}
 @media (max-width:560px){.ptt,.price li,.pex,.ptb{font-size:12px}.ptb th,.ptb td{padding:9px 0 9px 8px}.ptb thead th{font-size:11px}.price li{padding:9px 0}.price b{font-size:13.5px}}
 @media (max-width:560px){.pts{grid-template-columns:1fr}.pts dt{border-bottom:0;padding-bottom:0}.pts dd{padding-top:4px}}
