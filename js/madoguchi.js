@@ -4,7 +4,7 @@
 'use strict';
 
 /* ========== 設定（答えを直す所は、ここだけ） ========== */
-const SEND_URL = '';   // 質問を受け取るスクリプトのアドレス（https://script.google.com/macros/s/…/exec）。henji.html にも同じものを入れる。空の間は、電話・メール・LINEを出す
+const SEND_URL = 'https://script.google.com/macros/s/AKfycbzjsuaLwBth72Q4AEPeU5mzUJhANJQaJ8SIJZ3LoLVpV7n7FPoW8aadTqrIJ_kfQSauEA/exec';   // 質問を受け取るスクリプトのアドレス（https://script.google.com/macros/s/…/exec）。henji.html にも同じものを入れる。空の間は、電話・メール・LINEを出す
 const KEEP_DAYS = 14;  // 返事を見られる日数（スクリプトの KEEP_DAYS と同じにする）
 // 返事の目安。h＝今の時刻（0〜23）
 const WAIT = h => h >= 20 || h < 7 ? '夜の間は、お返事があすの朝以降になります。' : '担当者が現場に出ている間は、お返事が夕方以降になることがあります。';
