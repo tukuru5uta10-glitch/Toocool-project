@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&family=Zen+Old+Mincho:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261228b">
+<link rel="stylesheet" href="css/site.css?v=20261228c">
 </head>
 <body class="sub">
 <header>
@@ -76,12 +76,14 @@
   </div>
   <figure class="sheetfig"><a href="img/chosahyo-form.png"><img class="pp" src="img/chosahyo-form.png" alt="新規入場者調査票の見本" width="1000" height="1415" loading="lazy"></a><figcaption>調査票の記入例。入場してよいかは、最後に元請の担当者が決めてください。</figcaption></figure>
   <h3 class="bh cus">カスタマイズ可能（オプション）</h3>
-  <p class="lead">入力のしかたは同じまま、並び順、教育の項目、安全ルール、確認欄を、御社の用紙に合わせます。下は、同じ入力から出した架空の3社の例です。</p>
-  <div class="outs two">
+  <p class="lead">入力のしかたは同じまま、並び順、教育の項目、安全ルール、確認欄を、御社の用紙に合わせます。A社・B社・C社を押すと、同じ入力から出した架空の3社の例が入れ替わります。</p>
+  <fieldset class="pick">
+    <legend>見本の会社を選ぶ</legend>
+    <input type="radio" name="pick-shinki" id="pick-shinki-a" checked><label for="pick-shinki-a">A社</label><input type="radio" name="pick-shinki" id="pick-shinki-b"><label for="pick-shinki-b">B社</label><input type="radio" name="pick-shinki" id="pick-shinki-c"><label for="pick-shinki-c">C社</label>
     <figure><a href="img/custom-shinki-a.png"><img class="pp" src="img/custom-shinki-a.png" alt="調査票をカスタマイズした例、A社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　A社の様式</b>上から順に記録する形。教育の内容と安全ルールも1枚に入ります。</figcaption></figure>
     <figure><a href="img/custom-shinki-b.png"><img class="pp" src="img/custom-shinki-b.png" alt="調査票をカスタマイズした例、B社" width="1400" height="990" loading="lazy"></a><figcaption><b>例　B社の様式</b>左が本人のこと、右が教えたことのチェックの形。</figcaption></figure>
-    <figure class="more"><a href="img/custom-shinki-c.png"><img class="pp" src="img/custom-shinki-c.png" alt="調査票をカスタマイズした例、C社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　C社の様式</b>会議の資料の形。番号の見出しと「記入」「確認」の札で、何をする所かが分かります。</figcaption></figure>
-  </div>
+    <figure><a href="img/custom-shinki-c.png"><img class="pp" src="img/custom-shinki-c.png" alt="調査票をカスタマイズした例、C社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　C社の様式</b>会議の資料の形。番号の見出しと「記入」「確認」の札で、何をする所かが分かります。</figcaption></figure>
+  </fieldset>
   <a class="btn" href="yoshiki.html#shinki">カスタマイズの例を試す</a>
   <p class="note">御社独自の様式は、今の用紙を見せていただいてから、別途お見積りします。</p>
 </section>
@@ -104,12 +106,14 @@
   </div>
   <figure class="sheetfig"><a href="img/kyk-form.png"><img class="pp" src="img/kyk-form.png" alt="安全ミーティング報告書（KYK）の記入例" width="1400" height="1980" loading="lazy"></a><figcaption>KYK用紙の記入例。色は説明用で、実際の帳票は全部黒で出ます。全建統一様式 第8号の項目に準じた、自前の書式です。自動で並ぶ危険は目安なので、必ず現場で確かめてください。</figcaption></figure>
   <h3 class="bh cus">カスタマイズ可能（オプション）</h3>
-  <p class="lead">入力のしかたは同じまま、危険度の付け方、体調の確認、安全ルール、確認欄を、御社の用紙に合わせます。下は、同じ入力から出した架空の3社の例です。</p>
-  <div class="outs two">
+  <p class="lead">入力のしかたは同じまま、危険度の付け方、体調の確認、安全ルール、確認欄を、御社の用紙に合わせます。A社・B社・C社を押すと、同じ入力から出した架空の3社の例が入れ替わります。</p>
+  <fieldset class="pick">
+    <legend>見本の会社を選ぶ</legend>
+    <input type="radio" name="pick-kyk" id="pick-kyk-a" checked><label for="pick-kyk-a">A社</label><input type="radio" name="pick-kyk" id="pick-kyk-b"><label for="pick-kyk-b">B社</label><input type="radio" name="pick-kyk" id="pick-kyk-c"><label for="pick-kyk-c">C社</label>
     <figure><a href="img/custom-kyk-a.png"><img class="pp" src="img/custom-kyk-a.png" alt="KYK用紙をカスタマイズした例、A社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　A社の様式</b>作業ごとの表で、危険を点数で出す形。</figcaption></figure>
     <figure><a href="img/custom-kyk-b.png"><img class="pp" src="img/custom-kyk-b.png" alt="KYK用紙をカスタマイズした例、B社" width="1400" height="990" loading="lazy"></a><figcaption><b>例　B社の様式</b>危険度は大・中・小だけで、目標と体調の確認が付く形。</figcaption></figure>
-    <figure class="more"><a href="img/custom-kyk-c.png"><img class="pp" src="img/custom-kyk-c.png" alt="KYK用紙をカスタマイズした例、C社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　C社の様式</b>会議の資料の形。作業ごとに番号を付け、「確認」「決定」の札の順に進めます。</figcaption></figure>
-  </div>
+    <figure><a href="img/custom-kyk-c.png"><img class="pp" src="img/custom-kyk-c.png" alt="KYK用紙をカスタマイズした例、C社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　C社の様式</b>会議の資料の形。作業ごとに番号を付け、「確認」「決定」の札の順に進めます。</figcaption></figure>
+  </fieldset>
   <a class="btn" href="yoshiki.html#kyk">カスタマイズの例を試す</a>
   <p class="note">御社独自の様式は、今の用紙を見せていただいてから、別途お見積りします。</p>
 </section>
@@ -132,12 +136,14 @@
   </div>
   <figure class="sheetfig wide"><a href="img/nisshi-form.png"><img class="pp" src="img/nisshi-form.png" alt="安全日誌の見本" width="1600" height="1132" loading="lazy"></a><figcaption>日誌の記入例。色は説明用で、実際の帳票は全部黒で出ます。</figcaption></figure>
   <h3 class="bh cus">カスタマイズ可能（オプション）</h3>
-  <p class="lead">入力のしかたは同じまま、作業の表、巡視の項目、写真や連絡の欄を、御社の用紙に合わせます。下は、同じ入力から出した架空の3社の例です。</p>
-  <div class="outs two">
+  <p class="lead">入力のしかたは同じまま、作業の表、巡視の項目、写真や連絡の欄を、御社の用紙に合わせます。A社・B社・C社を押すと、同じ入力から出した架空の3社の例が入れ替わります。</p>
+  <fieldset class="pick">
+    <legend>見本の会社を選ぶ</legend>
+    <input type="radio" name="pick-nisshi" id="pick-nisshi-a" checked><label for="pick-nisshi-a">A社</label><input type="radio" name="pick-nisshi" id="pick-nisshi-b"><label for="pick-nisshi-b">B社</label><input type="radio" name="pick-nisshi" id="pick-nisshi-c"><label for="pick-nisshi-c">C社</label>
     <figure><a href="img/custom-nisshi-a.png"><img class="pp" src="img/custom-nisshi-a.png" alt="日誌をカスタマイズした例、A社" width="1400" height="990" loading="lazy"></a><figcaption><b>例　A社の様式</b>1行に1作業で、危険と対策を横に読む形。</figcaption></figure>
     <figure><a href="img/custom-nisshi-b.png"><img class="pp" src="img/custom-nisshi-b.png" alt="日誌をカスタマイズした例、B社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　B社の様式</b>人数と天気を大きく出し、写真をはる所がある形。</figcaption></figure>
-    <figure class="more"><a href="img/custom-nisshi-c.png"><img class="pp" src="img/custom-nisshi-c.png" alt="日誌をカスタマイズした例、C社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　C社の様式</b>会議の資料の形。本日の作業を次第のように並べ、下にメモを大きく取ります。</figcaption></figure>
-  </div>
+    <figure><a href="img/custom-nisshi-c.png"><img class="pp" src="img/custom-nisshi-c.png" alt="日誌をカスタマイズした例、C社" width="1000" height="1414" loading="lazy"></a><figcaption><b>例　C社の様式</b>会議の資料の形。本日の作業を次第のように並べ、下にメモを大きく取ります。</figcaption></figure>
+  </fieldset>
   <a class="btn" href="yoshiki.html#nisshi">カスタマイズの例を試す</a>
   <p class="note">御社独自の様式は、今の用紙を見せていただいてから、別途お見積りします。</p>
 </section>
@@ -242,7 +248,7 @@
     <small>対応エリア：堺市（堺区・北区・西区・中区・東区・美原区・南区）和泉市・高石市・大阪狭山市・河内長野市・松原市・羽曳野市・富田林市ほか大阪全域</small>
   </div>
 </footer>
-<script src="js/app-lang.js?v=20261228d"></script>
+<script src="js/app-lang.js?v=20261228e"></script>
 <script src="js/madoguchi.js?v=20261228i" defer></script>
 </body>
 </html>
