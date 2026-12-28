@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>図面を現場で見る（試し）</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:20px 16px calc(40px + env(safe-area-inset-bottom));background:#f5f2ec;color:#24201b;font:16px/1.75 'Noto Sans JP','Hiragino Sans',sans-serif}
+h1{font-size:22px;font-weight:600;line-height:1.4;margin:0 0 6px}
+h2{font-size:17px;font-weight:600;margin:28px 0 6px}
+p{margin:0 0 10px}
+#view{height:min(52vh,420px);background:#fbfaf6;border:1px solid #ddd6ca;border-radius:10px;overflow:hidden;margin:14px 0 10px}
+#view canvas{display:block}
+.seg{display:flex;gap:8px;margin:0 0 14px}
+button{font:inherit;color:inherit;min-height:48px;border-radius:10px;border:1px solid #bda98f;background:#fff;cursor:pointer;padding:8px 12px}
+.seg button{flex:1}
+.seg button[aria-pressed=true],.row button[aria-pressed=true]{background:#ece4d6;border-color:#8a5c30;font-weight:600}
+.go{width:100%;min-height:56px;background:#2b2a28;border-color:#2b2a28;color:#fff;font-weight:600}
+#ios{display:block;border-radius:10px;overflow:hidden}
+#ios img{display:block;width:100%;height:auto}
+ol{margin:12px 0 0;padding-left:1.5em}
+li{margin:0 0 6px}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 12px;margin:0;padding:0;list-style:none}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}
+.box{border:1px solid #ddd6ca;background:#fff;border-radius:10px;padding:12px 14px}
+#err{color:#a3260c}
+:focus-visible{outline:2px solid #8a5c30;outline-offset:2px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));pointer-events:none;background:none}
+#hud>*{pointer-events:auto}
+.say{background:rgba(255,255,255,.94);border-radius:10px;padding:10px 14px;line-height:1.5}
+.say b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.say span{font-size:14px}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;padding:6px 4px}
+</style>
+</head>
+<body>
+<h1>図面を現場で見る（試し）</h1>
+<p>架空の洗面・トイレの図面です。スマホのカメラで写した床に、実物の大きさで重ねて見られます。</p>
+
+<div class="seg" role="group" aria-label="見え方">
+  <button type="button" data-m="yuka" aria-pressed="false">床の線だけ</button>
+  <button type="button" data-m="rittai" aria-pressed="true">壁と高さも</button>
+</div>
+<div id="view" role="img" aria-label="洗面・トイレの図面の立体。指で回せます"></div>
+
+<div id="p-ios" hidden>
+  <a id="ios" rel="ar" href="rittai.usdz#allowsContentScaling=0"><img src="btn.png" width="1200" height="180" alt="カメラで見る（実物大）"></a>
+  <ol>
+    <li>上のボタンを押し、床を写してスマホをゆっくり動かします。</li>
+    <li>図面が出たら、1本指で動かし、2本指で回します。</li>
+    <li>黒い十字の「基準の角」を、部屋の奥の左の角に合わせます。</li>
+  </ol>
+</div>
+<div id="p-xr" hidden>
+  <button type="button" class="go" id="xr">カメラで見る（実物大）</button>
+  <p id="err" role="status"></p>
+  <ol>
+    <li>部屋の奥の左の角に、輪を合わせて決めます。</li>
+    <li>奥の壁に沿って、右の遠い所に合わせて決めます。</li>
+    <li>図面が出ます。ずれていたら、矢印で1cmずつ直します。</li>
+  </ol>
+</div>
+<div id="p-no" class="box" hidden>この画面では、カメラに重ねて見られません。iPhoneは Safari、Androidは Chrome で開いてください。上の図は、このまま指やマウスで回せます。</div>
+
+<h2>色の見分け</h2>
+<ul class="key">
+  <li><i style="background:#e2401b"></i>壁・出入口</li>
+  <li><i style="background:#1e6fe0"></i>給水</li>
+  <li><i style="background:#d81b78"></i>給湯</li>
+  <li><i style="background:#128a3a"></i>排水</li>
+  <li><i style="background:#e89a00"></i>電気</li>
+  <li><i style="background:#7a3fc4"></i>壁の中の下地</li>
+  <li><i style="background:#3d4a57"></i>器具</li>
+</ul>
+
+<h2>使う前に</h2>
+<p>位置は数cmずれることがあり、歩き回るとさらにずれます。墨出しや穴あけの位置決めには使わず、必ず図面と巻尺で確かめてください。</p>
+<p>カメラの映像は、このページからどこにも送りません。周りに気をつけて、立ち止まって見てください。</p>
+
+<div id="hud" hidden>
+  <div class="say" role="status"><b id="h-t"></b><span id="h-s"></span></div>
+  <div>
+    <div id="h-tools" hidden>
+      <div class="row">
+        <button type="button" data-m="yuka">床の線だけ</button><button type="button" data-m="rittai">壁と高さも</button>
+      </div>
+      <div class="row">
+        <button type="button" data-n="x,-0.01" aria-label="左へ1cm">←</button><button type="button" data-n="x,0.01" aria-label="右へ1cm">→</button><button type="button" data-n="z,-0.01" aria-label="奥へ1cm">奥</button><button type="button" data-n="z,0.01" aria-label="手前へ1cm">手前</button><button type="button" data-n="r,0.5" aria-label="左に0.5度回す">↺</button><button type="button" data-n="r,-0.5" aria-label="右に0.5度回す">↻</button>
+      </div>
+    </div>
+    <button type="button" class="go" id="h-ok" disabled>ここに決める</button>
+    <div class="row"><button type="button" id="h-back" hidden>合わせ直す</button><button type="button" id="h-end">終わる</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
