@@ -145,7 +145,6 @@ small.lcan{margin-top:12px}
 p.lcan{margin:-18px 0 30px}
 :root:not(:lang(ja)){--mincho:Georgia,'Times New Roman',serif}
 :root:lang(vi){--jp:'Helvetica Neue',Arial,sans-serif}
-:root:lang(zh){--jp:'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;--mincho:'Songti SC','Noto Serif SC',SimSun,serif}
 :root:not(:lang(ja)) :is(.bh,.ph h1){letter-spacing:.03em}
 :root:not(:lang(ja)) :is(.btn,.apps b){letter-spacing:.04em}
 
