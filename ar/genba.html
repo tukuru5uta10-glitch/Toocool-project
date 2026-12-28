@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';img-src 'self' data: blob:;form-action 'none';base-uri 'none'">
+<title>自分の図面を現場で見る（試し）</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:20px 16px calc(40px + env(safe-area-inset-bottom));background:#f5f2ec;color:#24201b;font:16px/1.75 'Noto Sans JP','Hiragino Sans',sans-serif}
+h1{font-size:22px;font-weight:600;line-height:1.4;margin:0 0 6px}
+h2{font-size:17px;font-weight:600;margin:28px 0 6px}
+p{margin:0 0 10px}
+#box{position:relative;height:min(56vh,460px);background:#fbfaf6;border:1px solid #ddd6ca;border-radius:10px;overflow:hidden;margin:14px 0 10px}
+#box canvas{display:block;touch-action:none}
+#plan{width:100%;height:100%}
+.seg{display:flex;gap:8px;margin:0 0 14px}
+button{font:inherit;color:inherit;min-height:48px;border-radius:10px;border:1px solid #bda98f;background:#fff;cursor:pointer;padding:8px 12px}
+.seg button{flex:1}
+.seg button[aria-pressed=true],.row button[aria-pressed=true]{background:#ece4d6;border-color:#8a5c30;font-weight:600}
+.go{width:100%;min-height:56px;background:#2b2a28;border-color:#2b2a28;color:#fff;font-weight:600}
+ol{margin:12px 0 0;padding-left:1.5em}
+li{margin:0 0 6px}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 12px;margin:0;padding:0;list-style:none}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}
+.box{border:1px solid #ddd6ca;background:#fff;border-radius:10px;padding:12px 14px}
+#err{color:#a3260c}
+:focus-visible{outline:2px solid #8a5c30;outline-offset:2px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));pointer-events:none;background:none}
+#hud>*{pointer-events:auto}
+.say{background:rgba(255,255,255,.94);border-radius:10px;padding:10px 14px;line-height:1.5}
+.say b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.say span{font-size:14px}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;padding:6px 4px}
+select{font:inherit;color:inherit;width:100%;min-height:48px;border-radius:10px;border:1px solid #bda98f;background:#fff;padding:8px 12px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+label.go{display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;margin:14px 0}
+#file:focus-visible+label{outline:2px solid #8a5c30;outline-offset:2px}
+#msg:empty,#f-err:empty,#err:empty{display:none}
+#f-err{color:#a3260c}
+#ab{font-variant-numeric:tabular-nums}
+.sub{min-height:44px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>自分の図面を現場で見る（試し）</h1>
+<div id="s-file">
+  <p>図面データを選ぶと、カメラで写した現場に実物の大きさで重ねて見られます。</p>
+  <input type="file" id="file"><label for="file" class="go">図面データを選ぶ</label>
+  <p id="f-err" role="status"></p>
+  <p>図面はこのスマホの中だけで開きます。どこにも送りません。</p>
+</div>
+<div id="s-plan" hidden>
+  <p id="name"></p>
+  <label for="rooms">見る部屋</label>
+  <select id="rooms"></select>
+  <div id="box"><canvas id="plan" role="img" aria-label="図面の平面。合わせる2点AとBが出ます"></canvas></div>
+  <div class="seg" role="group" aria-label="見え方"><button type="button" id="v2" aria-pressed="true">平面</button><button type="button" id="v3" aria-pressed="false">立体</button></div>
+  <div class="seg" id="lay" role="group" aria-label="出すもの" hidden><button type="button" data-l="f">床の線</button><button type="button" data-l="r">壁・建具</button><button type="button" data-l="t">天井</button></div>
+  <p id="ab"></p>
+  <div class="seg" role="group" aria-label="合わせる点"><button type="button" id="pA" aria-pressed="false">Aを選び直す</button><button type="button" id="pB" aria-pressed="false">Bを選び直す</button></div>
+  <p id="msg" role="status"></p>
+  <p>現場で床に輪を合わせる2点です。壁がまだないときは、柱の角など、いまある物の角に選び直してください。</p>
+  <div id="p-xr" hidden><button type="button" class="go" id="xr">カメラで見る（実物大）</button><p id="err" role="status"></p></div>
+  <div id="p-no" class="box" hidden>この画面では、カメラに重ねて見られません。Androidの Chrome で開いてください。図面の平面と立体は、このまま見られます。</div>
+  <h2>色の見分け</h2>
+  <ul class="key"><li><i style="background:#e2401b"></i>新しい壁</li><li><i style="background:#6b7680"></i>いまある壁・柱</li><li><i style="background:#7a3fc4"></i>建具の開口</li><li><i style="background:#1e6fe0"></i>天井の器具</li><li><i style="background:#128a3a"></i>手すり</li></ul>
+  <h2>使う前に</h2>
+  <p>位置は数cmずれることがあり、歩き回るとさらにずれます。墨出しや穴あけの位置決めには使わず、必ず図面と巻尺で確かめてください。周りに気をつけて、立ち止まって見てください。</p>
+  <button type="button" class="sub" id="forget">この端末から図面を消す</button>
+</div>
+<div id="hud" hidden>
+  <div class="say" role="status"><b id="h-t"></b><span id="h-s"></span></div>
+  <div>
+    <div id="h-tools" hidden>
+      <div class="row"><button type="button" data-l="f">床の線</button><button type="button" data-l="r">壁・建具</button><button type="button" data-l="t">天井</button></div>
+      <div class="row"><button type="button" data-n="x,-0.01" aria-label="左へ1cm">←</button><button type="button" data-n="x,0.01" aria-label="右へ1cm">→</button><button type="button" data-n="z,-0.01" aria-label="奥へ1cm">奥</button><button type="button" data-n="z,0.01" aria-label="手前へ1cm">手前</button><button type="button" data-n="r,0.5" aria-label="左に0.5度回す">↺</button><button type="button" data-n="r,-0.5" aria-label="右に0.5度回す">↻</button></div>
+    </div>
+    <button type="button" class="go" id="h-ok" disabled>ここがA</button>
+    <div class="row"><button type="button" id="h-back" hidden>合わせ直す</button><button type="button" id="h-end">終わる</button></div>
+  </div>
+</div>
+<script src="genba.js"></script>
+</body>
+</html>
