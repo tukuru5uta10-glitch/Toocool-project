@@ -81,10 +81,11 @@ const C={
   kykKeys:['kyk-v9','kyk-v9-diary','kyk-v9-kyk'], // 予定を読みこむ相手（同じ場所に置いたKYK・日誌アプリ）
   from:7,to:18,                            // 1日の始まりと終わり（時）
   days:3,                                  // 何日先まで出すか
-  // 車：長さ, 幅, 前輪と後輪の間, 前輪から前の端まで, 最小回転半径, 絵の形（m。標準的な寸法。車両ごとに画面で直せる）
-  cars:{'軽トラック':[3.4,1.48,1.9,.8,3.7,'box'],'2tトラック':[4.7,1.7,2.5,1.1,4.7,'box'],'2tダンプ':[4.7,1.7,2.5,1.1,4.7,'dump'],'4tトラック（平）':[8.5,2.3,4.8,1.2,8,'box'],'4tユニック':[8.5,2.3,4.8,1.2,8,'unic'],'4tダンプ':[5.7,2.2,3.2,1.2,5.8,'dump'],'10tダンプ':[7.7,2.5,4,1.4,6.9,'dump'],'大型トラック（平）':[12,2.5,7.2,1.4,10.5,'box'],'生コン車（小型）':[6,2.2,3.2,1.2,5.8,'mix'],'生コン車（大型）':[7.9,2.5,4,1.4,6.9,'mix'],'ポンプ車（中型）':[8.6,2.3,4.6,1.2,7.6,'pump'],'ポンプ車（大型）':[11.5,2.5,6,1.5,9.6,'pump'],'コンテナ車（4t）':[6.4,2.25,3.8,1.2,6.6,'box'],'トレーラー':[16.5,2.5,0,0,0,'trailer'],'重機回送車':[12,2.5,7.2,1.4,10.5,'box'],'その他の車':[6,2.2,3.4,1.2,6,'box']},
+  // 2026-12-28 メーカーの諸元と照合ずみ（確かめられなかった車は、余裕のある側の数字のまま）
+  // 車：長さ, 幅, 前輪と後輪の間（後ろが2軸の車は2軸の真ん中まで）, 前輪から前の端まで, 最小回転半径, 絵の形（m。標準的な寸法。車両ごとに画面で直せる）
+  cars:{'軽トラック':[3.4,1.48,1.9,.8,3.6,'box'],'2tトラック':[4.7,1.7,2.5,1.1,4.8,'box'],'2tダンプ':[4.7,1.7,2.5,1.1,5.2,'dump'],'4tトラック（平）':[8.5,2.3,4.8,1.2,8,'box'],'4tユニック':[8.5,2.3,4.8,1.2,8,'unic'],'4tダンプ':[5.7,2.2,3.2,1.2,5.8,'dump'],'10tダンプ':[7.8,2.5,4.6,1.4,6.6,'dump'],'大型トラック（平）':[12,2.5,6.5,1.4,10.4,'box'],'生コン車（小型）':[6,2.2,3.2,1.2,5.8,'mix'],'生コン車（大型）':[8,2.5,4.6,1.4,6.6,'mix'],'ポンプ車（中型）':[8.6,2.3,4.6,1.2,7.6,'pump'],'ポンプ車（大型）':[12,2.5,6.5,1.4,10.4,'pump'],'コンテナ車（4t）':[6.4,2.25,3.8,1.2,6.6,'box'],'トレーラー':[16.5,2.5,0,0,0,'trailer'],'重機回送車':[12,2.5,6.5,1.4,10.4,'box'],'その他の車':[6,2.2,3.4,1.2,6,'box']},
   // 重機：長さ, 幅, 作業半径, 絵の形, アウトリガーの張出し幅（クレーンだけ）
-  machines:{'バックホウ 0.1m³':[4.6,1.6,5,'bh'],'バックホウ 0.25m³':[6,2.3,6.5,'bh'],'バックホウ 0.45m³':[7.5,2.6,8,'bh'],'バックホウ 0.7m³':[9.5,2.9,10,'bh'],'ラフタークレーン 13t':[7.5,2,10,'crane',5.4],'ラフタークレーン 25t':[11.2,2.6,14,'crane',6.6],'ラフタークレーン 50t':[11.9,3,18,'crane',7.4],'高所作業車':[4.5,2,3,'lift'],'杭打機':[8,3,6,'bh'],'締固めローラー':[3.2,1.4,3,'lift']},
+  machines:{'バックホウ 0.1m³':[4.8,1.8,5.3,'bh'],'バックホウ 0.25m³':[6,2.3,6.5,'bh'],'バックホウ 0.45m³':[7.5,2.6,8.3,'bh'],'バックホウ 0.7m³':[9.5,2.9,10,'bh'],'ラフタークレーン 13t':[7.6,2,10,'crane',4.8],'ラフタークレーン 25t':[11.5,2.62,14,'crane',6.6],'ラフタークレーン 50t':[13,3,18,'crane',7],'高所作業車':[5.6,1.8,6.8,'lift'],'杭打機':[8.9,3,6,'bh'],'締固めローラー':[3.2,1.4,3,'lift']},
   keepOut:1,                               // クレーンの立入禁止区画：車体と張出しの外に取る幅（m。画面で直せる）
   swingGap:1,                              // クレーンの先と敷地の境界・架空線の間に見る余裕（m）
   gap:[.5,.3,.15]                          // 通り道のすき間：余裕 / 誘導員 / ぎりぎり（片側 m）
@@ -226,10 +227,10 @@ function plan(F,s,A,G,need,maxc,tol){const[L,W,WB,FO,R]=s,TP=2*Math.PI,Rr=Math.m
   while(hf.length&&c++<500000){const i=pop(),k=key(X[i],Y[i],H[i],N[i]);if(k<0||done[k])continue;done[k]=1;let dt=((H[i]-G[2])%TP+TP)%TP;if(dt>Math.PI)dt-=TP;
     if(Math.hypot(X[i]-G[0],Y[i]-G[1])<tol&&Math.abs(dt)<.18){const o=[],dd=[];for(let j=i;j>=0;j=Pp[j]){o.unshift([X[j],Y[j],H[j]]);dd.unshift(Dr[j])}
       const seg=[];for(let j=1;j<o.length;j++){if(!seg.length||dd[j]!==seg.at(-1).d)seg.push({d:dd[j],q:[o[j-1]]});seg.at(-1).q.push(o[j])}
-      const out=[o[0]],len=q=>q.slice(1).reduce((z,c,k)=>z+Math.hypot(c[0]-q[k][0],c[1]-q[k][1]),0),join=(u,v,d,max)=>{for(const k of[2.4,1.7,1.3,1])for(const c of curve(u,v,Rr*k,d<0)){if(c.len>max)break;if(c.o.every(z=>gap(...z)>=0))return c.o}return null};
+      const out=[o[0]],len=q=>q.slice(1).reduce((z,c,k)=>z+Math.hypot(c[0]-q[k][0],c[1]-q[k][1]),0),join=(u,v,d,max)=>{for(const k of[4,3,2.4,1.7,1.3,1])for(const c of curve(u,v,Rr*k,d<0)){if(c.len>max)break;if(c.o.every(z=>gap(...z)>=0))return c.o}return null};
       seg.forEach((g,gi)=>{const q=g.q,last=gi===seg.length-1;if(last)q.push(G);let u=0;while(u<q.length-1){let v=q.length-1,c=null;for(;v>u+1;v-=v-u>24?3:1){c=join(q[u],q[v],g.d,len(q.slice(u,v+1))*1.08+.8);if(c)break}if(c)out.push(...c);else if(!(v===q.length-1&&last))out.push(q[v]);u=v}});
       let m=9;out.forEach(z=>{const w=gap(...z);if(w>=0)m=Math.min(m,w)});return{o:out,gap:m,n:N[i],back:dd[1]<0}}
-    for(let d=1;d>=-1;d-=2){const tn=Dr[i]&&d!==Dr[i]?1:0,n=N[i]+tn;if(n>maxc)continue;for(let u=-2;u<=2;u++){const cu=u/2/Rr;let x=X[i],y=Y[i],t=H[i],m=9;for(let j=0;j<2;j++){const q=d*.36;t+=cu*q/2;x+=Math.cos(t)*q;y+=Math.sin(t)*q;t+=cu*q/2;const w=gap(x,y,t);if(w<0){m=-1;break}m=Math.min(m,w)}if(m<0)continue;const k2=key(x,y,t,n);if(k2<0||done[k2])continue;add(x,y,t,Q[i]+.72*(1+Math.max(0,.6-m))+.1*Math.abs(u-K[i])+(d<0?.15:0)+tn*4,i,u,d,n,m)}}}
+    for(let d=1;d>=-1;d-=2){const tn=Dr[i]&&d!==Dr[i]?1:0,n=N[i]+tn;if(n>maxc)continue;for(let u=-2;u<=2;u++){const cu=u/2/Rr;let x=X[i],y=Y[i],t=H[i],m=9;for(let j=0;j<2;j++){const q=d*.36;t+=cu*q/2;x+=Math.cos(t)*q;y+=Math.sin(t)*q;t+=cu*q/2;const w=gap(x,y,t);if(w<0){m=-1;break}m=Math.min(m,w)}if(m<0)continue;const k2=key(x,y,t,n);if(k2<0||done[k2])continue;add(x,y,t,Q[i]+.72*(1+Math.max(0,.6-m))+.1*Math.abs(u-K[i])+0.15*Math.abs(u)+(d<0?.15:0)+tn*4,i,u,d,n,m)}}}
   return hf.length?'cap':null}
 async function check(id){const p=pieces().find(q=>q.id===id),s=spec(p),e=S.common.find(q=>q.t==='ent'),x=S.common.find(q=>q.t==='ext');still();PC={id,busy:1};const me=PC;T=span(p)[0];$('tm').value=T;hot=null;render();if(!s[2]||!e||!x){PC={id,none:!s[2]?'トレーラーは途中で折れ曲がるので、この計算では出せません。運送会社に進入の可否を確かめてください。':'「車の入り」と「車の出」の矢印を絵に置いてください。'};return render()}
   await later();const o=await route(p,()=>PC===me);if(!o)return;PC={id,res:o.res,s,cap:o.cap,show:o.res[0]?0:1};render()}
