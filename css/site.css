@@ -57,6 +57,7 @@ nav a.ct{letter-spacing:.14em;margin-right:-.08em;position:relative}
 .pts dt,.pts dd{padding:14px 0;border-bottom:1px solid var(--line);margin:0;font-size:14px;line-height:1.9}
 .pts dt{font-weight:500;letter-spacing:.06em}
 .pts dd{color:var(--mute)}
+.fee dd b{display:block;font-weight:500;color:var(--ink);font-size:16px;letter-spacing:.04em}
 @media (max-width:560px){.pts{grid-template-columns:1fr}.pts dt{border-bottom:0;padding-bottom:0}.pts dd{padding-top:4px}}
 
 /* reform */
