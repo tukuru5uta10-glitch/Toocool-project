@@ -288,16 +288,25 @@ function ask(text) {
   say(T('近いものを押してください。'), h);
   chips([...r.slice(0, 4).map(x => btn(loc(x.f).q, () => answer(x.f, me(loc(x.f).q), text))), human(text)], h, true);
 }
+// 窓口は、画面の下から伸びて出て、下へしまう。動きを減らす設定の端末では、すぐに切りかえる
+let slide;
+function move(show) {
+  const down = 'translateY(calc(100% + 40px))', from = panel.hidden ? down : getComputedStyle(panel).transform;   // 閉じている途中で押されたら、その場所から戻る
+  slide?.cancel(); slide = null; panel.hidden = false; panel.inert = !show;
+  if (reduce.matches || !panel.animate) { panel.hidden = !show; return; }
+  const a = slide = panel.animate([{ transform: from }, { transform: show ? 'none' : down }], { duration: show ? 620 : 300, easing: show ? 'cubic-bezier(.3,.65,.25,1)' : 'cubic-bezier(.5,0,.8,.4)', fill: 'both' });
+  a.onfinish = () => { if (slide !== a) return; panel.hidden = !show; a.cancel(); slide = null; };
+}
 function open() {
-  panel.hidden = false; fab.hidden = true; fab.setAttribute('aria-expanded', 'true'); fill();
-  if (matchMedia('(hover:hover)').matches) input.focus(); else panel.focus();   // スマホでは、いきなりキーボードを出さない
+  move(true); fab.hidden = true; fab.setAttribute('aria-expanded', 'true'); fill();
+  if (matchMedia('(hover:hover)').matches) input.focus({ preventScroll: true }); else panel.focus({ preventScroll: true });   // スマホでは、いきなりキーボードを出さない
 }
 function fill() {
   if (!began) { began = true; say(T('こんにちは。使い方や料金など、知りたいことを押すか、下に書いてください。') + T(SEND_URL ? '用意した答えがないときは、担当者がこの中でお答えします。' : '用意した答えの中から、自動でお答えします。')); chips(topicBtns(), log.firstChild); }
   fab.querySelector('.md-dot').hidden = true; label(T('質問する'));
   if (conv && SEND_URL) { since = Date.now(); if (shown || sentHere) look(); else { const m = say(T('前のやりとりを読みこんでいます。'), log.firstChild); look().finally(() => m.remove()); } }
 }
-function close() { panel.hidden = true; fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); place(); fab.focus({ preventScroll: true }); }
+function close() { move(false); fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); place(); fab.focus({ preventScroll: true }); }
 
 // ボタンが、ページの下の文字にかからないようにする
 function place() {
