@@ -56,7 +56,7 @@ label.go{display:flex;align-items:center;justify-content:center;border-radius:10
 </div>
 <div id="s-plan" hidden>
   <p id="name"></p>
-  <label for="rooms">見る部屋</label>
+  <label for="rooms">見る所</label>
   <select id="rooms"></select>
   <div id="box"><canvas id="plan" role="img" aria-label="図面の平面。合わせる2点AとBが出ます"></canvas></div>
   <div class="seg" role="group" aria-label="見え方"><button type="button" id="v2" aria-pressed="true">平面</button><button type="button" id="v3" aria-pressed="false">立体</button></div>
@@ -64,6 +64,7 @@ label.go{display:flex;align-items:center;justify-content:center;border-radius:10
   <p id="ab"></p>
   <div class="seg" role="group" aria-label="合わせる点"><button type="button" id="pA" aria-pressed="false">Aを選び直す</button><button type="button" id="pB" aria-pressed="false">Bを選び直す</button></div>
   <p id="msg" role="status"></p>
+  <p>歩いてずれてきたら、カメラの画面の「近くの角で直す」で合わせ直せます。</p>
   <p>現場で床に輪を合わせる2点です。壁がまだないときは、柱の角など、いまある物の角に選び直してください。</p>
   <div id="p-xr" hidden><button type="button" class="go" id="xr">カメラで見る（実物大）</button><p id="err" role="status"></p></div>
   <div id="p-no" class="box" hidden>この画面では、カメラに重ねて見られません。Androidの Chrome で開いてください。図面の平面と立体は、このまま見られます。</div>
@@ -81,7 +82,7 @@ label.go{display:flex;align-items:center;justify-content:center;border-radius:10
       <div class="row"><button type="button" data-n="x,-0.01" aria-label="左へ1cm">←</button><button type="button" data-n="x,0.01" aria-label="右へ1cm">→</button><button type="button" data-n="z,-0.01" aria-label="奥へ1cm">奥</button><button type="button" data-n="z,0.01" aria-label="手前へ1cm">手前</button><button type="button" data-n="r,0.5" aria-label="左に0.5度回す">↺</button><button type="button" data-n="r,-0.5" aria-label="右に0.5度回す">↻</button></div>
     </div>
     <button type="button" class="go" id="h-ok" disabled>ここがA</button>
-    <div class="row"><button type="button" id="h-back" hidden>合わせ直す</button><button type="button" id="h-end">終わる</button></div>
+    <div class="row"><button type="button" id="h-fix" hidden>近くの角で直す</button><button type="button" id="h-back" hidden>はじめから</button><button type="button" id="h-end">終わる</button></div>
   </div>
 </div>
 <script src="genba.js"></script>
