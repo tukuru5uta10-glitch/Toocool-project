@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
-<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程、全体工程、出退勤、写真台帳、会議資料の8つを、1つずつでも、つないでも使えます。図面を現場で実物大に重ねて見る「図面AR」もあります。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
+<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、出退勤、写真台帳、会議資料、全体工程、絵工程の8つを、1つずつでも、つないでも使えます。図面を現場で実物大に重ねて見る「図面AR」もあります。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
 <link rel="alternate" hreflang="ja" href="https://296design.net/app.html">
 <link rel="alternate" hreflang="en" href="https://296design.net/app.html?lang=en">
 <link rel="alternate" hreflang="vi" href="https://296design.net/app.html?lang=vi">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&family=Zen+Old+Mincho:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261228v">
+<link rel="stylesheet" href="css/site.css?v=20261228w">
 </head>
 <body class="sub">
 <header>
@@ -39,7 +39,7 @@
 <div class="ph">
   <span class="en">App</span>
   <h1>現場の書類を、スマホで</h1>
-  <p>新規、KYK、日誌、絵工程、全体工程、出退勤、写真台帳、会議資料、図面AR。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
+  <p>新規、KYK、日誌、出退勤、写真台帳、会議資料、全体工程、絵工程、図面AR。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
   <nav class="langs" aria-label="Language">
     <a href="app.html" data-lang="ja" lang="ja" aria-current="true">日本語</a>
     <a href="app.html?lang=vi" data-lang="vi" lang="vi">Tiếng Việt</a>
@@ -52,11 +52,11 @@
     <li><a href="#shinki"><b>新規</b><em>新規入場者調査票</em>職人さんがスマホで答えると、A4・1枚の調査票ができます。</a></li>
     <li><a href="#kyk"><b>KYK</b><em>安全ミーティング報告書</em>今日の作業を入れると、危険と対策が並んだ用紙ができます。</a></li>
     <li><a href="#nisshi"><b>日誌</b><em>安全日誌</em>作業、危険と対策、搬入出、巡視が、A4横・1枚にまとまります。</a></li>
-    <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
-    <li><a href="#koutei"><b>全体工程</b><em>のび縮みする全体工程表</em>着工から引渡しまでを線でつないだ表です。線をつまんでのばすと、後ろの工程も動きます。</a></li>
     <li><a href="#kintai"><b>出退勤</b><em>出退勤ロガー</em>現場に貼ったQRをスマホで読むと、出勤と退勤の時刻と場所が残ります。直行直帰の現場に。</a></li>
     <li><a href="#shashin"><b>写真台帳</b><em>工事写真台帳</em>スマホで撮った写真から、黒板のある写真だけを集めて、工種ごとの台帳にします。</a></li>
     <li><a href="#teirei"><b>会議資料</b><em>定例会議資料</em>前の回を引き継いで、次の会議の資料と議事録を作ります。変わった所と写真を入れるだけです。</a></li>
+    <li><a href="#koutei"><b>全体工程</b><em>のび縮みする全体工程表</em>着工から引渡しまでを線でつないだ表です。線をつまんでのばすと、後ろの工程も動きます。</a></li>
+    <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
     <li><a href="#ar"><b>図面AR</b><em>図面を現場で実物大に</em>スマホのカメラで写した床や壁に、図面の線と寸法を実物の大きさで重ねて見られます。</a></li>
   </ul>
   <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票、絵工程、全体工程の内容は、図面も含めて、どこにも送りません。出退勤のお試し版の時刻と位置情報、写真台帳と会議資料の写真と文字、図面ARのカメラの映像も送りません。</p>
@@ -186,44 +186,6 @@
     <div class="more"><p class="note">入力のしかたは同じまま、並び順や項目、確認欄を御社の用紙に合わせます。A社・B社・C社は架空の例です。御社独自の様式は、今の用紙を見せていただいてから、別途お見積りします。</p><a class="btn" href="yoshiki.html#nisshi">カスタマイズの例を試す</a></div>
   </div>
 </section>
-<section class="blk" id="ekoutei">
-  <h2 class="bh">絵工程　3日先までの配置図</h2>
-  <p class="lead">きょう、あした、あさっての車と重機を、図面の上に置いていきます。昼礼で同じ絵を見ながら、搬出入の時間と置き場所を決められます。</p>
-  <div class="appw">
-    <div class="phone shot"><img src="img/ekoutei-screen.png" alt="絵工程の画面。搬入の車、バックホウ、立入禁止が図面に並んでいる" width="780" height="1500" loading="lazy"></div>
-    <div>
-      <dl class="pts">
-        <dt>朝から夕方まで動きます</dt><dd>「動かす」を押すと、車が道路から入り、停まって、出ていく様子が流れます。好きな時刻で止めたり、つまんで前後に動かしたりできます。</dd>
-        <dt>重なりを知らせます</dt><dd>搬出入の時間の重なり、重機の作業半径に入る車、架空線に近い所を▲で知らせます。</dd>
-        <dt>クレーンの旋回範囲</dt><dd>隣地や事務所の上にかかる向きは「旋回禁止」にして、左旋回か右旋回かを出します。ブームが建物に届かない所も知らせます。</dd>
-        <dt>車が入れるかの目安</dt><dd>道路から入って出るまでの通り道、切り返しの回数、いちばん狭い所のすき間を計算します。トレーラーは計算できません。</dd>
-        <dt>自分の図面で使う</dt><dd>図面の写真を入れて、縮尺を合わせます。紙はA3かA4の横。絵を大きく出し、下に搬出入と重機の時間割だけを付けるので、打合せで注意事項をそのまま書きこめます。</dd>
-      </dl>
-      <a class="btn" href="ekoutei.html">お試し版を開く</a>
-      <p class="note">登録もログインもいりません。開くと架空の現場の見本が出ます。パソコンやタブレットの大きい画面がおすすめです。</p>
-    </div>
-  </div>
-  <figure class="sheetfig wide"><a href="img/ekoutei-form.png"><img class="pp" src="img/ekoutei-form.png" alt="絵工程をA3横に印刷した見本" width="1600" height="1132" loading="lazy"></a><figcaption>鉄骨建て方の日の印刷見本。車と重機の寸法、通り道、旋回範囲は目安です。クレーンの能力や地盤は計算していません。必ず実際の車両の諸元と性能表、現場で確かめてください。</figcaption></figure>
-</section>
-<section class="blk" id="koutei">
-  <h2 class="bh">全体工程　のび縮みする全体工程表</h2>
-  <p class="lead">雨で遅れた、業者さんの都合で前倒しになった、思ったより早く終わった。そのたびに書き直していた全体工程表を、線をつまんで引っ張るだけで直せます。</p>
-  <div class="appw">
-    <div class="phone shot"><img src="img/koutei-screen.png" alt="全体工程表の画面。線をつまんでのばし、引渡しが何日おそくなるかが出ている" width="780" height="1500" loading="lazy"></div>
-    <div>
-      <dl class="pts">
-        <dt>線をつまむだけ</dt><dd>線の端をつまむと日数がのび縮みし、まん中をつまむと前倒し・後ろ倒しになります。引渡しが何日動くかも、その場で出ます。</dd>
-        <dt>後ろの動き方を選べます</dt><dd>「一緒に動く」「ぶつかる分だけ動く」「終わりの日を守って縮む」の3つです。遅れを後ろの工程で取り戻せるかも試せます。</dd>
-        <dt>雨の日を入れる</dt><dd>上の日付を押すと、その日は外の作業だけが止まり、後ろがずれます。</dd>
-        <dt>★で変更を残す</dt><dd>変更のたびに版を残せます。前の版は灰色の線で出るので、どこがどれだけ動いたかを比べられます。</dd>
-        <dt>日数の元が見えます</dt><dd>工程ごとに、図面の数量と、1日にできる量から出した日数の考え方を一覧で見られます。</dd>
-      </dl>
-      <a class="btn" href="koutei.html">お試し版を開く</a>
-      <p class="note">登録もログインもいりません。開くと、大阪市内に建つ鉄骨2階建てマンションを想定した、架空の現場の見本が出ます。お試し版の工事名は、架空の名前に固定しています。パソコンやタブレットの大きい画面がおすすめです。自分の現場の工程表のことは、右下の「質問する」で聞いてください。</p>
-    </div>
-  </div>
-  <figure class="sheetfig wide"><a href="img/koutei-form.png"><img class="pp" src="img/koutei-form.png" alt="全体工程表をA3横に印刷した見本。鉄骨2階建てマンションの着工から引渡しまで" width="1600" height="1131" loading="lazy"></a><figcaption>全体工程表の見本（A3横）。現場、会社、数量は架空です。日数は一般的な目安から出しているので、実際の現場では、業者さんの人数と都合に合わせて直してください。内容は、使っているブラウザの中に残ります。</figcaption></figure>
-</section>
 <section class="blk" id="kintai">
   <h2 class="bh">出退勤　出退勤ロガー</h2>
   <p class="lead">事務所に寄らない、現場への直行直帰に。現場に貼ったQRをスマホのカメラで読むと、その時の時刻と場所が残ります。</p>
@@ -296,6 +258,44 @@
   </div>
   <figure class="sheetfig wide"><a href="img/teirei-form.jpg"><img class="pp" src="img/teirei-form.jpg" alt="会議資料の見本。左が議題と報告のページ、右が写真のページ" width="1640" height="1137" loading="lazy"></a><figcaption>会議資料の見本（A4縦）。会社、人、現場は架空で、写真はAIで作った見本です。自動で書いた文は下書きなので、配る前に、事実と合っているかを必ず確かめてください。内容はブラウザの中に残るので、ときどき「控えを保存」で控えを取ってください。</figcaption></figure>
 </section>
+<section class="blk" id="koutei">
+  <h2 class="bh">全体工程　のび縮みする全体工程表</h2>
+  <p class="lead">雨で遅れた、業者さんの都合で前倒しになった、思ったより早く終わった。そのたびに書き直していた全体工程表を、線をつまんで引っ張るだけで直せます。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/koutei-screen.png" alt="全体工程表の画面。線をつまんでのばし、引渡しが何日おそくなるかが出ている" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>線をつまむだけ</dt><dd>線の端をつまむと日数がのび縮みし、まん中をつまむと前倒し・後ろ倒しになります。引渡しが何日動くかも、その場で出ます。</dd>
+        <dt>後ろの動き方を選べます</dt><dd>「一緒に動く」「ぶつかる分だけ動く」「終わりの日を守って縮む」の3つです。遅れを後ろの工程で取り戻せるかも試せます。</dd>
+        <dt>雨の日を入れる</dt><dd>上の日付を押すと、その日は外の作業だけが止まり、後ろがずれます。</dd>
+        <dt>★で変更を残す</dt><dd>変更のたびに版を残せます。前の版は灰色の線で出るので、どこがどれだけ動いたかを比べられます。</dd>
+        <dt>日数の元が見えます</dt><dd>工程ごとに、図面の数量と、1日にできる量から出した日数の考え方を一覧で見られます。</dd>
+      </dl>
+      <a class="btn" href="koutei.html">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。開くと、大阪市内に建つ鉄骨2階建てマンションを想定した、架空の現場の見本が出ます。お試し版の工事名は、架空の名前に固定しています。パソコンやタブレットの大きい画面がおすすめです。自分の現場の工程表のことは、右下の「質問する」で聞いてください。</p>
+    </div>
+  </div>
+  <figure class="sheetfig wide"><a href="img/koutei-form.png"><img class="pp" src="img/koutei-form.png" alt="全体工程表をA3横に印刷した見本。鉄骨2階建てマンションの着工から引渡しまで" width="1600" height="1131" loading="lazy"></a><figcaption>全体工程表の見本（A3横）。現場、会社、数量は架空です。日数は一般的な目安から出しているので、実際の現場では、業者さんの人数と都合に合わせて直してください。内容は、使っているブラウザの中に残ります。</figcaption></figure>
+</section>
+<section class="blk" id="ekoutei">
+  <h2 class="bh">絵工程　3日先までの配置図</h2>
+  <p class="lead">きょう、あした、あさっての車と重機を、図面の上に置いていきます。昼礼で同じ絵を見ながら、搬出入の時間と置き場所を決められます。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/ekoutei-screen.png" alt="絵工程の画面。搬入の車、バックホウ、立入禁止が図面に並んでいる" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>朝から夕方まで動きます</dt><dd>「動かす」を押すと、車が道路から入り、停まって、出ていく様子が流れます。好きな時刻で止めたり、つまんで前後に動かしたりできます。</dd>
+        <dt>重なりを知らせます</dt><dd>搬出入の時間の重なり、重機の作業半径に入る車、架空線に近い所を▲で知らせます。</dd>
+        <dt>クレーンの旋回範囲</dt><dd>隣地や事務所の上にかかる向きは「旋回禁止」にして、左旋回か右旋回かを出します。ブームが建物に届かない所も知らせます。</dd>
+        <dt>車が入れるかの目安</dt><dd>道路から入って出るまでの通り道、切り返しの回数、いちばん狭い所のすき間を計算します。トレーラーは計算できません。</dd>
+        <dt>自分の図面で使う</dt><dd>図面の写真を入れて、縮尺を合わせます。紙はA3かA4の横。絵を大きく出し、下に搬出入と重機の時間割だけを付けるので、打合せで注意事項をそのまま書きこめます。</dd>
+      </dl>
+      <a class="btn" href="ekoutei.html">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。開くと架空の現場の見本が出ます。パソコンやタブレットの大きい画面がおすすめです。</p>
+    </div>
+  </div>
+  <figure class="sheetfig wide"><a href="img/ekoutei-form.png"><img class="pp" src="img/ekoutei-form.png" alt="絵工程をA3横に印刷した見本" width="1600" height="1132" loading="lazy"></a><figcaption>鉄骨建て方の日の印刷見本。車と重機の寸法、通り道、旋回範囲は目安です。クレーンの能力や地盤は計算していません。必ず実際の車両の諸元と性能表、現場で確かめてください。</figcaption></figure>
+</section>
 <section class="blk" id="ar">
   <h2 class="bh">図面AR　図面を現場で実物大に</h2>
   <p class="lead">「ここに壁が来ます」「この高さにコンセントが付きます」を、その場で見せられます。図面を読み慣れていないお施主さんや、初めて入る職人さんへの説明に使えます。</p>
@@ -333,7 +333,7 @@
     <li><b>気に入ったら導入</b><strong>下の値段で</strong>そのままでも、御社に合わせてカスタマイズしてもOKです。</li>
   </ol>
   <p class="note tryn">実用のお試しを始めたいときは、右下の「質問する」でお声がけください。出退勤を本社で見る形は、導入してからになります。</p>
-  <div class="trym"><h3>絵工程・全体工程・図面ARのお試し</h3><p>この3つは、現場の図面や内訳書を元に、先に土台を作ってから使うアプリです。大切な資料が要るので、すぐに使えるお試しには入れていません。まずは見本で触ってみてください。</p><p>それでも自分の現場で使ってみたい方は、図面などの資料を送っていただければ、2か月のお試しの間は、土台づくりも0円でいたします。右下の「質問する」でお声がけください。</p></div>
+  <div class="trym"><h3>全体工程・絵工程・図面ARのお試し</h3><p>この3つは、現場の図面や内訳書を元に、先に土台を作ってから使うアプリです。大切な資料が要るので、すぐに使えるお試しには入れていません。まずは見本で触ってみてください。</p><p>それでも自分の現場で使ってみたい方は、図面などの資料を送っていただければ、2か月のお試しの間は、土台づくりも0円でいたします。右下の「質問する」でお声がけください。</p></div>
   <p class="lead">導入するときは、ひとつずつの値段です。使うものだけを選んで、足してください。</p>
   <h3 class="ptt">現場の人数で変わるもの（1現場あたり）</h3>
   <table class="ptb">
@@ -348,10 +348,10 @@
   <p class="note ptn">100人以上の現場は、お聞きしてからお見積りします。</p>
   <h3 class="ptt">人数で変わらないもの（1現場あたり）</h3>
   <ul class="price">
-    <li><span>絵工程</span><b>月2,980円</b></li>
-    <li><span>全体工程</span><b>月1,980円</b></li>
     <li><span>写真台帳</span><b>月980円</b></li>
     <li><span>会議資料</span><b>月980円</b></li>
+    <li><span>全体工程</span><b>月1,980円</b></li>
+    <li><span>絵工程</span><b>月2,980円</b></li>
   </ul>
   <h3 class="ptt">そのほか</h3>
   <ul class="price">
@@ -384,7 +384,7 @@
     <small>対応エリア：堺市（堺区・北区・西区・中区・東区・美原区・南区）和泉市・高石市・大阪狭山市・河内長野市・松原市・羽曳野市・富田林市ほか大阪全域</small>
   </div>
 </footer>
-<script src="js/app-lang.js?v=20261228v"></script>
-<script src="js/madoguchi.js?v=20261228v" defer></script>
+<script src="js/app-lang.js?v=20261228w"></script>
+<script src="js/madoguchi.js?v=20261228w" defer></script>
 </body>
 </html>
