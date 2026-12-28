@@ -14,7 +14,7 @@
 //   #番号.鍵                    … 同じ会社の、ほかの端末で開くリンク
 //   #アプリ名.番号.鍵(.現場)     … 作業員に渡すQR。調査票と出退勤だけが開く
 (async()=>{
-  const EP='https://script.google.com/macros/s/AKfycbzV6FXkt1QlvAPMibW8xuJXLVrOi8w4yzIQtSCGcg51wD81pKQhfItYfCL5kLrKQZAv/exec',T0=Date.now(),M=document.getElementById('m'),say=(h,t)=>{M.innerHTML='<h1>'+h+'</h1><p>'+t+'</p>'};
+  const EP='https://script.google.com/macros/s/AKfycbwo5kGdm-k0fvFAXzGuG-rAK_enxeBYgHm6TaMX5Qd0aXcu4vCJRK0VqbhqhgMMP1rY/exec',T0=Date.now(),M=document.getElementById('m'),say=(h,t)=>{M.innerHTML='<h1>'+h+'</h1><p>'+t+'</p>'};
   if(!window.DecompressionStream||!window.crypto?.subtle)return say('開けませんでした','ブラウザを新しくしてから、もう一度開いてください。');
   const NAMES={chosahyo:'新規入場者調査票',kyk:'KYK用紙',nisshi:'安全日誌',kintai:'出退勤',shashin:'写真台帳',teirei:'会議資料',koutei:'全体工程',ekoutei:'絵工程'},FREE=['chosahyo','kyk','nisshi','kintai','shashin','teirei'];
   const Q=new URLSearchParams(location.search).get('p'),p=Object.hasOwn(NAMES,Q||'')?Q:'menu',ASK='<a href="app.html#ryokin">アプリ紹介</a>の右下の「質問する」で聞いてください。';
