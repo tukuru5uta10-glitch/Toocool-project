@@ -111,7 +111,7 @@ const RISKS=[
     {w:'@冬', p:3, s:2, k:2, h:'【霜・凍結】による足場・鉄板での転倒', m:'作業開始前の霜・水分の除去'},
     {w:'@夏', p:6, s:3, k:2, h:'【暑熱環境】による熱中症', m:'水分・塩分の補給、日陰での定時休憩'},
 ];
-const KEY='yoshiki-1',$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const KEY='yoshiki-2',$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const start=()=>({v:'A',mono:false,date:ymd(new Date(Date.now()+864e5)),site:'見本町1丁目 倉庫新築工事',co:'見本鉄工',boss:'見本 一郎',jobs:[
   {name:'鉄骨建て方',detail:'ラフタークレーンで柱と梁を建てる',place:'1工区',n:5,machine:'25tラフタークレーン',qual:'玉掛け',who:'見本 二郎'},
@@ -123,18 +123,19 @@ const predict=(j,date)=>{const mo=+date.slice(5,7),main=[j.name,j.detail,j.machi
 /* ========== 会社ごと：設定と様式。会社が増えたら、ここに1つ足す ========== */
 const DOC={shinki:{t:'新規',h:'作業員が入れること（全社共通）'},kyk:{t:'KYK',h:'職長が入れること（全社共通）'},nisshi:{t:'日誌',h:'朝までに決まること（全社共通）'}};
 const TENANTS={
-  A:{tab:'A社',set:{name:'見本A建設株式会社',color:'#1f4e8c'},
-    kyk:{title:'作業前 危険予知シート',stamps:'所長、主任、担当',score:'5',rules:'開口部の養生は、外したら人が離れない\n合図者は1名、合図者以外は合図しない\n火気作業の後は、30分の残火確認',form:formA,note:'A4縦。作業ごとに危険と対策を並べ、重篤度と可能性を点で書く会社の例です。'},
-    shinki:{title:'新規入場者 記録票',stamps:'所長、主任、担当',rules:'高さ2m以上で作業床がない所は、フルハーネスを使う\n重機の作業範囲には、合図なしで入らない\n喫煙は、決めた場所だけ\n体調が悪いときは、作業の前に職長へ言う',form:newA,note:'A4縦。本人の情報から教育の記録まで、1枚に上から順に並べる会社の例です。'},
-    nisshi:{title:'工事安全日誌',stamps:'所長、主任、担当',rules:'',form:dayA,note:'A4横。1行に1作業で、危険と対策を横に読む会社の例です。'}},
-  B:{tab:'B社',set:{name:'株式会社見本Bホーム',color:'#1d7a4c'},
-    kyk:{title:'KY活動表',stamps:'現場監督',score:'3',rules:'',form:formB,note:'A4横。危険度は大・中・小だけにして、右半分を今日の目標と体調の確認に使う会社の例です。'},
-    shinki:{title:'はじめての現場カード',stamps:'現場監督',rules:'朝礼に出てから作業を始める\n近所の方には、自分からあいさつする\n道路に車を止めない',form:newB,note:'A4横。左に本人のこと、右に教えたことのチェックを置く会社の例です。'},
-    nisshi:{title:'現場日報',stamps:'現場監督',rules:'',form:dayB,note:'A4縦。人数と天気を大きく出し、下に写真を貼る所と明日の予定を付ける会社の例です。'}},
-  C:{tab:'C社',set:{name:'見本C建設工業株式会社',color:'#1b365d'},
-    kyk:{title:'危険予知活動 資料',stamps:'現場代理人、担当',score:'3',rules:'開口部の養生は、外したら人が離れない\n重機の作業範囲には、合図なしで入らない\n火気作業の後は、30分の残火確認',form:formC,note:'A4縦。会議の資料の形で、番号の見出しと「確認」「決定」の札を付け、上から順に読み進める会社の例です。'},
-    shinki:{title:'新規入場者 教育資料',stamps:'現場代理人',rules:'高さ2m以上で作業床がない所は、フルハーネスを使う\n重機の作業範囲には、合図なしで入らない\n体調が悪いときは、作業の前に職長へ言う',form:newC,note:'A4縦。会議の資料の形で、番号の見出しと「記入」「確認」「説明」の札を付け、だれが何をするかが分かる会社の例です。'},
-    nisshi:{title:'安全日誌 資料',stamps:'現場代理人、担当',rules:'',form:dayC,note:'A4縦。会議の資料の形で、本日の作業を次第のように並べ、下にメモの欄を大きく取る会社の例です。'}}};const conf=k=>{const t=TENANTS[k],o=S.co_[k]||{};return{...t.set,...t[S.doc],...(o.name!=null&&{name:o.name}),...(o.color&&{color:o.color}),...o[S.doc]}},formOf=k=>TENANTS[k][S.doc].form(conf(k),S);
+  A:{tab:'A社',set:{name:'見本A建設工業株式会社',color:'#1b365d'},
+    kyk:{title:'危険予知活動 資料',stamps:'現場代理人、担当',score:'3',rules:'開口部の養生は、外したら人が離れない\n重機の作業範囲には、合図なしで入らない\n火気作業の後は、30分の残火確認',form:formA,note:'A4縦。会議の資料の形で、番号の見出しと「確認」「決定」の札を付け、上から順に読み進める会社の例です。'},
+    shinki:{title:'新規入場者 教育資料',stamps:'現場代理人',rules:'高さ2m以上で作業床がない所は、フルハーネスを使う\n重機の作業範囲には、合図なしで入らない\n体調が悪いときは、作業の前に職長へ言う',form:newA,note:'A4縦。会議の資料の形で、番号の見出しと「記入」「確認」「説明」の札を付け、だれが何をするかが分かる会社の例です。'},
+    nisshi:{title:'安全日誌 資料',stamps:'現場代理人、担当',rules:'',form:dayA,note:'A4縦。会議の資料の形で、本日の作業を次第のように並べ、下にメモの欄を大きく取る会社の例です。'}},
+  B:{tab:'B社',set:{name:'見本B建設株式会社',color:'#1f4e8c'},
+    kyk:{title:'作業前 危険予知シート',stamps:'所長、主任、担当',score:'5',rules:'開口部の養生は、外したら人が離れない\n合図者は1名、合図者以外は合図しない\n火気作業の後は、30分の残火確認',form:formB,note:'A4縦。作業ごとに危険と対策を並べ、重篤度と可能性を点で書く会社の例です。'},
+    shinki:{title:'新規入場者 記録票',stamps:'所長、主任、担当',rules:'高さ2m以上で作業床がない所は、フルハーネスを使う\n重機の作業範囲には、合図なしで入らない\n喫煙は、決めた場所だけ\n体調が悪いときは、作業の前に職長へ言う',form:newB,note:'A4縦。本人の情報から教育の記録まで、1枚に上から順に並べる会社の例です。'},
+    nisshi:{title:'工事安全日誌',stamps:'所長、主任、担当',rules:'',form:dayB,note:'A4横。1行に1作業で、危険と対策を横に読む会社の例です。'}},
+  C:{tab:'C社',set:{name:'株式会社見本Cホーム',color:'#1d7a4c'},
+    kyk:{title:'KY活動表',stamps:'現場監督',score:'3',rules:'',form:formC,note:'A4横。危険度は大・中・小だけにして、右半分を今日の目標と体調の確認に使う会社の例です。'},
+    shinki:{title:'はじめての現場カード',stamps:'現場監督',rules:'朝礼に出てから作業を始める\n近所の方には、自分からあいさつする\n道路に車を止めない',form:newC,note:'A4横。左に本人のこと、右に教えたことのチェックを置く会社の例です。'},
+    nisshi:{title:'現場日報',stamps:'現場監督',rules:'',form:dayC,note:'A4縦。人数と天気を大きく出し、下に写真を貼る所と明日の予定を付ける会社の例です。'}}};
+const conf=k=>{const t=TENANTS[k],o=S.co_[k]||{};return{...t.set,...t[S.doc],...(o.name!=null&&{name:o.name}),...(o.color&&{color:o.color}),...o[S.doc]}},formOf=k=>TENANTS[k][S.doc].form(conf(k),S);
 /* ---------- 紙の部品（共通） ---------- */
 const b=5.6,m=3.3,s=2.5,G='#8b9197',lw=q=>/[ -~｡-ﾟ]/.test(q)?.56:1,wid=z=>[...String(z)].reduce((n,q)=>n+lw(q),0);
 const T=(x,y,z,f=s,a='start',e='')=>`<text x="${x}" y="${y}" font-size="${f}" text-anchor="${a}" ${e}>${esc(z)}</text>`,B='font-weight="700"',R=(x,y,w,h,f='none',k='#16181a',l=.25)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${k}" stroke-width="${l}"/>`,H=(x,y,w,l=.15,k=G)=>`<path d="M${x} ${y}h${w}" stroke="${k}" stroke-width="${l}"/>`,V=(x,y,h,l=.15,k=G)=>`<path d="M${x} ${y}v${h}" stroke="${k}" stroke-width="${l}"/>`;
@@ -144,8 +145,8 @@ const P=(x,y,w,h,z,f=s,a=0,e='',top)=>{if(z===''||z==null)return'';let l;for(;;f
 const jd=d=>{const[y,mo,da]=d.split('-').map(Number);return`${y}年${mo}月${da}日（${'日月火水木金土'[new Date(y,mo-1,da).getDay()]}）`},cut=z=>z.split(/[、,\n]/).map(q=>q.trim()).filter(Boolean),page=(w,h,o)=>({w,h,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${w*4}" height="${h*4}" viewBox="0 0 ${w} ${h}" font-family="Hiragino Sans,BIZ UDPGothic,Meiryo,Yu Gothic,Noto Sans JP,Noto Sans CJK JP,sans-serif" fill="#16181a"><rect width="${w}" height="${h}" fill="#fff"/>${o}</svg>`});
 const grade=(c,r)=>c.score==='3'?r.p>=4?'大':r.p===3?'中':'小':r.p,logo=(c,x,y,z)=>`<rect x="${x}" y="${y}" width="${z}" height="${z}" fill="${c.color}"/>`+T(x+z/2,y+z*.7,[...c.name.replace(/株式会社|有限会社|見本|\s/g,'')][0]||'',z*.62,'middle',`fill="#fff" ${B}`);
 const jobT=j=>[j.detail,j.machine&&`使う機械：${j.machine}`,j.qual&&`資格：${j.qual}${j.who?`（${j.who}）`:''}`].filter(Boolean).join('　');
-/* ---------- A社の様式：A4縦、作業ごと、点数 ---------- */
-function formA(c,I){const L=20,Rr=200,W=180,st=cut(c.stamps).slice(0,4),ru=c.rules.split('\n').map(z=>z.trim()).filter(Boolean).slice(0,5),J=I.jobs,per=[0,8,5,3][J.length],five=c.score==='5';let o='',y=11;
+/* ---------- B社の様式：A4縦、作業ごと、点数 ---------- */
+function formB(c,I){const L=20,Rr=200,W=180,st=cut(c.stamps).slice(0,4),ru=c.rules.split('\n').map(z=>z.trim()).filter(Boolean).slice(0,5),J=I.jobs,per=[0,8,5,3][J.length],five=c.score==='5';let o='',y=11;
   o+=logo(c,L,y,11)+T(L+14,y+4,c.name,m,'start',B)+T(L+14,y+10.4,c.title,b,'start',B);st.forEach((z,i)=>{const x=Rr-(st.length-i)*17;o+=R(x,y-1,17,17)+H(x,y+3.2,17)+T(x+8.5,y+2.2,z,s,'middle')});y+=19;
   o+=R(L,y,W,9);[['実施日',jd(I.date),48],['現場名',I.site,66],['会社名',I.co,34],['職長',I.boss,32]].reduce((x,[t,v,w],i)=>{o+=(i?V(x,y,9):'')+T(x+1,y+2.9,t,s,'start','fill="#4d5358"')+P(x,y+3,w,6,v,m,0,B);return x+w},L);y+=11;
   const foot=(ru.length?7+ru.length*5:0)+15+7+36+4,rows=J.map(j=>predict(j,I.date).slice(0,per)),n=rows.reduce((q,r)=>q+Math.max(1,r.length),0),rh=Math.min(10.5,(289-y-foot-J.length*(6+8+5+2.5))/n),K=five?[['危険の内容',58],['重篤度',13],['可能性',13],['評価',13],['安全対策',63],['実施',20]]:[['危険の内容',68],['危険度',18],['安全対策',74],['実施',20]];
@@ -156,8 +157,8 @@ function formA(c,I){const L=20,Rr=200,W=180,st=cut(c.stamps).slice(0,4),ru=c.rul
   o+=`<rect x="${L}" y="${y}" width="30" height="13" fill="#16181a"/>`+T(L+15,y+7.8,'本日の目標',m,'middle',`fill="#fff" ${B}`)+R(L,y,W,13,'none','#16181a',.6);y+=15;
   {const y0=y;head('参加者サイン');const h=289-y;for(let i=0;i<12;i++)o+=T(L+i%6*30+1,y+(i>5?h/2:0)+3,i+1,s,'start','fill="#4d5358"');for(let i=1;i<6;i++)o+=V(L+i*30,y,h);o+=H(L,y+h/2,W)+R(L,y0,W,289-y0)}
   return page(210,297,o)}
-/* ---------- B社の様式：A4横、1つの表、大・中・小と体調 ---------- */
-function formB(c,I){const L=12,Rr=285,T0=20,E=202,MX=196,st=cut(c.stamps).slice(0,3),ru=c.rules.split('\n').map(z=>z.trim()).filter(Boolean).slice(0,4),J=I.jobs,per=[0,7,5,3][J.length],five=c.score==='5';let o='',y=T0;
+/* ---------- C社の様式：A4横、1つの表、大・中・小と体調 ---------- */
+function formC(c,I){const L=12,Rr=285,T0=20,E=202,MX=196,st=cut(c.stamps).slice(0,3),ru=c.rules.split('\n').map(z=>z.trim()).filter(Boolean).slice(0,4),J=I.jobs,per=[0,7,5,3][J.length],five=c.score==='5';let o='',y=T0;
   o+=T(L,y+5.4,c.title,b,'start',B)+T(L+wid(c.title)*b+6,y+5.2,jd(I.date),m,'start',B)+logo(c,Rr-7,y-.5,7)+T(Rr-9,y+4.8,c.name,m,'end',B)+`<rect x="${L}" y="${y+8}" width="${Rr-L}" height="1.2" fill="${c.color}"/>`;y+=11.5;
   o+=T(L,y+3,`現場：${I.site}　　会社：${I.co}　　職長：${I.boss}　　人数：${J.reduce((q,j)=>q+(+j.n||0),0)}人`,m);y+=6;
   // 左：作業と危険
@@ -180,8 +181,8 @@ const cells=(x,y,h,L)=>{let o='',a=x;L.forEach(([t,v,w],i)=>{o+=(i?V(a,y,h):'')+
 const stampsAt=(c,x1,y,w=17,h=17)=>{const st=cut(c.stamps).slice(0,4);return st.map((z,i)=>{const x=x1-(st.length-i)*w;return R(x,y,w,h)+H(x,y+4.2,w)+T(x+w/2,y+3.1,z,s,'middle')}).join('')};
 const table=(c,x,y,K,hd,rows,rh,dark=1)=>{let o=`<rect x="${x}" y="${y}" width="${K.reduce((q,k)=>q+k[1],0)}" height="${hd}" fill="${dark?c.color:'#eef0f2'}"/>`,a=x;const W=K.reduce((q,k)=>q+k[1],0);K.forEach(([t,w])=>{o+=P(a,y,w,hd,t,s,1,`${B} ${dark?'fill="#fff"':''}`);a+=w});rows.forEach((v,i)=>{const yy=y+hd+i*rh;o+=i?H(x,yy,W):'';a=x;K.forEach(([,w,al,big],q)=>{o+=P(a,yy,w,rh,v[q],big?m:s,al||0,big?B:'');a+=w})});a=x;const H_=hd+rows.length*rh;K.slice(0,-1).forEach(([,w])=>{a+=w;o+=V(a,y+(dark?hd:0),H_-(dark?hd:0))});return o+R(x,y,W,H_)};
 const TEACH=['現場の概要と、作業する場所','危険な場所と、立入禁止の範囲','今の作業の進み具合と、ほかの会社との関係','避難のしかたと、けがをしたときの連絡先','使う機械と道具の、点検のしかた','朝礼・昼礼の時刻と、現場の決まり'];
-/* ---------- A社の新規：A4縦 ---------- */
-function newA(c,I){const L=20,W=180,p=I.p,ru=rulesOf(c,6),q=(z=>z.length>10?[...z.slice(0,9),z.slice(9).join('、')]:z)(cut(p.quals));let y=11,o=logo(c,L,y,11)+T(L+14,y+4,c.name,m,'start',B)+T(L+14,y+10.4,c.title,b,'start',B)+stampsAt(c,200,y-1);y+=19;
+/* ---------- B社の新規：A4縦 ---------- */
+function newB(c,I){const L=20,W=180,p=I.p,ru=rulesOf(c,6),q=(z=>z.length>10?[...z.slice(0,9),z.slice(9).join('、')]:z)(cut(p.quals));let y=11,o=logo(c,L,y,11)+T(L+14,y+4,c.name,m,'start',B)+T(L+14,y+10.4,c.title,b,'start',B)+stampsAt(c,200,y-1);y+=19;
   o+=cells(L,y,13,[['現場名',I.site,80],['入場日',jd(I.date),56],['元請の受付番号','',44]]);y+=16;
   o+=bar(c,L,y,W,'1　本人');y+=5.6;o+=cells(L,y,13,[['ふりがな',p.kana,45],['氏名',p.name,55],['生年月日',dt(p.birth),40],['年齢',ageAt(p.birth,I.date)+'歳',20],['血液型',p.blood,20]]);y+=13;o+=cells(L,y,13,[['住所',p.addr,120],['電話',p.tel,60]]);y+=13;o+=cells(L,y,13,[['緊急連絡先',p.em,120],['電話',p.emt,60]]);y+=16;
   o+=bar(c,L,y,W,'2　所属と経験');y+=5.6;o+=cells(L,y,13,[['所属会社',p.co,55],['一次会社',p.up,55],['職種',p.job,45],['経験年数',p.years+'年',25]]);y+=16;
@@ -190,8 +191,8 @@ function newA(c,I){const L=20,W=180,p=I.p,ru=rulesOf(c,6),q=(z=>z.length>10?[...
   o+=bar(c,L,y,W,'5　教育した内容（教えたら□に✓）');y+=5.6;TEACH.forEach((z,i)=>{const x=L+i%2*90,yy=y+(i>>1)*8;o+=R(x+2,yy+2.5,3,3)+P(x+6,yy,83,8,z,s)});o+=H(L,y+8,W)+H(L,y+16,W)+V(L+90,y,24)+R(L,y,W,24);y+=27;
   if(ru.length){o+=bar(c,L,y,W,'6　当社の安全ルール');y+=5.6;ru.forEach((z,i)=>{o+=(i?H(L,y,W):'')+T(L+2,y+4,`・${z}`,s);y+=6});o+=R(L,y-ru.length*6,W,ru.length*6);y+=3}
   const h=Math.min(44,289-y);o+=R(L,y,W,h,'none','#16181a',.6)+T(L+2,y+5.4,'上の内容に間違いはありません。教育を受け、現場の決まりを守ります。',s)+V(L+110,y+8,h-8)+H(L,y+8,W)+T(L+2,y+12,'本人サイン',s)+T(L+112,y+12,'教育した人',s);return page(210,297,o)}
-/* ---------- B社の新規：A4横 ---------- */
-function newB(c,I){const L=12,p=I.p,E=202,X=152,W2=133,ru=rulesOf(c,5);let y=20,o=T(L,y+5.4,c.title,b,'start',B)+T(L+wid(c.title)*b+6,y+5.2,jd(I.date)+' から',m,'start',B)+logo(c,278,y-.5,7)+T(276,y+4.8,c.name,m,'end',B)+`<rect x="${L}" y="${y+8}" width="273" height="1.2" fill="${c.color}"/>`;y+=13;const y0=y;
+/* ---------- C社の新規：A4横 ---------- */
+function newC(c,I){const L=12,p=I.p,E=202,X=152,W2=133,ru=rulesOf(c,5);let y=20,o=T(L,y+5.4,c.title,b,'start',B)+T(L+wid(c.title)*b+6,y+5.2,jd(I.date)+' から',m,'start',B)+logo(c,278,y-.5,7)+T(276,y+4.8,c.name,m,'end',B)+`<rect x="${L}" y="${y+8}" width="273" height="1.2" fill="${c.color}"/>`;y+=13;const y0=y;
   o+=R(L,y,30,38,'#fafafa')+T(L+15,y+18,'顔写真',s,'middle','fill="#4d5358"')+T(L+15,y+22.5,'（はらなくてもよい）',s*.9,'middle','fill="#4d5358"');
   o+=T(L+34,y+4,p.kana,s)+P(L+33,y+4.5,100,11,p.name,b,0,B)+H(L+34,y+16,101,.35,'#16181a')+T(L+34,y+22,`${p.co}（${p.up}）`,m,'start',B)+T(L+34,y+29,`${p.job}　経験${p.years}年`,m)+T(L+34,y+36,`${dt(p.birth)}生（${ageAt(p.birth,I.date)}歳）　${p.blood}`,m);y+=42;
   const row=(t,v,h=12)=>{o+=`<rect x="${L}" y="${y}" width="30" height="${h}" fill="#eef0f2"/>`+P(L,y,30,h,t,s,0,B)+P(L+31,y,104,h,v,m)+R(L,y,135,h);y+=h};row('住所・電話',`${p.addr}\n${p.tel}`,13);row('緊急のとき',`${p.em}　${p.emt}`);row('持っている資格',cut(p.quals).join('、'),20);row('健康診断',`${dt(p.check)} に受けた`);row('病気・通院',p.ill);
@@ -200,59 +201,59 @@ function newB(c,I){const L=12,p=I.p,E=202,X=152,W2=133,ru=rulesOf(c,5);let y=20,
   if(ru.length){o+=T(X,y+3.4,'当社から特にお願いすること',m,'start',B);y+=5.6;const g=ru.length>3?7:9,h=ru.length*g;ru.forEach((z,i)=>{o+=(i?H(X,y+i*g,W2):'')+`<circle cx="${X+4}" cy="${y+i*g+g/2}" r="1.5" fill="${c.color}"/>`+P(X+7,y+i*g,W2-8,g,z,m)});o+=R(X,y,W2,h);y+=h+5}
   o+=T(X,y+3.4,'今日の体調',m,'start',B)+T(X+28,y+3.4,'良い ・ ふつう ・ 悪い（○で囲む）',m);y+=7;
   const st=['職長',...cut(c.stamps).slice(0,3)],cw=W2/st.length,h=Math.min(26,E-y);y=E-h;o+=R(X,y,W2,h);st.forEach((z,i)=>{o+=(i?V(X+i*cw,y,h):'')+T(X+i*cw+1.5,y+3.8,z+' サイン',s)});return page(297,210,o)}
-/* ---------- A社の日誌：A4横 ---------- */
+/* ---------- B社の日誌：A4横 ---------- */
 const SEE=['開口部・端部の墜落防止措置','足場・昇降設備の点検','重機の作業範囲と立入禁止','電動工具・電源コード','火気と消火器','通路の整理整頓'];
 const dangers=(j,I)=>predict({name:j.name,detail:j.detail,machine:'',place:'',qual:''},I.date),sum=L=>L.reduce((q,j)=>q+(+j.n||0),0);
-function dayA(c,I){const L=12,W=273,E=202,d=I.d;let y=20,o=logo(c,L,y,11)+T(L+14,y+4,c.name,m,'start',B)+T(L+14,y+10.4,c.title,b,'start',B)+T(L+14+wid(c.title)*b+6,y+10.2,jd(I.date),m,'start',B)+stampsAt(c,285,y-1,20,15);y+=16;
+function dayB(c,I){const L=12,W=273,E=202,d=I.d;let y=20,o=logo(c,L,y,11)+T(L+14,y+4,c.name,m,'start',B)+T(L+14,y+10.4,c.title,b,'start',B)+T(L+14+wid(c.title)*b+6,y+10.2,jd(I.date),m,'start',B)+stampsAt(c,285,y-1,20,15);y+=16;
   o+=cells(L,y,10,[['現場名',I.site,120],['天気',d.weather,33],['予定人数',sum(d.works)+'人',40],['実際の人数','　　　人',40],['延べ人数','　　　人',40]]);y+=12;
   const n=d.works.length,rh=Math.min(15,(E-52-y-6)/n);o+=table(c,L,y,[['会社',30,0,1],['作業内容',63],['予定',14,1,1],['実際',14,1],['予測される危険',66],['安全対策',68],['結果',18,1]],6,d.works.map(j=>{const r=dangers(j,I).slice(0,2);return[j.co,`${j.name}\n${j.detail}`,j.n+'人','　人',r.map((z,i)=>`${i+1} ${z.h}`).join('\n')||'話し合って記入',r.map((z,i)=>`${i+1} ${z.m}`).join('\n'),'良・否']}),rh);y+=6+n*rh+3;
   const h=E-y;o+=table(c,L,y,[['搬出入',18,1],['時刻',16,1,1],['車・荷',56]],5.6,Array.from({length:4},(_,i)=>{const v=d.cars[i];return v?[v.io,v.from,`${v.car}　${v.mat}（${v.co}）`]:['','','']}),(h-5.6)/4,0);
   o+=table(c,L+93,y,[['巡視で見る所',62],['良・否',18,1]],5.6,SEE.map(z=>[z,'良・否']),(h-5.6)/6,0);const X=L+176,w=W-176;o+=`<rect x="${X}" y="${y}" width="${w}" height="5.6" fill="#eef0f2"/>`+P(X,y,w,5.6,'連絡・指示',s,1,B)+P(X,y+6,w,10,d.tell,s)+H(X,y+17,w)+T(X+1,y+21,'巡視で気づいたこと・直したこと',s,'start','fill="#4d5358"')+R(X,y,w,h);return page(297,210,o)}
-/* ---------- B社の日誌：A4縦 ---------- */
-function dayB(c,I){const L=20,W=180,d=I.d,E=289;let y=11,o=T(L,y+5.4,c.title,b,'start',B)+T(L+wid(c.title)*b+6,y+5.2,jd(I.date),m,'start',B)+logo(c,193,y-.5,7)+T(191,y+4.8,c.name,m,'end',B)+`<rect x="${L}" y="${y+8}" width="${W}" height="1.2" fill="${c.color}"/>`;y+=12;
+/* ---------- C社の日誌：A4縦 ---------- */
+function dayC(c,I){const L=20,W=180,d=I.d,E=289;let y=11,o=T(L,y+5.4,c.title,b,'start',B)+T(L+wid(c.title)*b+6,y+5.2,jd(I.date),m,'start',B)+logo(c,193,y-.5,7)+T(191,y+4.8,c.name,m,'end',B)+`<rect x="${L}" y="${y+8}" width="${W}" height="1.2" fill="${c.color}"/>`;y+=12;
   [['天気',d.weather],['会社の数',new Set(d.works.map(j=>j.co)).size+'社'],['今日の人数',sum(d.works)+'人'],['車',d.cars.length+'台']].forEach(([t,v],i)=>{const x=L+i*45;o+=R(x,y,45,16)+T(x+2,y+4,t,s,'start','fill="#4d5358"')+T(x+22.5,y+12.4,v,b,'middle',B)});y+=19;o+=T(L,y+3,`現場：${I.site}`,m,'start',B);y+=6;
   const n=d.works.length,rh=Math.min(16,82/n);o+=table(c,L,y,[['会社・人数',38,0,1],['今日の作業',50],['気をつけること',74],['終わり',18,1]],6,d.works.map(j=>{const r=dangers(j,I)[0];return[`${j.co}\n${j.n}人`,`${j.name}\n${j.detail}`,r?`${r.h}\n→ ${r.m}`:'話し合って記入','完了・続き']}),rh);y+=6+n*rh+3;
   o+=table(c,L,y,[['時刻',18,1,1],['車の出入り',90]],5.6,Array.from({length:3},(_,i)=>{const v=d.cars[i];return v?[v.from,`${v.io}　${v.car}　${v.mat}（${v.co}）`]:['','']}),7.4,0);o+=`<rect x="${L+111}" y="${y}" width="69" height="5.6" fill="#eef0f2"/>`+P(L+111,y,69,5.6,'みんなへの連絡',s,1,B)+P(L+111,y+5.6,69,22.2,d.tell,s)+R(L+111,y,69,27.8);y+=31;
   o+=T(L,y+3.2,'見回り（○ よい　△ 直した　× 止めた）',m,'start',B);y+=5;SEE.forEach((z,i)=>{const x=L+i%2*90,yy=y+(i>>1)*7;o+=P(x,yy,76,7,z,s)+R(x+78,yy+1,10,5)});o+=H(L,y+7,W)+H(L,y+14,W)+V(L+90,y,21)+R(L,y,W,21);y+=24;
   const h=E-y-20;o+=R(L,y,88,h)+T(L+2,y+4,'今日の写真（印刷してはる）',s,'start','fill="#4d5358"')+R(L+92,y,88,h)+T(L+94,y+4,'近所の方のこと・気づいたこと・明日の予定',s,'start','fill="#4d5358"');for(let z=y+13;z<y+h-2;z+=8)o+=H(L+94,z,84);y+=h+3;
   const st=['記入した人',...cut(c.stamps).slice(0,3)],cw=W/st.length;o+=R(L,y,W,17);st.forEach((z,i)=>{o+=(i?V(L+i*cw,y,17):'')+T(L+i*cw+1.5,y+3.8,z,s)});return page(210,297,o)}
-/* ---------- C社の様式：会議資料の形（A4縦）。見出しの番号と区分の札、うすい色の表 ---------- */
+/* ---------- A社の様式：会議資料の形（A4縦）。見出しの番号と区分の札、うすい色の表 ---------- */
 const LC='#c3ccd6',tint=(c,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.color}" fill-opacity=".08"/>`,ink=c=>`fill="${c.color}" ${B}`;
-const headC=(c,I,sub)=>T(20,15,I.site,m,'start','fill="#4d5358"')+T(20,23,c.title,b*1.15,'start',`${ink(c)} letter-spacing=".35"`)+T(200,14.4,jd(I.date),s,'end','fill="#4d5358"')+T(200,18.6,sub,s,'end','fill="#4d5358"')+T(200,23,c.name,m,'end',B)+H(20,26.4,180,.55,c.color);
-const barC=(c,y,t)=>`<rect x="20" y="${y}" width="1.1" height="5.2" fill="${c.color}"/>`+T(23,y+3.9,t,m*1.12,'start',ink(c));
-const pillC=(c,x,y,t)=>{const w=wid(t)*s+4.6;return`<rect x="${x}" y="${y}" width="${w}" height="4.4" rx="2.2" fill="#fff" stroke="${c.color}" stroke-width=".3"/>`+T(x+w/2,y+3.1,t,s,'middle',ink(c))};
-const secC=(c,y,n,t,tag)=>`<rect x="20" y="${y}" width="5.8" height="5.8" rx="1" fill="${c.color}"/>`+T(22.9,y+4.1,n,m,'middle',`fill="#fff" ${B}`)+T(27.8,y+4.2,t,m*1.12,'start',ink(c))+pillC(c,27.8+wid(t)*m*1.12+2.5,y+.7,tag);
+const headM=(c,I,sub)=>T(20,15,I.site,m,'start','fill="#4d5358"')+T(20,23,c.title,b*1.15,'start',`${ink(c)} letter-spacing=".35"`)+T(200,14.4,jd(I.date),s,'end','fill="#4d5358"')+T(200,18.6,sub,s,'end','fill="#4d5358"')+T(200,23,c.name,m,'end',B)+H(20,26.4,180,.55,c.color);
+const barM=(c,y,t)=>`<rect x="20" y="${y}" width="1.1" height="5.2" fill="${c.color}"/>`+T(23,y+3.9,t,m*1.12,'start',ink(c));
+const pillM=(c,x,y,t)=>{const w=wid(t)*s+4.6;return`<rect x="${x}" y="${y}" width="${w}" height="4.4" rx="2.2" fill="#fff" stroke="${c.color}" stroke-width=".3"/>`+T(x+w/2,y+3.1,t,s,'middle',ink(c))};
+const secM=(c,y,n,t,tag)=>`<rect x="20" y="${y}" width="5.8" height="5.8" rx="1" fill="${c.color}"/>`+T(22.9,y+4.1,n,m,'middle',`fill="#fff" ${B}`)+T(27.8,y+4.2,t,m*1.12,'start',ink(c))+pillM(c,27.8+wid(t)*m*1.12+2.5,y+.7,tag);
 // 見出しの列だけ色をつけた表。1行に2組まで。rows＝[見出し, 中身, 見出し, 中身]
-const kvC=(c,y,rows,h)=>rows.map((v,i)=>{const yy=y+i*h,two=v.length>2,k=two?[24,72,24,60]:[24,156];let x=20,o=H(20,yy,180,.2,LC);v.forEach((z,q)=>{o+=(q%2?'':tint(c,x,yy,k[q],h))+P(x+(q%2?1:.6),yy,k[q]-1,h,z,q%2?m:s,0,q%2?'':'fill="#4d5358"');x+=k[q]});return o}).join('')+H(20,y+rows.length*h,180,.2,LC);
+const kvM=(c,y,rows,h)=>rows.map((v,i)=>{const yy=y+i*h,two=v.length>2,k=two?[24,72,24,60]:[24,156];let x=20,o=H(20,yy,180,.2,LC);v.forEach((z,q)=>{o+=(q%2?'':tint(c,x,yy,k[q],h))+P(x+(q%2?1:.6),yy,k[q]-1,h,z,q%2?m:s,0,q%2?'':'fill="#4d5358"');x+=k[q]});return o}).join('')+H(20,y+rows.length*h,180,.2,LC);
 // K＝[列名, 幅, 真ん中寄せ, 太字]
-const tabC=(c,y,K,rows,rh,hd=5.6)=>{const W=180,Ht=hd+rows.length*rh;let o=tint(c,20,y,W,hd),x=20;K.forEach(([t,w,al])=>{o+=P(x+.4,y,w-.8,hd,t,s,al||0,B);x+=w});rows.forEach((v,i)=>{const yy=y+hd+i*rh;o+=H(20,yy,W,.2,LC);x=20;K.forEach(([,w,al,bold],q)=>{o+=P(x+.4,yy,w-.8,rh,v[q],s,al||0,bold?ink(c):'');x+=w})});x=20;K.slice(0,-1).forEach(([,w])=>{x+=w;o+=V(x,y,Ht,.2,LC)});return o+R(20,y,W,Ht,'none',LC,.2)};
-const dotsC=(y,L,h=5)=>L.map((z,i)=>`<circle cx="22" cy="${y+i*h+h/2}" r=".6" fill="#16181a"/>`+T(24.6,y+i*h+h/2+.95,z,s*1.08)).join(''),memoC=(y,h,t='メモ')=>R(20,y,180,h,'none',LC,.3)+T(22,y+3.8,t,s,'start','fill="#4d5358"');
-const signC=(c,y,L,h=16)=>{const w=180/L.length;return tint(c,20,y,180,5)+L.map((z,i)=>(i?V(20+i*w,y,h,.2,LC):'')+T(20+i*w+w/2,y+3.5,z,s,'middle',B)).join('')+H(20,y+5,180,.2,LC)+R(20,y,180,h,'none',LC,.3)};
-function formC(c,I){const J=I.jobs,ru=rulesOf(c,5),five=c.score==='5',E=289,per=[0,8,4,3][J.length],rows=J.map(j=>predict(j,I.date).slice(0,per));let y=30,o=headC(c,I,`職長：${I.boss}`),n=0;
-  o+=barC(c,y,'概要');y+=7;o+=kvC(c,y,[['現場名',I.site,'会社名',I.co],['実施日',jd(I.date),'人数',sum(J)+'人']],7);y+=18;
-  o+=barC(c,y,'今日の作業（次第）');y+=7;o+=tabC(c,y,[['No.',10,1,1],['作業',84],['使う機械・資格',56],['場所',18,1],['人数',12,1]],J.map((j,i)=>[i+1,`${j.name}\n${j.detail}`,[j.machine,j.qual&&`${j.qual}${j.who?`（${j.who}）`:''}`].filter(Boolean).join('\n'),j.place,j.n+'人']),8.4);y+=5.6+J.length*8.4+3.6;
+const tabM=(c,y,K,rows,rh,hd=5.6)=>{const W=180,Ht=hd+rows.length*rh;let o=tint(c,20,y,W,hd),x=20;K.forEach(([t,w,al])=>{o+=P(x+.4,y,w-.8,hd,t,s,al||0,B);x+=w});rows.forEach((v,i)=>{const yy=y+hd+i*rh;o+=H(20,yy,W,.2,LC);x=20;K.forEach(([,w,al,bold],q)=>{o+=P(x+.4,yy,w-.8,rh,v[q],s,al||0,bold?ink(c):'');x+=w})});x=20;K.slice(0,-1).forEach(([,w])=>{x+=w;o+=V(x,y,Ht,.2,LC)});return o+R(20,y,W,Ht,'none',LC,.2)};
+const dotsM=(y,L,h=5)=>L.map((z,i)=>`<circle cx="22" cy="${y+i*h+h/2}" r=".6" fill="#16181a"/>`+T(24.6,y+i*h+h/2+.95,z,s*1.08)).join(''),memoM=(y,h,t='メモ')=>R(20,y,180,h,'none',LC,.3)+T(22,y+3.8,t,s,'start','fill="#4d5358"');
+const signM=(c,y,L,h=16)=>{const w=180/L.length;return tint(c,20,y,180,5)+L.map((z,i)=>(i?V(20+i*w,y,h,.2,LC):'')+T(20+i*w+w/2,y+3.5,z,s,'middle',B)).join('')+H(20,y+5,180,.2,LC)+R(20,y,180,h,'none',LC,.3)};
+function formA(c,I){const J=I.jobs,ru=rulesOf(c,5),five=c.score==='5',E=289,per=[0,8,4,3][J.length],rows=J.map(j=>predict(j,I.date).slice(0,per));let y=30,o=headM(c,I,`職長：${I.boss}`),n=0;
+  o+=barM(c,y,'概要');y+=7;o+=kvM(c,y,[['現場名',I.site,'会社名',I.co],['実施日',jd(I.date),'人数',sum(J)+'人']],7);y+=18;
+  o+=barM(c,y,'今日の作業（次第）');y+=7;o+=tabM(c,y,[['No.',10,1,1],['作業',84],['使う機械・資格',56],['場所',18,1],['人数',12,1]],J.map((j,i)=>[i+1,`${j.name}\n${j.detail}`,[j.machine,j.qual&&`${j.qual}${j.who?`（${j.who}）`:''}`].filter(Boolean).join('\n'),j.place,j.n+'人']),8.4);y+=5.6+J.length*8.4+3.6;
   const foot=(ru.length?10+ru.length*5:0)+22+33+16,k=rows.reduce((q,r)=>q+Math.max(1,r.length),0),rh=Math.min(9.5,(E-y-foot-J.length*16.6)/k);
-  J.forEach((j,i)=>{o+=secC(c,y,++n,j.name||`作業${i+1}`,'確認');y+=7.4;const r=rows[i].length?rows[i]:[null];o+=tabC(c,y,[['No.',10,1,1],['予想される危険',66],[five?'評価':'危険度',16,1],['対策',70],['実施',18,1]],r.map((v,q)=>v?[q+1,v.h,'',v.m,'済・未']:['','話し合って記入','','','']),rh);r.forEach((v,q)=>{if(!v)return;const g=String(grade(c,v)),cy=y+5.6+q*rh+rh/2,hi=v.p>=4,ph=Math.min(4,rh-.7);o+=`<rect x="100.6" y="${cy-ph/2}" width="6.8" height="${ph}" rx="${ph/2}" fill="${hi?c.color:'#fff'}" stroke="${c.color}" stroke-width=".3"/>`+T(104,cy+.95,g,s,'middle',hi?`fill="#fff" ${B}`:ink(c))});y+=5.6+r.length*rh+3.6});
-  if(ru.length){o+=secC(c,y,++n,'当社の安全ルール','確認');y+=7;o+=dotsC(y,ru);y+=ru.length*5+3}
-  o+=secC(c,y,++n,'今日の目標','決定');y+=7.4;o+=memoC(y,E-16-33-y-3,'全員で決めて記入');y=E-49;
-  o+=secC(c,y,++n,'参加者','サイン');y+=7.4;for(let i=0;i<12;i++)o+=T(21+i%6*30,y+(i>5?11.5:0)+3.6,i+1,s,'start','fill="#4d5358"');for(let i=1;i<6;i++)o+=V(20+i*30,y,23,.2,LC);o+=H(20,y+11.5,180,.2,LC)+R(20,y,180,23,'none',LC,.3);
-  return page(210,297,o+signC(c,E-15,['職長',...cut(c.stamps).slice(0,4)],15))}
-function newC(c,I){const p=I.p,ru=rulesOf(c,5),q=(z=>z.length>8?[...z.slice(0,7),z.slice(7).join('、')]:z)(cut(p.quals)),E=289;let y=30,o=headC(c,I,'新規入場時の記録');
-  o+=barC(c,y,'概要');y+=7;o+=kvC(c,y,[['現場名',I.site,'入場日',jd(I.date)],['所属会社',p.co,'受付番号','']],7);y+=17.6;
-  o+=secC(c,y,1,'本人','記入');y+=7.4;o+=kvC(c,y,[['氏名',`${p.name}（${p.kana}）`,'生年月日',`${dt(p.birth)}（${ageAt(p.birth,I.date)}歳）`],['住所',p.addr,'電話',p.tel],['緊急連絡先',p.em,'その電話',p.emt],['職種・経験',`${p.job}　${p.years}年`,'血液型',p.blood],['一次会社',p.up]],6.6);y+=36.6;
-  o+=secC(c,y,2,'資格・教育（原本を見て□に✓）','確認');y+=7.4;{const k=Math.max(1,Math.ceil(q.length/2));q.forEach((z,i)=>{const x=20+i%2*90,yy=y+(i>>1)*6;o+=R(x+2,yy+1.6,2.8,2.8)+P(x+6,yy,83,6,z,s)});for(let i=1;i<k;i++)o+=H(20,y+i*6,180,.2,LC);o+=R(20,y,180,k*6,'none',LC,.2);y+=k*6+3.6}
-  o+=secC(c,y,3,'健康','確認');y+=7.4;o+=kvC(c,y,[['健康診断',`${dt(p.check)} に受けた`,'今日の体調','良い ・ ふつう ・ 悪い'],['治療中の病気',p.ill,'血圧','　　　　／']],6.6);y+=16.8;
-  o+=secC(c,y,4,'教育した内容','説明');y+=7.4;o+=tabC(c,y,[['No.',10,1,1],['内容',126],['説明した',22,1],['分かった',22,1]],TEACH.map((z,i)=>[i+1,z,'□','□']),5.4,5.2);y+=5.2+32.4+3.6;
-  if(ru.length){o+=secC(c,y,5,'当社の安全ルール','確認');y+=7;o+=dotsC(y,ru,4.8);y+=ru.length*4.8+2.6}
-  o+=secC(c,y,ru.length?6:5,'本人の確認','サイン');y+=8;o+=T(20,y+2.4,'上の内容に間違いはありません。教育を受け、現場の決まりを守ります。',s);y+=4.4;const h=Math.min(22,E-y);if(E-h-y>=14){o+=signC(c,y,['本人','教育した人',...cut(c.stamps).slice(0,3)],h);y+=h+3;return page(210,297,o+memoC(y,E-y,'元請の記入欄'))}return page(210,297,o+signC(c,y,['本人','教育した人',...cut(c.stamps).slice(0,3)],h))}
-function dayC(c,I){const d=I.d,W=d.works,n=W.length,E=289;let y=30,o=headC(c,I,`天気：${d.weather}`);
-  o+=barC(c,y,'概要');y+=7;o+=kvC(c,y,[['現場名',I.site,'会社の数',new Set(W.map(j=>j.co)).size+'社'],['予定人数',sum(W)+'人','実際の人数','　　　　人']],7);y+=17.6;
-  o+=barC(c,y,'本日の作業（次第）');y+=7;o+=tabC(c,y,[['No.',10,1,1],['会社',34],['作業内容',88],['予定',14,1],['実際',14,1],['終わり',20,1]],W.map((j,i)=>[i+1,j.co,`${j.name}　${j.detail}`,j.n+'人','　人','完了・続き']),7);y+=5.6+n*7+3.6;
-  const two=n<4,rh=two?10:7;o+=secC(c,y,1,'危険と対策','確認');y+=7.4;o+=tabC(c,y,[['No.',10,1,1],['予想される危険',76],['対策',76],['結果',18,1]],W.map((j,i)=>{const r=dangers(j,I).slice(0,two?2:1);return[i+1,r.map(z=>z.h).join('\n')||'話し合って記入',r.map(z=>z.m).join('\n'),'良・否']}),rh);y+=5.6+n*rh+3.6;
-  o+=secC(c,y,2,'搬出入','報告');y+=7.4;{const k=d.cars.length?d.cars.map(v=>[v.from,v.io,`${v.car}　${v.mat}`,v.co]):[['','','なし','']];o+=tabC(c,y,[['時刻',20,1],['区分',20,1],['車・荷',90],['会社',50]],k,6);y+=5.6+k.length*6+3.6}
-  o+=secC(c,y,3,'巡視','記入');y+=7.4;SEE.forEach((z,i)=>{const x=20+i%2*90,yy=y+(i>>1)*6;o+=tint(c,x,yy,66,6)+P(x+.6,yy,65,6,z,s)+P(x+66,yy,24,6,'良・否',s,1)});for(const x of[86,110,176])o+=V(x,y,18,.2,LC);o+=H(20,y+6,180,.2,LC)+H(20,y+12,180,.2,LC)+R(20,y,180,18,'none',LC,.2);y+=21.6;
-  const tl=wrap(d.tell,66).slice(0,2);o+=secC(c,y,4,'全員への連絡','報告');y+=7;o+=dotsC(y,tl.slice(0,1))+(tl[1]?T(24.6,y+7.5,tl[1],s*1.08):'');y+=tl.length*5+2.6;
-  o+=secC(c,y,5,'気づいたこと・明日の予定','記入');y+=7.4;o+=memoC(y,E-18-y);return page(210,297,o+signC(c,E-15,['記入した人',...cut(c.stamps).slice(0,4)],15))}
+  J.forEach((j,i)=>{o+=secM(c,y,++n,j.name||`作業${i+1}`,'確認');y+=7.4;const r=rows[i].length?rows[i]:[null];o+=tabM(c,y,[['No.',10,1,1],['予想される危険',66],[five?'評価':'危険度',16,1],['対策',70],['実施',18,1]],r.map((v,q)=>v?[q+1,v.h,'',v.m,'済・未']:['','話し合って記入','','','']),rh);r.forEach((v,q)=>{if(!v)return;const g=String(grade(c,v)),cy=y+5.6+q*rh+rh/2,hi=v.p>=4,ph=Math.min(4,rh-.7);o+=`<rect x="100.6" y="${cy-ph/2}" width="6.8" height="${ph}" rx="${ph/2}" fill="${hi?c.color:'#fff'}" stroke="${c.color}" stroke-width=".3"/>`+T(104,cy+.95,g,s,'middle',hi?`fill="#fff" ${B}`:ink(c))});y+=5.6+r.length*rh+3.6});
+  if(ru.length){o+=secM(c,y,++n,'当社の安全ルール','確認');y+=7;o+=dotsM(y,ru);y+=ru.length*5+3}
+  o+=secM(c,y,++n,'今日の目標','決定');y+=7.4;o+=memoM(y,E-16-33-y-3,'全員で決めて記入');y=E-49;
+  o+=secM(c,y,++n,'参加者','サイン');y+=7.4;for(let i=0;i<12;i++)o+=T(21+i%6*30,y+(i>5?11.5:0)+3.6,i+1,s,'start','fill="#4d5358"');for(let i=1;i<6;i++)o+=V(20+i*30,y,23,.2,LC);o+=H(20,y+11.5,180,.2,LC)+R(20,y,180,23,'none',LC,.3);
+  return page(210,297,o+signM(c,E-15,['職長',...cut(c.stamps).slice(0,4)],15))}
+function newA(c,I){const p=I.p,ru=rulesOf(c,5),q=(z=>z.length>8?[...z.slice(0,7),z.slice(7).join('、')]:z)(cut(p.quals)),E=289;let y=30,o=headM(c,I,'新規入場時の記録');
+  o+=barM(c,y,'概要');y+=7;o+=kvM(c,y,[['現場名',I.site,'入場日',jd(I.date)],['所属会社',p.co,'受付番号','']],7);y+=17.6;
+  o+=secM(c,y,1,'本人','記入');y+=7.4;o+=kvM(c,y,[['氏名',`${p.name}（${p.kana}）`,'生年月日',`${dt(p.birth)}（${ageAt(p.birth,I.date)}歳）`],['住所',p.addr,'電話',p.tel],['緊急連絡先',p.em,'その電話',p.emt],['職種・経験',`${p.job}　${p.years}年`,'血液型',p.blood],['一次会社',p.up]],6.6);y+=36.6;
+  o+=secM(c,y,2,'資格・教育（原本を見て□に✓）','確認');y+=7.4;{const k=Math.max(1,Math.ceil(q.length/2));q.forEach((z,i)=>{const x=20+i%2*90,yy=y+(i>>1)*6;o+=R(x+2,yy+1.6,2.8,2.8)+P(x+6,yy,83,6,z,s)});for(let i=1;i<k;i++)o+=H(20,y+i*6,180,.2,LC);o+=R(20,y,180,k*6,'none',LC,.2);y+=k*6+3.6}
+  o+=secM(c,y,3,'健康','確認');y+=7.4;o+=kvM(c,y,[['健康診断',`${dt(p.check)} に受けた`,'今日の体調','良い ・ ふつう ・ 悪い'],['治療中の病気',p.ill,'血圧','　　　　／']],6.6);y+=16.8;
+  o+=secM(c,y,4,'教育した内容','説明');y+=7.4;o+=tabM(c,y,[['No.',10,1,1],['内容',126],['説明した',22,1],['分かった',22,1]],TEACH.map((z,i)=>[i+1,z,'□','□']),5.4,5.2);y+=5.2+32.4+3.6;
+  if(ru.length){o+=secM(c,y,5,'当社の安全ルール','確認');y+=7;o+=dotsM(y,ru,4.8);y+=ru.length*4.8+2.6}
+  o+=secM(c,y,ru.length?6:5,'本人の確認','サイン');y+=8;o+=T(20,y+2.4,'上の内容に間違いはありません。教育を受け、現場の決まりを守ります。',s);y+=4.4;const h=Math.min(22,E-y);if(E-h-y>=14){o+=signM(c,y,['本人','教育した人',...cut(c.stamps).slice(0,3)],h);y+=h+3;return page(210,297,o+memoM(y,E-y,'元請の記入欄'))}return page(210,297,o+signM(c,y,['本人','教育した人',...cut(c.stamps).slice(0,3)],h))}
+function dayA(c,I){const d=I.d,W=d.works,n=W.length,E=289;let y=30,o=headM(c,I,`天気：${d.weather}`);
+  o+=barM(c,y,'概要');y+=7;o+=kvM(c,y,[['現場名',I.site,'会社の数',new Set(W.map(j=>j.co)).size+'社'],['予定人数',sum(W)+'人','実際の人数','　　　　人']],7);y+=17.6;
+  o+=barM(c,y,'本日の作業（次第）');y+=7;o+=tabM(c,y,[['No.',10,1,1],['会社',34],['作業内容',88],['予定',14,1],['実際',14,1],['終わり',20,1]],W.map((j,i)=>[i+1,j.co,`${j.name}　${j.detail}`,j.n+'人','　人','完了・続き']),7);y+=5.6+n*7+3.6;
+  const two=n<4,rh=two?10:7;o+=secM(c,y,1,'危険と対策','確認');y+=7.4;o+=tabM(c,y,[['No.',10,1,1],['予想される危険',76],['対策',76],['結果',18,1]],W.map((j,i)=>{const r=dangers(j,I).slice(0,two?2:1);return[i+1,r.map(z=>z.h).join('\n')||'話し合って記入',r.map(z=>z.m).join('\n'),'良・否']}),rh);y+=5.6+n*rh+3.6;
+  o+=secM(c,y,2,'搬出入','報告');y+=7.4;{const k=d.cars.length?d.cars.map(v=>[v.from,v.io,`${v.car}　${v.mat}`,v.co]):[['','','なし','']];o+=tabM(c,y,[['時刻',20,1],['区分',20,1],['車・荷',90],['会社',50]],k,6);y+=5.6+k.length*6+3.6}
+  o+=secM(c,y,3,'巡視','記入');y+=7.4;SEE.forEach((z,i)=>{const x=20+i%2*90,yy=y+(i>>1)*6;o+=tint(c,x,yy,66,6)+P(x+.6,yy,65,6,z,s)+P(x+66,yy,24,6,'良・否',s,1)});for(const x of[86,110,176])o+=V(x,y,18,.2,LC);o+=H(20,y+6,180,.2,LC)+H(20,y+12,180,.2,LC)+R(20,y,180,18,'none',LC,.2);y+=21.6;
+  const tl=wrap(d.tell,66).slice(0,2);o+=secM(c,y,4,'全員への連絡','報告');y+=7;o+=dotsM(y,tl.slice(0,1))+(tl[1]?T(24.6,y+7.5,tl[1],s*1.08):'');y+=tl.length*5+2.6;
+  o+=secM(c,y,5,'気づいたこと・明日の予定','記入');y+=7.4;o+=memoM(y,E-18-y);return page(210,297,o+signM(c,E-15,['記入した人',...cut(c.stamps).slice(0,4)],15))}
 /* ========== 画面 ========== */
 let S;const load=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.jobs)&&j.jobs.length&&j.co_){const z=start();return{...z,...j,date:z.date,p:{...z.p,...j.p},d:{...z.d,...j.d}}}}catch{}return start()},save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const F=(id,l,v,x='')=>`<label for="${id}">${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
