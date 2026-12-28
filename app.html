@@ -13,12 +13,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
 <meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程、出退勤、写真台帳の6つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
+<link rel="alternate" hreflang="ja" href="https://296design.net/app.html">
+<link rel="alternate" hreflang="en" href="https://296design.net/app.html?lang=en">
+<link rel="alternate" hreflang="vi" href="https://296design.net/app.html?lang=vi">
+<link rel="alternate" hreflang="id" href="https://296design.net/app.html?lang=id">
+<link rel="alternate" hreflang="x-default" href="https://296design.net/app.html">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&family=Zen+Old+Mincho:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261227d">
+<link rel="stylesheet" href="css/site.css?v=20261228a">
 </head>
 <body class="sub">
 <header>
@@ -35,6 +40,12 @@
   <span class="en">App</span>
   <h1>現場の書類を、スマホで</h1>
   <p>新規、KYK、日誌、絵工程、出退勤、写真台帳。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
+  <nav class="langs" aria-label="Language">
+    <a href="app.html" data-lang="ja" lang="ja" aria-current="true">日本語</a>
+    <a href="app.html?lang=vi" data-lang="vi" lang="vi">Tiếng Việt</a>
+    <a href="app.html?lang=id" data-lang="id" lang="id">Bahasa Indonesia</a>
+    <a href="app.html?lang=en" data-lang="en" lang="en">English</a>
+  </nav>
 </div>
 <section class="blk">
   <ul class="grid apps">
@@ -51,11 +62,11 @@
   <h2 class="bh">新規　新規入場者調査票</h2>
   <p class="lead">入場日の朝、詰所で一人ずつ紙に書く時間を減らします。前の日か当日の朝に入力して印刷すれば、現場ではサインするだけです。</p>
   <div class="appw">
-    <div class="phone shot"><img src="img/chosahyo-start.png" alt="調査票の最初の画面。5つの言語から選べる" width="780" height="1500" loading="lazy"></div>
+    <div class="phone shot"><img src="img/chosahyo-start2.png" alt="調査票の最初の画面。4つの言語から選べる" width="780" height="1500" loading="lazy"></div>
     <div>
       <dl class="pts">
         <dt>押すだけの質問</dt><dd>資格や健康状態はボタンで、日付はカレンダーで選びます。その人に関係のない質問は出ません。</dd>
-        <dt>5つの言語</dt><dd>日本語、英語、ベトナム語、インドネシア語、中国語で答えられます。できあがる紙は日本語です。</dd>
+        <dt>4つの言語</dt><dd>日本語、英語、ベトナム語、インドネシア語で答えられます。できあがる紙は日本語です。</dd>
         <dt>足りないと出ません</dt><dd>書類の未提出や体調の大きな心配が残る間は、調査票を発行しません。代わりに、だれが何を確認するかを書いた<a href="img/chosahyo-sheet.png">別紙</a>が出ます。</dd>
         <dt>体調と熱中症</dt><dd>血圧やめまい、暑い時期の備えを聞き、気をつけることを知らせます。</dd>
       </dl>
@@ -228,6 +239,7 @@
     <small>対応エリア：堺市（堺区・北区・西区・中区・東区・美原区・南区）和泉市・高石市・大阪狭山市・河内長野市・松原市・羽曳野市・富田林市ほか大阪全域</small>
   </div>
 </footer>
-<script src="js/madoguchi.js?v=20261228e" defer></script>
+<script src="js/app-lang.js?v=20261228"></script>
+<script src="js/madoguchi.js?v=20261228f" defer></script>
 </body>
 </html>

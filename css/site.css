@@ -133,6 +133,21 @@ nav a.ct{letter-spacing:.14em;margin-right:-.08em;position:relative}
 @media (max-width:820px){.flow{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.flow{grid-template-columns:1fr}}
 
+/* アプリ紹介の言葉の切り替え（js/app-lang.js） */
+.langs{flex-wrap:wrap;width:auto;justify-content:flex-start;gap:8px;margin-top:26px;font-family:var(--jp);font-weight:400;font-size:13px;letter-spacing:0}
+.langs a{padding:10px 15px;border:1px solid var(--line);background:var(--paper);opacity:1;transition:border-color .3s ease}
+.langs a:hover,.langs a:focus-visible{border-color:var(--oak);transform:none;text-shadow:none}
+.langs a[aria-current]{background:#2b2a28;border-color:#2b2a28;color:#fff}
+.ph .lnote{display:block;max-width:46em;font-size:13px;margin-top:22px;padding:14px 18px;border-left:3px solid var(--oak);background:var(--paper);color:var(--ink);line-height:1.9}
+.lnote a{color:var(--oak);text-decoration:underline;text-underline-offset:3px}
+.lcan{display:block;color:var(--oak);font-size:12.5px;font-weight:400;line-height:1.7}
+small.lcan{margin-top:12px}
+p.lcan{margin:-18px 0 30px}
+:root:not(:lang(ja)){--mincho:Georgia,'Times New Roman',serif}
+:root:lang(vi){--jp:'Helvetica Neue',Arial,sans-serif}
+:root:not(:lang(ja)) :is(.bh,.ph h1){letter-spacing:.03em}
+:root:not(:lang(ja)) :is(.btn,.apps b){letter-spacing:.04em}
+
 /* web */
 .work{display:grid;grid-template-columns:1fr 1.15fr;border:1px solid var(--line);background:var(--paper);transition:box-shadow .35s ease,transform .35s ease}
 .work:hover{transform:translateY(-3px);box-shadow:0 18px 36px -20px rgba(0,0,0,.35)}

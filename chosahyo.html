@@ -139,7 +139,7 @@ const CONFIG = {
   stamps: ['管理責任者', '安全当番', '担当'],   // 調査票を確認した元請の欄（安全日誌・KYK用紙と同じ）
   posts: {職長:'職長・安全衛生責任者', 安全:'元請の安全管理者', 代理人:'元請の現場代理人', 会社:'雇用管理責任者'},
   postNote: '安全管理者がいない現場では、現場代理人が代わりに確認する。',
-  langs: ['ja','en','vi','id','zh'],          // 最初の画面で選べる言語。['ja'] だけにすると選択は出ない
+  langs: ['ja','en','vi','id'],               // 最初の画面で選べる言語。['ja'] だけにすると選択は出ない。中国語の訳も入っていて、'zh' を足すと出る
   demo: true,                                 // 「見本を入れてみる」ボタン。本番では false
 
   pledge: '現場のルールと、職長・元請の安全の指示を守って作業します。危険を感じたときは作業を止めて知らせます。',
@@ -720,7 +720,7 @@ const C=CONFIG,$=i=>document.getElementById(i),main=$('main');
 const SCREENS=[['start','はじめに'],['me','本人のこと'],['visa','在留資格'],['lang','言葉と安全教育'],['contact','連絡先'],['emergency','緊急連絡先'],['work','仕事のこと'],['edu','働き方と教育'],['quals','資格'],['health','健康状態'],['past','病気とけが'],['heat','熱中症の確認'],['docs','事前に出す書類'],['confirm','確認と同意'],['done','できあがり']];
 const LAST=SCREENS.length-1;
 const WI=['en','vi','id','zh'],LOC={en:'en-GB',vi:'vi-VN',id:'id-ID',zh:'zh-CN'};
-let lang=(navigator.languages||[]).map(l=>/^(fil|tl)/.test(l)?'en':l.slice(0,2)).find(l=>LANGS[l])||'ja';if(!C.langs.includes(lang))lang=C.langs[0];
+let lang=(navigator.languages||[]).map(l=>/^(fil|tl)/.test(l)?'en':l.slice(0,2)).find(l=>C.langs.includes(l))||'ja';if(!C.langs.includes(lang))lang=C.langs[0];
 // 訳す。{n} などには v の値を入れる
 const t=(ja,v={})=>(lang==='ja'?ja:WORDS[ja]?.[WI.indexOf(lang)]||ja).replace(/\{(\w+)\}/g,(m,k)=>v[k]??m).replace(/(\d) (?=(t|m|tấn)([\s,;)]|$))/g,'$1\u00a0');
 const UNK='__unknown__',framed=(()=>{try{return self!==top}catch{return true}})();
