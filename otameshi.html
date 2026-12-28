@@ -5,44 +5,60 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
-<title>実用のお試し</title>
-<style>body{margin:0;padding:32px 20px;font:17px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:#16181a;background:#fff;max-width:36em}h1{font-size:22px;margin:0 0 8px}a{color:inherit}</style>
+<title>アプリの試用</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:32px 20px 60px;font:17px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;color:#16181a;background:#fff}#m{max-width:34em;margin:auto}h1{font-size:23px;line-height:1.4;margin:0 0 8px}p{margin:8px 0}a{color:inherit}label{display:block;margin-top:16px;font-weight:700}small{display:block;font-weight:400;font-size:14px;color:#565d63}input{font:inherit;width:100%;min-height:50px;padding:10px 12px;border:2px solid #8b9197;border-radius:8px;margin-top:4px}button{font:inherit;font-weight:700;width:100%;min-height:54px;margin-top:22px;border:0;border-radius:8px;background:#16181a;color:#fff;cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:4px solid #1767c9;outline-offset:2px}.n{background:#f4f5f6;padding:12px 16px;border-radius:8px;font-size:15px;margin-top:20px}.e{color:#b3261e;font-weight:700}</style>
 </head><body><div id="m"><p role="status">開いています</p></div>
 <script>
-// 会社ごとの「券」（otameshi/k/番号.bin）に、会社名、期限、アプリの鍵が閉じてある。券の鍵はアドレスの # の後ろで受け取り（サーバーには送られない）、この端末の中に覚える
-//   #番号.鍵                    … 会社の券。全部のアプリが開く
-//   #アプリ名.番号.鍵(.現場)     … 作業員の券（番号w.bin）。調査票と出退勤だけが開く
+// アプリの中身は otameshi/*.bin に閉じてある。「試用する」の申込みを受付（Googleのスクリプト）に送ると、期限とアプリの鍵が返り、この端末の中に覚える
+//   ?p=アプリ名                  … そのアプリ。まだ試用していなければ、申込みの画面を出す
+//   #番号.鍵                    … 同じ会社の、ほかの端末で開くリンク
+//   #アプリ名.番号.鍵(.現場)     … 作業員に渡すQR。調査票と出退勤だけが開く
 (async()=>{
-  const T0=Date.now(),say=(h,t)=>{document.getElementById('m').innerHTML='<h1>'+h+'</h1><p>'+t+'</p>'};
+  const EP='https://script.google.com/x',T0=Date.now(),M=document.getElementById('m'),say=(h,t)=>{M.innerHTML='<h1>'+h+'</h1><p>'+t+'</p>'};
   if(!window.DecompressionStream||!window.crypto?.subtle)return say('開けませんでした','ブラウザを新しくしてから、もう一度開いてください。');
-  const APPS=['menu','chosahyo','kyk','ekoutei','koutei','kintai','shashin','teirei'],Q=new URLSearchParams(location.search).get('p'),p=APPS.includes(Q)?Q:'menu';
-  const db=await new Promise(ok=>{const r=indexedDB.open('otameshi-kagi',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)});
-  const st=(m,f)=>new Promise(ok=>{if(!db)return ok();const r=f(db.transaction('k',m).objectStore('k'));r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()});
-  const raw=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),imp=s=>crypto.subtle.importKey('raw',raw(s),'AES-GCM',false,['decrypt']);
-  let now=T0;
-  const read=async(f,k,o)=>{const r=await fetch(f,o);if(r.status===404)throw{gone:1};if(!r.ok)throw{net:1};const t=Date.parse(r.headers.get('date'));if(o.cache==='no-store'&&t)now=t;   // 期限は、端末の時計でなくサーバーの日付で見る
-    const b=await r.arrayBuffer(),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
-  const h=location.hash.slice(1),all=h.match(/^([a-z0-9]{8})\.([\w-]{43})$/),one=h.match(/^(chosahyo|kintai)\.([a-z0-9]{8})\.([\w-]{43})(?:\.([\w-]+))?$/);
-  let me=await st('readonly',s=>s.get('me')),wk=null;
-  try{
-    if(all)me={id:all[1],k:await imp(all[2])};
-    if(one&&one[1]===p){wk={id:one[2],k:await imp(one[3]),site:one[4]?JSON.parse(new TextDecoder().decode(raw(one[4]))):null};await st('readwrite',s=>s.put(wk,'one-'+p))}
-    else if(!me)wk=await st('readonly',s=>s.get('one-'+p));
-  }catch{return say('リンクが読めませんでした','お渡ししたリンクかQRから、もう一度開いてください。')}
-  if(!me&&!wk)return say('お渡ししたリンクから開いてください','ここは、実用のお試しを申し込んだ会社の入口です。お渡ししたリンクかQRから開いてください。申し込みは、<a href="app.html#ryokin">アプリ紹介</a>の右下の「質問する」からできます。');
-  const own=!!me&&!(wk&&(wk.site||wk.id!==me.id)),W=own?me:wk;   // 会社の人が作業員用のQRを読んだときは、作業員と同じ画面を出す
-  let t,html;
-  try{t=JSON.parse(await read('otameshi/k/'+W.id+(own?'':'w')+'.bin',W.k,{cache:'no-store'}))}
-  catch(e){return e instanceof TypeError||e?.net?say('つながりませんでした','電波のよい所で、もう一度開いてください。'):e?.gone?say('このお試しは終わっています','続けて使うときは、<a href="app.html#ryokin">アプリ紹介</a>の右下の「質問する」で聞いてください。'):say('リンクが合いません','お渡ししたリンクかQRから、もう一度開いてください。')}
-  if(all)await st('readwrite',s=>s.put(me,'me'));
+  const NAMES={chosahyo:'新規入場者調査票',kyk:'KYK用紙',nisshi:'安全日誌',kintai:'出退勤',shashin:'写真台帳',teirei:'会議資料',koutei:'全体工程',ekoutei:'絵工程'},FREE=['chosahyo','kyk','nisshi','kintai','shashin','teirei'];
+  const Q=new URLSearchParams(location.search).get('p'),p=Object.hasOwn(NAMES,Q||'')?Q:'menu',ASK='<a href="app.html#ryokin">アプリ紹介</a>の右下の「質問する」で聞いてください。';
+  const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+  const raw=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const call=async o=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{return await(await fetch(EP,{method:'POST',body:JSON.stringify(o),credentials:'omit',signal:c.signal})).json()}catch{return{ok:false,error:'net'}}finally{clearTimeout(t)}};
+  const NET=()=>say('つながりませんでした','電波のよい所で、もう一度開いてください。');
+  const h=location.hash.slice(1),all=h.match(/^([a-z0-9]{12})\.([\w-]{43})$/),one=h.match(/^(chosahyo|kintai)\.([a-z0-9]{12})\.([\w-]{43})(?:\.([\w-]+))?$/);
+  let me=load('otameshi-me'),wk=null;const WK='otameshi-one-'+p;
+  if(all&&!(me?.id===all[1]&&me.t===all[2])){const a=await call({act:'sync',id:all[1],t:all[2]});if(!a.ok)return a.error==='gone'||a.error==='bad'?say('リンクが合いません','お渡ししたリンクから、もう一度開いてください。'):NET();me={id:all[1],t:all[2],co:a.co,w:a.w,menu:a.menu,apps:a.apps,at:T0};save('otameshi-me',me)}
+  if(one&&one[1]===p){let site=null;try{site=one[4]?JSON.parse(new TextDecoder().decode(raw(one[4]))):null}catch{return say('リンクが読めませんでした','QRから、もう一度開いてください。')}
+    wk=load(WK);if(wk?.id!==one[2]||wk.t!==one[3]||!wk.apps?.[p]?.k){const a=await call({act:'sync',id:one[2],t:one[3]});if(!a.ok)return a.error==='net'||a.error==='fail'?NET():say('リンクが合いません','現場の担当の方に聞いてください。');wk={id:one[2],t:one[3],co:a.co,apps:a.apps}}wk.site=site;save(WK,wk)}
+  else if(!me)wk=load(WK);
   if(all||one)history.replaceState(null,'',location.pathname+location.search);   // 画面の写真などから鍵がもれないように、アドレスから消す
-  if(now>Date.parse(t.until+'T23:59:59+09:00'))return say('お試しの期間が終わりました',own?'使ってみて、いかがでしたか。入力した内容は、この端末に残っています。続けて使うときは、<a href="app.html#ryokin">アプリ紹介</a>の右下の「質問する」で聞いてください。':'現場の担当の方に聞いてください。');
-  if(!t.apps[p])return say('このアプリは、お試しに入っていません','<a href="otameshi.html">入口へ戻る</a>');
-  try{html=await read('otameshi/'+p+'.bin',await imp(t.apps[p]),{cache:'no-cache'})}
-  catch(e){return e instanceof TypeError||e?.net?say('つながりませんでした','電波のよい所で、もう一度開いてください。'):say('開けませんでした','時間をおいて、もう一度開いてください。')}
-  db?.close();
-  const w=own&&t.w?W.id+'.'+t.w:'',give={own,T0,now,site:wk?.site||null,co:t.co,until:t.until,apps:Object.keys(t.apps),keys:w?{chosahyo:w,kintai:w}:{}};
-  html=html.replace('<!--SENYO-->',()=>'<script>window.SENYO='+JSON.stringify(give).replace(/</g,'\\u003c')+'</'+'script>');
+  const own=!!me&&!(wk&&(wk.site||wk.id!==me.id)),W=own?me:wk;
+  const read=async(f,k)=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw{net:1};const t=Date.parse(r.headers.get('date')),b=await r.arrayBuffer(),y=await crypto.subtle.importKey('raw',raw(k),'AES-GCM',false,['decrypt']),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},y,b.slice(12));return{now:t||Date.now(),html:await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}};
+  if(!W&&p==='menu')return say('アプリの試用','試用は、<a href="app.html">アプリ紹介</a>の、それぞれのアプリの「試用する」から始められます。');
+  if(p!=='menu'&&!W?.apps?.[p]){   // まだ始めていない
+    if(wk&&!me)return say('開けませんでした','現場の担当の方に聞いてください。');
+    if(!FREE.includes(p))return say(NAMES[p]+'の試用','このアプリは、図面などの資料を元に、先に土台を作ってから使います。使ってみたいときは、'+ASK);
+    return form()}
+  let a=p==='menu'?{k:W.menu}:W.apps[p];
+  if(p!=='menu'&&!a.k){const r=await call({act:'sync',id:W.id,t:W.t});if(!r.ok&&r.error!=='gone')return NET();if(r.ok){W.apps=r.apps;save(own?'otameshi-me':WK,W);a=r.apps[p]||{}}   // のばしたとき、また開けるようにする
+    if(!r.ok||!a.k)return end(a.s)}
+  function end(s){say(s?'この試用は止まっています':'試用の期間が終わりました',own?'使ってみて、いかがでしたか。入力した内容は、この端末に残っています。続けて使うときは、'+ASK+'<br><br><a href="otameshi.html">試用の入口へ</a>':'現場の担当の方に聞いてください。')}
+  let R;try{R=await read('otameshi/'+(p==='nisshi'?'kyk':p)+'.bin',a.k)}
+  catch(e){if(e instanceof TypeError||e?.net)return NET();
+    const r=await call({act:'sync',id:W.id,t:W.t});if(!r.ok)return NET();Object.assign(W,{apps:r.apps},own?{menu:r.menu,w:r.w}:{});save(own?'otameshi-me':WK,W);   // 鍵を替えたあとは、新しい鍵をもらう
+    try{R=await read('otameshi/'+(p==='nisshi'?'kyk':p)+'.bin',p==='menu'?r.menu:r.apps[p].k)}catch{return say('開けませんでした','時間をおいて、もう一度開いてください。')}}
+  if(p!=='menu'&&R.now>Date.parse(a.u+'T23:59:59+09:00')){delete a.k;save(own?'otameshi-me':WK,W);return location.reload()}   // 期限は、端末の時計でなくサーバーの日付で見る。のびていないかを受付に聞き直す
+  if(p==='kyk'||p==='nisshi')history.replaceState(null,'',location.pathname+location.search+(p==='kyk'?'#kyk':'#diary'));
+  const w=own&&W.w?W.id+'.'+W.w:'',give={own,T0,now:R.now,site:wk?.site||null,co:W.co,until:a.u||'',apps:own?W.apps:{},keys:w?{chosahyo:w,kintai:w}:{},join:own?W.id+'.'+W.t:'',ep:EP,id:W.id,t:W.t,app:p,st:own?'otameshi-me':WK};
+  const html=R.html.replace('<!--SENYO-->',()=>'<script>window.SENYO='+JSON.stringify(give).replace(/</g,'\\u003c')+'</'+'script>');
   document.open();document.write(html);document.close();
+
+  function form(){
+    M.innerHTML='<h1>'+NAMES[p]+'を試用する</h1><p>2か月、0円です。標準の形で、何現場でも、実際の仕事で使えます。期間が終わっても、自動で料金がかかることはありません。</p><form><label>会社名<input name="co" maxlength="40" required autocomplete="organization"></label><label>お名前<input name="name" maxlength="30" required autocomplete="name"></label><label>連絡先<small>メールアドレスか電話番号</small><input name="tel" maxlength="80" required></label><p class="e" role="alert"></p><button>試用を始める</button></form><div class="n"><p style="margin-top:0">始めると、会社名、お名前、連絡先が29/6_DESIGNに届きます。試用のご連絡にだけ使います。</p><p style="margin-bottom:0">試用中は、アプリをよくするために、動きの記録（開いた時刻、使った時間、不具合、速さ、端末の種類）も届きます。現場名と、アプリに入力した内容は届きません。</p></div>';
+    const f=M.querySelector('form'),er=M.querySelector('.e'),b=f.querySelector('button');for(const k of['co','name','tel'])if(me?.[k])f[k].value=me[k];
+    let n=me||{id:[...crypto.getRandomValues(new Uint8Array(12))].map(v=>'abcdefghijkmnpqrstuvwxyz23456789'[v%32]).join(''),t:b64(crypto.getRandomValues(new Uint8Array(32)))};
+    f.onsubmit=async e=>{e.preventDefault();const o={co:f.co.value.trim(),name:f.elements.name.value.trim(),tel:f.tel.value.trim()};if(!o.co||!o.name)return er.textContent='会社名とお名前を入れてください。';
+      if(!/^\S+@\S+\.\S+$/.test(o.tel)&&o.tel.normalize('NFKC').replace(/\D/g,'').length<10)return er.textContent='メールアドレスか、電話番号を入れてください。';
+      if(!save('otameshi-t',1))return er.textContent='この端末に保存できません。シークレットモードを閉じて、もう一度開いてください。';localStorage.removeItem('otameshi-t');
+      b.disabled=true;b.textContent='始めています…';er.textContent='';const a=await call({act:'start',id:n.id,t:n.t,app:p,...o});b.disabled=false;b.textContent='試用を始める';
+      if(!a.ok)return er.textContent=a.error==='input'?'会社名、お名前、連絡先を確かめてください。':a.error==='limit'?'申込みが混み合っています。少し時間をおいて、もう一度押してください。':'つながりませんでした。電波のよい所で、もう一度押してください。';
+      save('otameshi-me',{...n,...o,co:a.co,w:a.w,menu:a.menu,apps:a.apps,at:Date.now()});location.href='otameshi.html'}}
 })();
 </script></body></html>

@@ -167,6 +167,8 @@ nav a.ct{letter-spacing:.14em;margin-right:-.08em;position:relative}
 .ba .af span{color:var(--oak)}
 .btn{display:inline-block;text-align:center;margin-top:28px;background:#2b2a28;color:#fff;padding:18px 44px;font-size:14px;font-weight:400;letter-spacing:.24em;transition:background .3s ease,transform .3s ease,box-shadow .3s ease}
 .btn:hover,.btn:focus-visible{background:#1a1917;transform:translateY(-2px);box-shadow:0 12px 24px -12px rgba(0,0,0,.5)}
+.btn.sub{margin-left:12px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.btn.sub:hover,.btn.sub:focus-visible{background:var(--ink);color:#fff}
+@media (max-width:560px){.btn.sub{margin:12px 0 0}}
 .note{font-size:12.5px;color:var(--mute);margin:14px 0 0;line-height:1.9}
 .flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:f}
 .flow li{font-size:13.5px;line-height:1.9;color:var(--mute);border-top:1px solid var(--ink);padding-top:14px}
