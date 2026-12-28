@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>29/6_DESIGN アプリ</title>
-<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程、出退勤、写真台帳の6つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
+<meta name="description" content="建設現場の書類をスマホで作るアプリ。新規入場者調査票、KYK用紙、安全日誌、絵工程、出退勤、写真台帳、会議資料の7つを、1つずつでも、つないでも使えます。KYKと日誌は、AIがボタン1つで危険予知を手伝います。">
 <link rel="alternate" hreflang="ja" href="https://296design.net/app.html">
 <link rel="alternate" hreflang="en" href="https://296design.net/app.html?lang=en">
 <link rel="alternate" hreflang="vi" href="https://296design.net/app.html?lang=vi">
@@ -39,7 +39,7 @@
 <div class="ph">
   <span class="en">App</span>
   <h1>現場の書類を、スマホで</h1>
-  <p>新規、KYK、日誌、絵工程、出退勤、写真台帳。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
+  <p>新規、KYK、日誌、絵工程、出退勤、写真台帳、会議資料。<br class="sp">必要なものだけ、1つから使えます。<br class="sp">必要な場合は、つないで使うこともできます。</p>
   <nav class="langs" aria-label="Language">
     <a href="app.html" data-lang="ja" lang="ja" aria-current="true">日本語</a>
     <a href="app.html?lang=vi" data-lang="vi" lang="vi">Tiếng Việt</a>
@@ -55,8 +55,9 @@
     <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
     <li><a href="#kintai"><b>出退勤</b><em>出退勤ロガー</em>現場に貼ったQRをスマホで読むと、出勤と退勤の時刻と場所が残ります。直行直帰の現場に。</a></li>
     <li><a href="#shashin"><b>写真台帳</b><em>工事写真台帳</em>スマホで撮った写真から、黒板のある写真だけを集めて、工種ごとの台帳にします。</a></li>
+    <li><a href="#teirei"><b>会議資料</b><em>定例会議資料</em>前の回を引き継いで、次の会議の資料と議事録を作ります。変わった所と写真を入れるだけです。</a></li>
   </ul>
-  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。出退勤のお試し版の時刻と位置情報、写真台帳の写真と文字も送りません。</p>
+  <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票と絵工程の内容は、図面も含めて、どこにも送りません。出退勤のお試し版の時刻と位置情報、写真台帳と会議資料の写真と文字も送りません。</p>
 </section>
 <section class="blk" id="shinki">
   <h2 class="bh">新規　新規入場者調査票</h2>
@@ -219,6 +220,25 @@
   <figure class="sheetfig wide"><a href="img/shashin-form5.jpg"><img class="pp" src="img/shashin-form5.jpg" alt="工事写真台帳の見本。左右に3枚ずつ、鉄筋工事の写真と文字が並んでいる" width="1600" height="1131" loading="lazy"></a><figcaption>台帳の見本（A3横の見開き6枚）。写真はAIで作った見本で、現場は架空です。AndroidはChrome、iPhoneはSafariの実機で、写真から台帳になるところまで確かめています。iPhoneはSafariのしくみで、写真のフォルダを自動で見に行けません。撮影日の記録がない写真は番号で知らせるので、日付を直してください。手書きの黒板は、字によって読みまちがえることがあります。出す前に、写真と文字が合っているかを必ず確かめてください。写真はブラウザの中に残るので、ときどきZIPで控えを取ってください。電子納品の形式には対応していません。</figcaption></figure>
   <figure class="sheetfig wide"><a href="img/shashin-katachi.jpg"><img class="pp" src="img/shashin-katachi.jpg" alt="A4縦の台帳3種類。左から6枚、8枚、12枚の形" width="1920" height="897" loading="lazy"></a><figcaption>A4縦の6枚、8枚、12枚の形。同じ写真と文字のまま、ボタンで切りかえられます。</figcaption></figure>
 </section>
+<section class="blk" id="teirei">
+  <h2 class="bh">会議資料　定例会議資料</h2>
+  <p class="lead">毎回はじめから作り直す手間を減らします。会議のあとに決まったことを走り書きしておけば、次の回の資料は、ボタン1つで下書きができます。</p>
+  <div class="appw">
+    <div class="phone shot"><img src="img/teirei-screen.png" alt="会議資料を作る画面。確かめる所が黄色の枠で出ている" width="780" height="1500" loading="lazy"></div>
+    <div>
+      <dl class="pts">
+        <dt>前の回を引き継ぎます</dt><dd>終わっていない保留事項、回答のない質疑、出席者、毎回の報告が、次の回に入ります。終わったものは消えます。</dd>
+        <dt>進捗の文は工程表から</dt><dd>工程表を1回入れておくと、終わった作業、進めている作業、これからの作業を、会議の日付に合わせて書きます。</dd>
+        <dt>確かめる所だけ黄色</dt><dd>引き継いだ文と自動で書いた文は、黄色の枠で出ます。「変わりなし」「予定どおり」「終わった」などを押していくだけです。</dd>
+        <dt>写真は選ぶだけ</dt><dd>撮影日、議題の番号、「別紙 写真1」などの案内が自動で付きます。同じスマホの写真台帳から入れることもできます。</dd>
+        <dt>議事録も同じ中身から</dt><dd>会議のあとに書いたことが、議事録になります。年末年始などの長い休みの前は、緊急連絡先のページも付けられます。</dd>
+      </dl>
+      <a class="btn" href="teirei.html">お試し版を開く</a>
+      <p class="note">登録もログインもいりません。開くと架空の現場の見本が出ます。お試し版の現場名は、架空の名前に固定しています。制限のない版は、ご相談ください。</p>
+    </div>
+  </div>
+  <figure class="sheetfig wide"><a href="img/teirei-form.jpg"><img class="pp" src="img/teirei-form.jpg" alt="会議資料の見本。左が議題と報告のページ、右が写真のページ" width="1640" height="1137" loading="lazy"></a><figcaption>会議資料の見本（A4縦）。会社、人、現場は架空で、写真はAIで作った見本です。自動で書いた文は下書きなので、配る前に、事実と合っているかを必ず確かめてください。内容はブラウザの中に残るので、ときどき「控えを保存」で控えを取ってください。</figcaption></figure>
+</section>
 <section class="blk" id="rendou">
   <h2 class="bh">必要な場合は、つなげます</h2>
   <p class="lead">つなぐかどうかは、会社ごとに選べます。今の書類の一部だけを変えたい場合は、単品のままで大丈夫です。</p>
@@ -248,7 +268,7 @@
     <small>対応エリア：堺市（堺区・北区・西区・中区・東区・美原区・南区）和泉市・高石市・大阪狭山市・河内長野市・松原市・羽曳野市・富田林市ほか大阪全域</small>
   </div>
 </footer>
-<script src="js/app-lang.js?v=20261228e"></script>
-<script src="js/madoguchi.js?v=20261228i" defer></script>
+<script src="js/app-lang.js?v=20261228f"></script>
+<script src="js/madoguchi.js?v=20261228j" defer></script>
 </body>
 </html>
