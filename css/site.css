@@ -110,15 +110,28 @@ nav a.ct{letter-spacing:.14em;margin-right:-.08em;position:relative}
 .outs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,48px);align-items:start}
 .outs figure{margin:0}
 .pts+.sheetfig{margin-top:34px}
-.outs.two{grid-template-columns:1fr 1fr;margin-bottom:34px}
-.outs.two .more{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:end}
 .bh.cus{margin-top:56px}
+/* カスタマイズの見本。会社を選ぶと、その1枚だけを出す */
+.pick{border:0;margin:0 0 34px;padding:0;min-width:0;position:relative}
+.pick legend,.pick input{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pick label{display:inline-block;margin:0 8px 8px 0;padding:11px 24px;border:1px solid var(--line);background:var(--paper);font-size:14px;font-weight:400;cursor:pointer;transition:border-color .3s ease}
+.pick label:hover{border-color:var(--oak)}
+.pick input:checked+label{background:#2b2a28;border-color:#2b2a28;color:#fff}
+.pick input:focus-visible+label{outline:2px solid var(--oak);outline-offset:3px}
+.pick figure{display:none;margin:14px 0 0}
+.pick input:nth-of-type(1):checked~figure:nth-of-type(1),.pick input:nth-of-type(2):checked~figure:nth-of-type(2),.pick input:nth-of-type(3):checked~figure:nth-of-type(3){display:block}
+.pick figure a{display:block;width:fit-content;max-width:100%}
+.pick .pp{display:block;width:auto;height:min(640px,58vw);max-width:100%;object-fit:contain;border:1px solid var(--line);background:#fff}
+.pick figcaption{margin-top:16px;font-size:13.5px;line-height:1.9;color:var(--mute)}
+.pick figcaption b{display:block;font-weight:500;color:var(--ink);font-size:15px;letter-spacing:.06em}
+@media (max-width:560px){.pick label{padding:10px 9px;margin-right:6px;font-size:13px;min-width:64px;text-align:center}}
+@media (max-width:820px){.pick .pp{width:100%;height:auto}.pick figure a{max-width:460px}}
 .outs .phone{width:240px}
 .outs .pp{display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}
 .outs figcaption{margin-top:16px;font-size:13.5px;line-height:1.9;color:var(--mute)}
 .outs figcaption b{display:block;font-weight:500;color:var(--ink);font-size:15px;letter-spacing:.06em}
 @media (max-width:820px){.outs,.pts+.sheetfig{margin-top:34px}
-.outs.two{grid-template-columns:1fr;gap:40px}.outs.two .more{display:block}.outs .pp{max-width:420px;margin:0 auto}}
+.outs .pp{max-width:420px;margin:0 auto}}
 .ba{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;font-size:13.5px;line-height:1.9;color:var(--mute)}
 .ba div{flex:1 1 220px;border:1px solid var(--line);background:var(--paper);padding:14px 16px}
 .ba span{display:block;font-family:var(--latin);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
