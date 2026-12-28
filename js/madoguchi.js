@@ -294,7 +294,7 @@ function move(show) {
   const down = 'translateY(calc(100% + 40px))', from = panel.hidden ? down : getComputedStyle(panel).transform;   // 閉じている途中で押されたら、その場所から戻る
   slide?.cancel(); slide = null; panel.hidden = false; panel.inert = !show;
   if (reduce.matches || !panel.animate) { panel.hidden = !show; return; }
-  const a = slide = panel.animate([{ transform: from }, { transform: show ? 'none' : down }], { duration: show ? 620 : 300, easing: show ? 'cubic-bezier(.3,.65,.25,1)' : 'cubic-bezier(.5,0,.8,.4)', fill: 'both' });
+  const a = slide = panel.animate([{ transform: from }, { transform: show ? 'none' : down }], { duration: show ? 1900 : 1200, easing: show ? 'cubic-bezier(.4,.1,.15,1)' : 'cubic-bezier(.65,0,.7,.8)', fill: 'both' });
   a.onfinish = () => { if (slide !== a) return; panel.hidden = !show; a.cancel(); slide = null; };
 }
 function open() {
