@@ -39,7 +39,7 @@
   let a=p==='menu'?{k:W.menu}:W.apps[p];
   if(p!=='menu'&&!a.k){const r=await call({act:'sync',id:W.id,t:W.t});if(!r.ok&&r.error!=='gone')return NET();if(r.ok){W.apps=r.apps;save(own?'otameshi-me':WK,W);a=r.apps[p]||{}}   // のばしたとき、また開けるようにする
     if(!r.ok||!a.k)return end(a.s)}
-  function end(s){say(s?'この試用は止まっています':'試用の期間が終わりました',own?'使ってみて、いかがでしたか。入力した内容は、この端末に残っています。続けて使うときは、'+ASK+'<br><br><a href="otameshi.html">試用の入口へ</a>':'現場の担当の方に聞いてください。')}
+  function end(s){say(s?'この試用は止まっています':'試用の期間が終わりました',own?'使ってみて、いかがでしたか。入力した内容は、この端末に残っています。'+(s?'続けて使うときは、'+ASK:W.apps[p]?.c==='go'?'続けるお申込みは届いています。29/6_DESIGNからの連絡をお待ちください。':'本契約に進むと、そのまま続きから使えます。</p><p><a href="otameshi.html#tsuzuke-'+p+'" style="display:block;text-align:center;padding:12px;border-radius:8px;background:#16181a;color:#fff;font-weight:700;text-decoration:none">続けて使う（本契約へ）</a>')+'<br><br><a href="otameshi.html">試用の入口へ</a>':'現場の担当の方に聞いてください。')}
   let R;try{R=await read('otameshi/'+(p==='nisshi'?'kyk':p)+'.bin',a.k)}
   catch(e){if(e instanceof TypeError||e?.net)return NET();
     const r=await call({act:'sync',id:W.id,t:W.t});if(!r.ok)return NET();Object.assign(W,{apps:r.apps},own?{menu:r.menu,w:r.w}:{});save(own?'otameshi-me':WK,W);   // 鍵を替えたあとは、新しい鍵をもらう
