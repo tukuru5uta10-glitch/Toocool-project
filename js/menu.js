@@ -1,7 +1,7 @@
 /* 右上のメニュー（アプリの紹介 app.html）
    ・ページのどこにいても右上に出て、TOPと各アプリ、料金の所へ移れる
    ・押すと、線の絵だけが右に縦に並んで、上からゆっくり下りてくる。字と下地は付けない（2026-12-28 の決定）。
-     動きの長さは、右下の「質問する」（js/madoguchi.js）とそろえてある
+     「質問する」と同じ動き方で、もっとゆっくり（開く3.6秒、閉じる2.4秒）
    ・並びはページの「アプリ一覧」（.apps）から作るので、並べ替えても、ここは直さなくてよい。足したときは ICON に絵を足す
    ・字は見せないが、読み上げと、マウスをのせたときの名前には、一覧の文字（選んだ言葉）を使う */
 (() => {
@@ -13,7 +13,7 @@ header{padding-right:calc(clamp(18px,4vw,48px) + 56px)}
 .mn{position:fixed;z-index:49;top:0;right:calc(clamp(18px,4vw,48px) - 12px);width:44px;color:var(--oak)}
 .mn button,.mn a{-webkit-tap-highlight-color:transparent}
 .mn-b{display:block;position:relative;width:44px;height:44px;margin-top:16px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
-.mn-b i{position:absolute;left:12px;top:21px;width:20px;height:1.5px;background:currentColor;box-shadow:0 0 3px 1px rgba(245,242,236,.8);transition:transform .8s cubic-bezier(.4,.1,.15,1),opacity .5s ease}
+.mn-b i{position:absolute;left:12px;top:21px;width:20px;height:1.5px;background:currentColor;box-shadow:0 0 3px 1px rgba(245,242,236,.8);transition:transform 1.4s cubic-bezier(.4,.1,.15,1),opacity .9s ease}
 .mn-b i:nth-child(1){transform:translateY(-6px)}
 .mn-b i:nth-child(3){transform:translateY(6px)}
 .op .mn-b i:nth-child(1){transform:rotate(45deg)}
@@ -22,8 +22,8 @@ header{padding-right:calc(clamp(18px,4vw,48px) + 56px)}
 .mn :focus-visible{outline:1px solid var(--oak);outline-offset:-3px}
 /* 絵はボタンの下から出てくる。それより上は切り取って見せない */
 .mn-w{position:absolute;top:60px;left:0;right:0;overflow:hidden;pointer-events:none}
-.mn-l{visibility:hidden;transform:translateY(-102%);transition:transform 1.2s cubic-bezier(.65,0,.7,.8),visibility 0s 1.2s}
-.op .mn-l{visibility:visible;pointer-events:auto;transform:none;transition:transform 1.9s cubic-bezier(.4,.1,.15,1),visibility 0s}
+.mn-l{visibility:hidden;transform:translateY(-102%);transition:transform 2.4s cubic-bezier(.6,0,.6,.9),visibility 0s 2.4s}
+.op .mn-l{visibility:visible;pointer-events:auto;transform:none;transition:transform 3.6s cubic-bezier(.4,.1,.2,1),visibility 0s}
 .mn-l a{display:grid;place-items:center;height:clamp(28px,calc((100vh - 140px)/11),44px)}
 .mn-l svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;transition:transform .35s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 0 1.5px var(--wall)) drop-shadow(0 0 1.5px var(--wall))}
 .mn-l [aria-current]{color:var(--ink)}
@@ -32,7 +32,7 @@ header{padding-right:calc(clamp(18px,4vw,48px) + 56px)}
 .mn-to:focus{outline:none}
 @media (max-width:560px){header{padding-right:clamp(18px,4vw,48px);row-gap:12px}.mn-b{margin-top:10px}.mn-w{top:54px}}
 /* 絵が本文に重なる幅では、開いている間だけ本文をうすくする */
-main,header nav{transition:opacity 1.2s ease}
+main,header nav{transition:opacity 2.4s ease}
 @media (max-width:1199px){.mn-on main,.mn-on header nav{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.mn *,.mn .mn-l,main,header nav{transition:none!important}}
 
