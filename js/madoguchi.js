@@ -7,7 +7,7 @@
 const SEND_URL = 'https://script.google.com/macros/s/AKfycbzjsuaLwBth72Q4AEPeU5mzUJhANJQaJ8SIJZ3LoLVpV7n7FPoW8aadTqrIJ_kfQSauEA/exec';   // 質問を受け取るスクリプトのアドレス（https://script.google.com/macros/s/…/exec）。henji.html にも同じものを入れる。空の間は、電話・メール・LINEを出す
 const KEEP_DAYS = 14;  // 返事を見られる日数（スクリプトの KEEP_DAYS と同じにする）
 // 返事の目安。h＝今の時刻（0〜23）
-const WAIT = h => h >= 20 || h < 7 ? '夜の間は、お返事があすの朝以降になります。' : '担当者が現場に出ている間は、お返事が夕方以降になることがあります。';
+const WAIT = h => h >= 20 || h < 7 ? '夜は担当者もお布団の中です。お返事は、朝になってからになります。' : '担当者は昼間、現場で汗をかいてます。お返事が夕方以降になったら、かんにんしてくださいね。';
 const TEL = '090-5643-9120', MAIL = 'too96.design@gmail.com', LINE = 'https://lin.ee/VunbqTcX';
 
 const TOPICS = [['use', 'アプリの使い方'], ['set', '設定のしかた'], ['fee', '料金'], ['trouble', '困ったとき'], ['work', 'リフォーム'], ['web', 'ホームページ制作']];
@@ -178,7 +178,7 @@ async function send(text, head, mid = hex(8)) {
   try {
     await call({ act: 'ask', id: conv.id, q: text, mid, page: location.pathname });
     const first = !conv.wait; conv.wait = true; conv.t = Date.now(); talk = true; save();
-    p.textContent = first ? '用意した答えがないので、担当者に届けました。確認してお答えしますので、しばらくお待ちください。\n' + WAIT(new Date().getHours()) + '\nこの画面を閉じても大丈夫です。同じスマホやパソコンでこのホームページを開き直すと、ここにお返事が出ます。' : '担当者に届けました。';
+    p.textContent = first ? 'おっと、それは用意した答えにない質問です！担当者に届けましたので、ちょっとだけ待っててくださいね。\n' + WAIT(new Date().getHours()) + '\nこの画面は、閉じてもろても大丈夫です。同じスマホやパソコンでこのホームページを開き直すと、ここにお返事が出ます。' : '担当者に届けました。';
     if (first) chips([back()], head);
     since = Date.now(); watch();
   } catch {
