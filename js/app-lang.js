@@ -267,7 +267,7 @@ const WORDS = {
   "絵工程の図面づくり（1現場）": ["Làm bản vẽ cho sơ đồ tiến độ (1 công trường)", "Pembuatan gambar untuk jadwal bergambar (1 proyek)", "Preparing the picture schedule drawing (per site)"],
   "15,000円〜": ["Từ 15.000 yên", "Mulai 15.000 yen", "From ¥15,000"],
   "御社独自の様式（1書類）": ["Mẫu riêng của công ty bạn (1 loại giấy tờ)", "Format khusus perusahaan Anda (1 dokumen)", "Your company's own form (per form)"],
-  "45,000円〜": ["Từ 45.000 yên", "Mulai 45.000 yen", "From ¥45,000"],
+  "19,800円〜": ["Từ 19.800 yên", "Mulai 19.800 yen", "From ¥19,800"],
   "言葉の追加（1言語）": ["Thêm ngôn ngữ (1 ngôn ngữ)", "Tambahan bahasa (1 bahasa)", "Extra language (per language)"],
   "設定の変更をまかせる（1回）": ["Nhờ chúng tôi thay đổi cài đặt (1 lần)", "Perubahan pengaturan oleh kami (1 kali)", "Having us change the settings (each time)"],
   "3,000円〜": ["Từ 3.000 yên", "Mulai 3.000 yen", "From ¥3,000"],
