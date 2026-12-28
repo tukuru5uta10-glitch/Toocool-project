@@ -6,8 +6,6 @@
 /* ========== 設定（答えを直す所は、ここだけ） ========== */
 const SEND_URL = 'https://script.google.com/macros/s/AKfycbzjsuaLwBth72Q4AEPeU5mzUJhANJQaJ8SIJZ3LoLVpV7n7FPoW8aadTqrIJ_kfQSauEA/exec';   // 質問を受け取るスクリプトのアドレス（https://script.google.com/macros/s/…/exec）。henji.html にも同じものを入れる。空の間は、電話・メール・LINEを出す
 const KEEP_DAYS = 14;  // 返事を見られる日数（スクリプトの KEEP_DAYS と同じにする）
-// 返事の目安。h＝今の時刻（0〜23）
-const WAIT = h => h >= 20 || h < 7 ? '夜分にいただいたご質問には、朝になりましてからお返事いたします。' : '日中は、夕方ごろまでお待ちいただくこともございます。';
 const TEL = '090-5643-9120', MAIL = 'too96.design@gmail.com', LINE = 'https://lin.ee/VunbqTcX';
 
 const TOPICS = [['use', 'アプリの使い方'], ['set', '設定のしかた'], ['fee', '料金'], ['trouble', '困ったとき'], ['work', 'リフォーム'], ['web', 'ホームページ制作']];
@@ -178,7 +176,7 @@ async function send(text, head, mid = hex(8)) {
   try {
     await call({ act: 'ask', id: conv.id, q: text, mid, page: location.pathname });
     const first = !conv.wait; conv.wait = true; conv.t = Date.now(); talk = true; save();
-    p.textContent = first ? 'ご質問、おおきにありがとうございます。担当者が確かめまして、きちんとお答えさせてもらいます。お返事に少しお時間を頂戴しますが、どうぞよろしゅうお願いいたします。\n' + WAIT(new Date().getHours()) + '\nこの画面は、閉じていただいてもかまいません。同じスマホやパソコンでこのホームページを開き直していただくと、ここにお返事が出ます。' : '担当者に届けました。';
+    p.textContent = first ? 'ご質問、おおきにありがとうございます。担当者が確かめまして、きちんとお答えさせてもらいます。お返事に少しお時間を頂戴しますが、どうぞよろしゅうお願いいたします。\nこの画面は、閉じていただいてもかまいません。同じスマホやパソコンでこのホームページを開き直していただくと、ここにお返事が出ます。' : '担当者に届けました。';
     if (first) chips([back()], head);
     since = Date.now(); watch();
   } catch {
