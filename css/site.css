@@ -146,9 +146,6 @@ p.lcan{margin:-18px 0 30px}
 :root:not(:lang(ja)){--mincho:Georgia,'Times New Roman',serif}
 :root:lang(vi){--jp:'Helvetica Neue',Arial,sans-serif}
 :root:lang(zh){--jp:'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;--mincho:'Songti SC','Noto Serif SC',SimSun,serif}
-:root:lang(my){--jp:'Noto Sans Myanmar','Myanmar Text','Myanmar Sangam MN',sans-serif;--mincho:var(--jp)}
-:root:lang(my) main :not(.en){letter-spacing:0}
-:root:lang(my) main :is(h1,h2,h3,b,dt,.btn){line-height:1.9}
 :root:not(:lang(ja)) :is(.bh,.ph h1){letter-spacing:.03em}
 :root:not(:lang(ja)) :is(.btn,.apps b){letter-spacing:.04em}
 
