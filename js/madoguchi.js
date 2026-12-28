@@ -1,9 +1,13 @@
-/* 右下の「質問する」窓口。用意した答えの中から、押すか書くかで探す。書いた文字はどこにも送らない（「人に聞く」で送信を押したときだけ送る） */
+/* 右下の「質問する」窓口。用意した答えの中から、押すか書くかで探す。
+   答えがない質問は担当者に送り、返事をこの窓口の中に出す（連絡先は聞かない）。受け取りと返事は、Google Apps Script と henji.html */
 (() => {
 'use strict';
 
 /* ========== 設定（答えを直す所は、ここだけ） ========== */
-const SEND_URL = '';   // 「人に聞く」を受け取るスクリプトのアドレス（https://script.google.com/macros/s/…/exec）。空の間は、電話・メール・LINEだけを出す
+const SEND_URL = '';   // 質問を受け取るスクリプトのアドレス（https://script.google.com/macros/s/…/exec）。henji.html にも同じものを入れる。空の間は、電話・メール・LINEを出す
+const KEEP_DAYS = 14;  // 返事を見られる日数（スクリプトの KEEP_DAYS と同じにする）
+// 返事の目安。h＝今の時刻（0〜23）
+const WAIT = h => h >= 20 || h < 7 ? '夜の間は、お返事があすの朝以降になります。' : '担当者が現場に出ている間は、お返事が夕方以降になることがあります。';
 const TEL = '090-5643-9120', MAIL = 'too96.design@gmail.com', LINE = 'https://lin.ee/VunbqTcX';
 
 const TOPICS = [['use', 'アプリの使い方'], ['set', '設定のしかた'], ['fee', '料金'], ['trouble', '困ったとき'], ['work', 'リフォーム'], ['web', 'ホームページ制作']];
@@ -19,7 +23,7 @@ const FAQ = [
   { t: 'use', q: '絵工程の使い方は？', k: '絵工程 工程 配置図 クレーン 重機 搬出入 車 トラック 図面 昼礼 旋回', a: '開くと、架空の現場の見本が出ます。絵の中の車や重機は、指やマウスで動かせます。押すと、向きや時間を変えられます。\n「動かす」を押すと、朝から夕方までの動きが流れます。パソコンやタブレットの大きい画面がおすすめです。', l: [['絵工程を開く', 'ekoutei.html'], ['紹介を見る', 'app.html#ekoutei']] },
   { t: 'use', q: '出退勤の使い方は？', k: '出退勤 出勤 退勤 打刻 勤怠 タイムカード 直行 直帰 勤務', a: '現場に貼ったQRをスマホのカメラで読むと、その時の時刻と場所が残ります。\nお試し版は、QRがなくても「出勤用QRを読んだことにする」を押して試せます。月の記録は「CSVで書き出し」で、エクセルで開けます。', l: [['出退勤を開く', 'kintai.html'], ['紹介を見る', 'app.html#kintai']] },
   { t: 'use', q: '写真台帳の使い方は？', k: '写真 台帳 工事写真 黒板 小黒板 エクセル', a: '「自分の写真で始める」を押して始めます。\nAndroidは、写真のフォルダを1度決めると、押すたびに新しい写真だけを見に行きます。iPhoneは「写真を選ぶ」で1日分をまとめて渡します。\n黒板のある写真だけが台帳に並び、PDFとエクセルで出せます。最初の1回だけ約36MBを受け取るので、Wi-Fiで開いてください。', l: [['写真台帳を開く', 'shashin.html'], ['紹介を見る', 'app.html#shashin']] },
-  { t: 'use', q: '入力した内容は、どこかに送られますか？', k: '個人情報 情報 送信 送られ 漏れ 安全性 セキュリティ サーバー プライバシー 外部', a: 'お試し版に入れた内容は、使っているスマホやパソコンの中だけに残ります。\n例外は、KYKと日誌の「AIで危険予知をする」を押したときだけです。作業の内容をGoogleのAI（Gemini）に送ります。\nこの窓口に書いた質問も、送信を押さない限り、どこにも送りません。' },
+  { t: 'use', q: '入力した内容は、どこかに送られますか？', k: '個人情報 情報 送信 送られ 漏れ 安全性 セキュリティ サーバー プライバシー 外部', a: 'お試し版に入れた内容は、使っているスマホやパソコンの中だけに残ります。\n例外は、KYKと日誌の「AIで危険予知をする」を押したときだけです。作業の内容をGoogleのAI（Gemini）に送ります。\nこの窓口に書いた質問は、用意した答えがないときと、「担当者に聞く」を押したときに、担当者に届きます。' },
   { t: 'use', q: 'パソコンやタブレットでも使えますか？', k: 'パソコン pc タブレット ipad iphone アンドロイド android スマホ 機種 対応機種 windows mac', a: '使えます。スマホはiPhoneならSafari、AndroidならChromeで開いてください。\n絵工程は、パソコンやタブレットの大きい画面がおすすめです。写真台帳でフォルダから自動で取りこめるのは、Androidだけです。', l: [['アプリの紹介を見る', 'app.html']] },
   { t: 'use', q: '電波のない所でも使えますか？', k: '電波 オフライン 圏外 地下 通信 wifi ネット', a: 'ページを開くときは、電波が要ります。KYKと日誌のAIを使うときも要ります。\n電波のない現場では、先に開いて入力し、PDFにしておくのが確かです。' },
   { t: 'use', q: 'アプリどうしをつないで使えますか？', k: 'つなぐ つなげ 連携 連動 共有 複数 何台 まとめて', a: 'つなげます。職長さんが入れた予定を、KYK用紙、朝礼メモ、日誌に入れられます。搬出入の車は、絵工程にも読みこめます。\nお試し版は、1台の中で試せます。何台ものスマホをつなぐ仕組みは、会社の環境に合わせて作るので、ご相談ください。', l: [['つなぎ方を見る', 'app.html#rendou']] },
@@ -91,12 +95,11 @@ const CSS = `
 .md-f input{flex:1;min-width:0;height:44px;border:1px solid #bda98f;border-radius:10px;background:#fff;padding:0 12px;font-size:16px}
 .md .md-go{flex:none;min-height:44px;border:0;border-radius:10px;background:var(--dark);color:#fff;padding:0 18px;font-size:14px}
 .md .md-go:disabled{opacity:.5}
-.md-w{display:grid;gap:12px;align-self:stretch;max-width:none}
-.md-w label{display:grid;gap:4px;font-size:13px}
-.md-w input,.md-w textarea{width:100%;border:1px solid #bda98f;border-radius:8px;background:#fff;padding:10px 12px;font-size:16px;line-height:1.6}
-.md-w .hp{position:absolute;left:-9999px}
-.md-w small{font-size:12px;line-height:1.7;color:var(--mute)}
-.md-w .er{color:#a3271b;font-size:13px}
+.md-note{border-top:1px solid var(--line);background:#fff;padding:8px 14px 0;font-size:12px;line-height:1.6;color:var(--mute)}
+.md-note+.md-f{border-top:0}
+.md-a{border-color:var(--oak)}
+.md-a b{display:block;font-size:12px;color:var(--oak);margin-bottom:2px}
+.md-dot{position:absolute;top:-4px;right:2px;width:16px;height:16px;border-radius:50%;background:#d23b2a;border:2px solid #fff}
 @media (max-width:560px){.md-p{left:0;right:0;bottom:0;width:auto;height:min(88dvh,680px);border-radius:16px 16px 0 0;border-width:1px 0 0}.md-fab{font-size:13px;padding:11px 16px 11px 14px}}
 @media print{.md{display:none}}`;
 
@@ -135,65 +138,107 @@ const links = list => {
   return k;
 };
 const topicBtns = () => TOPICS.map(([t, name]) => btn(name, () => topic(t, name)));
-const back = () => btn('ほかの質問', () => { const h = me('ほかの質問'); say('どのことですか？', h); chips(topicBtns(), h); }, 'sub');
-const human = () => btn('人に聞く', () => person(me('人に聞く')), 'sub');
+const back = () => btn('ほかの質問', () => { talk = false; const h = me('ほかの質問'); say('どのことですか？', h); chips(topicBtns(), h); }, 'sub');
+const human = q => btn('担当者に聞く', () => person(me('担当者に聞く'), q), 'sub');
 
 function topic(t, name) {
   const h = me(name); say('知りたいことを押してください。', h);
   chips([...FAQ.filter(f => f.t === t).map(f => btn(f.q, () => answer(f, me(f.q)))), human()], h, true);
 }
-function answer(f, head) {
+function answer(f, head, q) {
   const m = say(f.a, head); if (f.l) m.append(links(f.l));
-  if (!f.t) return person(head, true);
-  chips(f.h ? [human(), back()] : [back(), human()], head);
+  if (!f.t) contacts(head);
+  chips(f.h ? [human(q), back()] : [back(), human(q)], head);
 }
-function person(head, quiet) {
-  if (!quiet) say(SEND_URL ? '担当者がお答えします。下に書いて送るか、電話・メール・LINEでどうぞ。' : '担当者がお答えします。電話かメールなら、LINEの友だち追加はいりません。', head);
-  if (SEND_URL) form(head);
+const contacts = head => {
   const m = el('div', 'md-m'); m.append(links([['電話　' + TEL, 'tel:' + TEL.replace(/-/g, '')], ['メール　' + MAIL, 'mailto:' + MAIL + '?subject=' + encodeURIComponent('ホームページからの質問')], ['LINEで聞く（友だち追加）', LINE]]));
   m.firstChild.style.marginTop = '0'; m.firstChild.firstChild.style.borderTop = '0'; put(m, head);
-  chips([back()], head);
+};
+// q＝もう書いてある質問。あれば、書き直さずにそのまま送る
+function person(head, q) {
+  if (!SEND_URL) { say('担当者がお答えします。電話かメールなら、LINEの友だち追加はいりません。', head); contacts(head); return chips([back()], head); }
+  if (q) return send(q, head);
+  talk = true; say('下の欄に、聞きたいことを書いてください。担当者に届き、お返事はこの窓口の中に出ます。連絡先はいりません。', head);
+  chips([back()], head); if (matchMedia('(hover:hover)').matches) input.focus();
 }
-function form(head) {
-  const w = el('form', 'md-m md-w'), row = (name, tag, max, auto) => {
-    const l = el('label', '', name), i = el(tag); i.maxLength = max; if (auto) i.autocomplete = auto; l.append(i); w.append(l); return i;
-  };
-  const body = row('聞きたいこと', 'textarea', 1000), to = row('返事の送り先（メールか電話番号）', 'input', 100), name = row('お名前（なくても送れます）', 'input', 40, 'name');
-  body.rows = 4;
-  const hp = el('input', 'hp'); hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
-  const er = el('div', 'er'); er.setAttribute('role', 'alert');
-  const go = el('button', 'md-go', '送る'); go.type = 'submit';
-  w.append(hp, er, go, el('small', '', '書いた内容は29/6_DESIGNにメールで届き、お返事のためだけに使います。')); w.noValidate = true;
-  w.onsubmit = async e => {
-    e.preventDefault(); er.textContent = '';
-    const v = to.value.trim().normalize('NFKC');
-    if (!body.value.trim()) { er.textContent = '聞きたいことを書いてください。'; return body.focus(); }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !/^[\d+\-() ]{10,18}$/.test(v)) { er.textContent = 'お返事できるように、メールか電話番号を書いてください。'; return to.focus(); }
-    go.disabled = true; go.textContent = '送っています';
-    try {
-      const r = await fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', signal: AbortSignal.timeout(30000), body: JSON.stringify({ body: body.value.trim(), to: v, name: name.value.trim(), page: location.pathname, hp: hp.value }) });
-      if (!(await r.json()).ok) throw 0;
-      w.replaceWith(el('div', 'md-m', '送りました。書いていただいた連絡先に、担当者からお返事します。'));
-    } catch { er.textContent = '送れたか確かめられませんでした。お急ぎのときは、下の電話かメールでお願いします。'; go.disabled = false; go.textContent = 'もう一度送る'; }
-  };
-  put(w, head);
+
+/* ---------- 担当者とのやりとり ---------- */
+const KEY = 'madoguchi1';
+let talk = false, conv = null, timer = 0, since = 0;   // talk＝書いた文字を、そのまま担当者に送る状態。conv＝{id, seen, t, wait}
+const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(conv)); } catch { } };
+const load = () => { try { const c = JSON.parse(localStorage.getItem(KEY)); if (c && /^[0-9a-f]{32}$/.test(c.id) && Date.now() - c.t < KEEP_DAYS * 864e5) conv = c; else localStorage.removeItem(KEY); } catch { } };
+const call = async o => {
+  const r = await fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(30000), body: JSON.stringify(o) });
+  const a = await r.json(); if (!a.ok) throw a; return a;
+};
+async function send(text, head, mid = hex(8)) {
+  if (!conv) conv = { id: hex(16), seen: 0, t: Date.now(), wait: false };
+  const m = say('担当者に送っています。', head), p = m.firstChild;
+  try {
+    await call({ act: 'ask', id: conv.id, q: text, mid, page: location.pathname });
+    const first = !conv.wait; conv.wait = true; conv.t = Date.now(); talk = true; save();
+    p.textContent = first ? '用意した答えがないので、担当者に届けました。確認してお答えしますので、しばらくお待ちください。\n' + WAIT(new Date().getHours()) + '\nこの画面を閉じても大丈夫です。同じスマホやパソコンでこのホームページを開き直すと、ここにお返事が出ます。' : '担当者に届けました。';
+    if (first) chips([back()], head);
+    since = Date.now(); watch();
+  } catch {
+    p.textContent = '送れたか確かめられませんでした。もう一度送るか、電話かメールでお願いします。';
+    contacts(head); const c = chips([btn('もう一度送る', () => { c.remove(); send(text, head, mid); }), back()], head);
+  }
 }
+// 返事を見に行く。はじめは10秒おき、だんだん間をあける。画面が隠れている間は休む
+function watch() {
+  clearTimeout(timer); if (!conv?.wait || document.hidden) return;
+  const d = Date.now() - since; timer = setTimeout(look, d < 18e4 ? 1e4 : d < 18e5 ? 3e4 : 12e4);
+}
+async function look() {
+  clearTimeout(timer); if (!conv || document.hidden) return;
+  try {
+    const a = await call({ act: 'poll', id: conv.id });
+    if (!panel.hidden) show(a.m);
+    else if (a.m.some(x => x.w === 'a' && x.s > conv.seen)) { conv.wait = false; save(); fab.querySelector('.md-dot').hidden = false; label('返事が届きました'); }
+  } catch (e) { if (e?.error === 'gone') { conv = null; try { localStorage.removeItem(KEY); } catch { } return; } }
+  watch();
+}
+const label = t => { fab.querySelector('span').textContent = t; };
+function show(all) {
+  // 開き直したときは、前のやりとりを全部出す。そのあとは、新しい返事だけを足す
+  const list = all.filter(x => x.s > shown && (x.w === 'a' || !sentHere)); if (!list.some(x => x.w === 'a')) { if (sentHere || !list.length) return; }
+  let head;
+  for (const x of list) {
+    let m; if (x.w === 'q') m = me(x.x); else { m = el('div', 'md-m md-a'); m.append(el('b', '', '担当者からの返事'), el('p', '', x.x)); put(m, head); }
+    if (x.w === 'a' ? !(head && head.matches('.md-a')) : !list.some(y => y.s > x.s && y.w === 'q')) head = m;
+  }
+  shown = Math.max(...all.map(x => x.s)); talk = true; sentHere = true;
+  const last = all[all.length - 1].w === 'a';
+  if (last) { conv.wait = false; conv.seen = shown; } save();
+  say(last ? '続けて聞きたいときは、そのまま下に書いてください。' : '担当者が確認しています。お返事はここに出ます。', head); chips([back()], head);
+}
+let shown = 0;          // この画面に出した、いちばん新しい番号
+let sentHere = false;   // この画面で質問を送ったか
 function ask(text) {
-  const h = me(text), r = find(text);
+  const h = me(text), n = norm(text);
+  if (/^(こんにちは|こんばんは|おはよう(ございます)?|はじめまして|もしもし|てすと|test)$/.test(n)) return say('こんにちは。知りたいことを、そのまま書いてください。', h);
+  if (!talk && /^(どうも)?(ありがとう(ございます|ございました)?|わかりました|了解(です|しました)?|ok(です)?)$/.test(n)) return say('お役に立ててよかったです。ほかにもあれば、いつでも書いてください。', h);
+  if (talk && SEND_URL) { sentHere = true; return send(text, h); }
+  const r = find(text);
   if (!r.length) {
-    say('すみません、その質問の答えは用意していません。言い方を変えるか、下から選んでください。担当者に聞くこともできます。', h);
+    if (SEND_URL && n.length > 2) { sentHere = true; return send(text, h); }
+    say('すみません、用意した答えの中に見つかりませんでした。もう少しくわしく書くか、下から選んでください。', h);
     return chips([human(), ...topicBtns()], h);
   }
   // 1つにしぼれるときだけすぐ答え、迷うときは選んでもらう
   if (r.length === 1 || r[0].p >= r[1].p * 1.35) {
-    say('「' + r[0].f.q + '」の答えです。', h); return answer(r[0].f, h);
+    say('「' + r[0].f.q + '」の答えです。', h); return answer(r[0].f, h, text);
   }
   say('近いものを押してください。', h);
-  chips([...r.slice(0, 4).map(x => btn(x.f.q, () => answer(x.f, me(x.f.q)))), human()], h, true);
+  chips([...r.slice(0, 4).map(x => btn(x.f.q, () => answer(x.f, me(x.f.q), text))), human(text)], h, true);
 }
 function open() {
   panel.hidden = false; fab.hidden = true; fab.setAttribute('aria-expanded', 'true');
-  if (!began) { began = true; say('こんにちは。使い方や料金など、知りたいことを押すか、下に書いてください。用意した答えの中から、自動でお答えします。'); chips(topicBtns(), log.firstChild); }
+  if (!began) { began = true; say('こんにちは。使い方や料金など、知りたいことを押すか、下に書いてください。' + (SEND_URL ? '用意した答えがないときは、担当者がこの中でお答えします。' : '用意した答えの中から、自動でお答えします。')); chips(topicBtns(), log.firstChild); }
+  fab.querySelector('.md-dot').hidden = true; label('質問する');
+  if (conv && SEND_URL) { since = Date.now(); if (shown || sentHere) look(); else { const m = say('前のやりとりを読みこんでいます。', log.firstChild); look().finally(() => m.remove()); } }
   if (matchMedia('(hover:hover)').matches) input.focus(); else panel.focus();   // スマホでは、いきなりキーボードを出さない
 }
 function close() { panel.hidden = true; fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); place(); fab.focus({ preventScroll: true }); }
@@ -211,18 +256,19 @@ function start() {
   document.head.append(el('style', '', CSS));
   root = el('div', 'md');
   fab = btn('', open, 'md-fab'); fab.setAttribute('aria-haspopup', 'dialog'); fab.setAttribute('aria-expanded', 'false');
-  fab.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H11l-4.5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>質問する</span>';
+  fab.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H11l-4.5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg><span>質問する</span><i class="md-dot" hidden></i>';
   panel = el('section', 'md-p'); panel.hidden = true; panel.tabIndex = -1; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '質問の窓口');
   const h = el('div', 'md-h'), t = el('div'), x = btn('×', close, 'md-x'); x.setAttribute('aria-label', '閉じる');
-  t.append(el('b', '', '質問の窓口'), el('small', '', '登録なしで、すぐ答えが出ます')); h.append(t, x);
+  t.append(el('b', '', '質問の窓口'), el('small', '', '登録なし、連絡先なしで聞けます')); h.append(t, x);
   log = el('div', 'md-l'); log.setAttribute('role', 'log');
   const f = el('form', 'md-f'), go = el('button', 'md-go', '聞く'); go.type = 'submit';
-  input = el('input'); input.placeholder = '例：PDFが保存できない'; input.maxLength = 200; input.setAttribute('aria-label', '質問を書く'); input.enterKeyHint = 'send'; input.autocomplete = 'off';
+  input = el('input'); input.placeholder = '例：PDFが保存できない'; input.maxLength = 500; input.setAttribute('aria-label', '質問を書く'); input.enterKeyHint = 'send'; input.autocomplete = 'off';
   f.onsubmit = e => { e.preventDefault(); if (e.isComposing) return; const v = input.value.trim(); if (!v) return; input.value = ''; ask(v); };
-  f.append(input, go); panel.append(h, log, f);
+  f.append(input, go); panel.append(h, log); if (SEND_URL) panel.append(el('div', 'md-note', '答えがない質問は、担当者に届きます。名前や住所は書かなくて大丈夫です。')); panel.append(f);
   panel.onkeydown = e => { if (e.key === 'Escape' && !e.isComposing) close(); };
   root.append(fab, panel); document.body.append(root);
   place(); addEventListener('scroll', place, { passive: true }); addEventListener('resize', place); addEventListener('load', place); document.fonts?.ready.then(place);
+  if (SEND_URL) { load(); if (conv?.wait) { since = Date.now(); look(); } document.addEventListener('visibilitychange', () => { if (!document.hidden && conv?.wait) { since = Date.now(); look(); } }); }
 }
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
 window.__madoguchi = { find };   // 確かめる用

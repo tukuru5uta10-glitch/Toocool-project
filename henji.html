@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src 'self';connect-src https://script.google.com https://script.googleusercontent.com;form-action 'none';base-uri 'none'">
+<title>質問への返事</title>
+<!-- 担当者が返事を書くページ。知らせのメールのリンク（#のうしろが鍵）からだけ開ける -->
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:20px 16px 60px;background:#f5f2ec;color:#24201b;font:16px/1.8 'Noto Sans JP','Hiragino Sans',sans-serif}
+h1{font-size:20px;font-weight:500;margin:0 0 14px}
+.m{border:1px solid #ddd6ca;border-radius:10px;background:#fff;padding:12px 14px;margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}
+.m.a{background:#ece4d6}
+.m small{display:block;color:#6f665b;font-size:12px}
+label{display:block;font-weight:500;margin:20px 0 6px}
+textarea{width:100%;min-height:190px;border:1px solid #bda98f;border-radius:10px;padding:12px;font:inherit;background:#fff;color:inherit}
+button{min-height:50px;width:100%;border-radius:10px;border:1px solid #bda98f;background:#fff;color:inherit;font:inherit;cursor:pointer;margin-top:10px}
+button.go{background:#2b2a28;color:#fff;border-color:#2b2a28}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid #8a5c30;outline-offset:2px}
+#s{margin:14px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>質問への返事</h1>
+<div id="l"></div>
+<div id="w" hidden>
+  <button type="button" id="c">質問をコピーする（AIに下書きを頼むとき）</button>
+  <label for="t">返事</label>
+  <textarea id="t" maxlength="1000" placeholder="ここに書くか、下書きを貼って直してください"></textarea>
+  <button type="button" class="go" id="g">この返事を送る</button>
+</div>
+<p id="s" role="status">読みこんでいます。</p>
+<script>
+'use strict';
+const SEND_URL = '';   // js/madoguchi.js の SEND_URL と同じもの
+const $ = i => document.getElementById(i), [k, r] = location.hash.slice(1).split('.');
+let last = '', mid = '';
+const call = async o => {
+  const x = await fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', signal: AbortSignal.timeout(30000), body: JSON.stringify({ ...o, k, r }) });
+  const a = await x.json(); if (!a.ok) throw a; return a;
+};
+const newMid = () => { mid = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); };
+function draw(m) {
+  $('l').replaceChildren(...m.map(x => {
+    const d = document.createElement('div'), s = document.createElement('small'); d.className = 'm ' + x.w;
+    s.textContent = (x.w === 'q' ? 'お客さん' : '返事') + '　' + new Date(x.t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    d.append(s, x.x); return d;
+  }));
+  const a = m.map(x => x.w).lastIndexOf('a'); last = m.slice(a + 1).map(x => x.x).join('\n') || m.filter(x => x.w === 'q').pop()?.x || '';
+}
+async function start() {
+  if (!SEND_URL || !k || !r) { $('s').textContent = '知らせのメールのリンクから開いてください。'; return; }
+  try {
+    const a = await call({ act: 'open' }); draw(a.m); $('t').value = a.draft || ''; newMid(); $('w').hidden = false; $('s').textContent = '';
+  } catch (e) { $('s').textContent = e.error === 'gone' ? 'この質問は、保存の日数を過ぎたか、リンクが違います。' : '読みこめませんでした。電波を確かめて、開き直してください。'; }
+}
+$('c').onclick = async () => {
+  const t = 'ホームページの質問窓口に、次の質問が来ました。お客さんに返す文の下書きを、短くていねいに書いてください。分からないことは、分からないと教えてください。\n\n' + last;
+  try { await navigator.clipboard.writeText(t); $('s').textContent = 'コピーしました。'; } catch { $('s').textContent = 'コピーできませんでした。上の質問を長押しして、コピーしてください。'; }
+};
+$('g').onclick = async () => {
+  const x = $('t').value.trim(); if (!x) { $('s').textContent = '返事を書いてください。'; return $('t').focus(); }
+  $('g').disabled = true; $('s').textContent = '送っています。';
+  try { const a = await call({ act: 'reply', x, mid }); draw(a.m); $('t').value = ''; newMid(); $('s').textContent = '送りました。お客さんの窓口に出ます。'; }
+  catch { $('s').textContent = '送れたか確かめられませんでした。もう一度押してください（同じ返事が2回出ることはありません）。'; }
+  $('g').disabled = false;
+};
+addEventListener('hashchange', () => location.reload());
+start();
+</script>
+</body>
+</html>
