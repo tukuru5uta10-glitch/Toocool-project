@@ -2,6 +2,7 @@
    ・自分の分は数えない：jibun.html を開いた端末（ブラウザ）は、何も送らない。戻すのも jibun.html
    ・押した数：「試用する」「お試し版を開く」は、行き先のアドレスでアプリを見分けて、「試用する_KYK」のような名前で送る
      「質問する」は madoguchi.js が kazoe('質問する') を呼ぶ。押した回数だけで、書いた内容は送らない
+   ・インスタとLINEへのリンクは、「インスタ」「LINE」という名前で送る
    ・名前に使えるのは、文字・数字・_ だけ（空白や・は不可）。アプリを足したら、下の表に1行足す */
 (() => {
 'use strict';
@@ -15,7 +16,8 @@ const OTAMESHI = { 'chosahyo.html': '新規', 'kyk.html': 'KYK', 'kyk.html#kyk':
 window.kazoe = name => { try { if (!off) window.gtag?.('event', name); } catch { } };
 
 function name(a) {
-  const u = new URL(a.href, location.href); if (u.origin !== location.origin) return '';
+  const u = new URL(a.href, location.href); if (u.hostname === 'www.instagram.com') return 'インスタ'; if (u.hostname === 'lin.ee') return 'LINE';
+  if (u.origin !== location.origin) return '';
   const page = u.pathname.replace(/index\.html$/, '').replace(/^\//, '');
   if (page === 'otameshi.html') return '試用する_' + (SHIYOU[u.searchParams.get('p')] || 'そのほか');
   const app = OTAMESHI[page + u.hash] || OTAMESHI[page]; return app ? 'お試し版_' + app : '';

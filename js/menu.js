@@ -4,6 +4,7 @@
      「質問する」と同じ動き方で、もっとゆっくり（開く3.6秒、閉じる2.4秒）
    ・マウスは、合わせるだけで出て、離れると仕舞う。押すと出たままになる。スマホは、押して出す
    ・並びはページの「アプリ一覧」（.apps）から作るので、並べ替えても、ここは直さなくてよい。足したときは ICON に絵を足す
+   ・いちばん下に、インスタとLINE（SNS）。ふだんは同じ線の絵で、触るとそれぞれの色に変わる（2026-12-29 の決定）
    ・字は見せないが、読み上げと、マウスをのせたときの名前には、一覧の文字（選んだ言葉）を使う */
 (() => {
 const apps = [...document.querySelectorAll('.apps a[href^="#"]')];
@@ -26,10 +27,19 @@ header{padding-right:calc(clamp(18px,4vw,48px) + 56px)}
 .mn-l{visibility:hidden;transform:translateY(-102%);transition:transform 2.4s cubic-bezier(.6,0,.6,.9),visibility 0s 2.4s}
 .op .mn-w{pointer-events:auto}
 .op .mn-l{visibility:visible;pointer-events:auto;transform:none;transition:transform 3.6s cubic-bezier(.4,.1,.2,1),visibility 0s}
-.mn-l a{display:grid;place-items:center;height:clamp(28px,calc((100vh - 140px)/11),44px)}
+.mn-l a{display:grid;place-items:center;height:clamp(28px,calc((100vh - 150px)/13.4),44px)}
 .mn-l svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;transition:transform .35s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 0 1.5px var(--wall)) drop-shadow(0 0 1.5px var(--wall))}
 .mn-l [aria-current]{color:var(--ink)}
 .mn-l [aria-current] svg{stroke-width:2.2}
+/* インスタとLINE：線の絵の上に、色の付いた絵を重ねておいて、触ると入れ替わる */
+.mn-l .sn{position:relative}
+.mn-l .sn-1{margin-top:clamp(6px,1.6vh,14px)}
+.mn-l .sn svg{grid-area:1/1;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .45s ease}
+.mn-l .sn .cl{opacity:0;stroke:#fff}
+.mn-l .sn:focus-visible .cl,.mn-l .sn.hit .cl{opacity:1}
+.mn-l .sn:focus-visible .ln,.mn-l .sn.hit .ln{opacity:0}
+.mn-l .sn.hit svg{transform:scale(1.22)}
+@media (hover:hover){.mn-l .sn:hover .cl{opacity:1}.mn-l .sn:hover .ln{opacity:0}}
 @media (hover:hover){.mn-l a:hover svg{transform:scale(1.22)}}
 .mn-to:focus{outline:none}
 @media (max-width:560px){header{padding-right:clamp(18px,4vw,48px);row-gap:12px}.mn-b{margin-top:10px}.mn-w{top:54px}}
@@ -59,6 +69,15 @@ const ICON = {
   ryokin:'<circle cx="16" cy="16" r="11.5"/><path d="m11.5 9.5 4.5 6 4.5-6M16 15.5v8M12 16.5h8M12 19.8h8"/>',
 };
 
+// インスタとLINE。ln＝ふだんの線の絵、cl＝触ったときの色の付いた絵
+const CAM = '<circle cx="16" cy="16" r="5"/><path d="M22 10v.1"/>', FUKI = 'M16 5C9.4 5 4 9.3 4 14.7c0 4.8 4.3 8.8 10.1 9.6 1 .2 1 .7.8 1.9-.2 1.3-.1 1.8 1.2 1.2 1.4-.6 7-4.1 9.6-7.1 1.6-1.7 2.3-3.5 2.3-5.6C28 9.3 22.6 5 16 5z';
+const MOJI = '<path d="M9.5 12v5h2.4M14 12v5M16.3 17v-5l3 5v-5M24 12h-2.4v5H24M21.6 14.5h2.1"/>';
+const SNS = [
+  { name: 'Instagram', url: 'https://www.instagram.com/296_design/', ln: `<rect x="5" y="5" width="22" height="22" rx="6.5"/>${CAM}`,
+    cl: `<defs><radialGradient id="mn-ig" cx=".28" cy="1.05" r="1.15"><stop offset="0" stop-color="#ffd35c"/><stop offset=".28" stop-color="#f9793a"/><stop offset=".55" stop-color="#e1306c"/><stop offset=".8" stop-color="#a134b4"/><stop offset="1" stop-color="#5b51d8"/></radialGradient></defs><rect x="4.3" y="4.3" width="23.4" height="23.4" rx="7" fill="url(#mn-ig)" stroke="none"/>${CAM}` },
+  { name: 'LINE', url: 'https://lin.ee/VunbqTcX', ln: `<path d="${FUKI}"/>${MOJI}`, cl: `<path d="${FUKI}" fill="#06C755" stroke="#06C755"/>${MOJI}` },
+];
+
 const el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
 const style = el('style', ''); style.textContent = CSS; document.head.append(style);
 
@@ -82,6 +101,15 @@ const items = [
   a.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[it.id] || '<circle cx="16" cy="16" r="9"/>'}</svg>`;
   list.append(a);
   return { ...it, a };
+});
+
+SNS.forEach(({ name, url, ln, cl }, i) => {
+  const a = el('a', `sn sn-${i + 1}`), svg = (cls, d) => `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">${d}</svg>`;
+  a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.title = name; a.setAttribute('aria-label', name);
+  a.innerHTML = svg('ln', ln) + svg('cl', cl);
+  // スマホは「合わせる」がないので、指がふれたら色を出し、少し残す
+  let t; a.addEventListener('pointerdown', () => { clearTimeout(t); a.classList.add('hit'); t = setTimeout(() => a.classList.remove('hit'), 1500); });
+  list.append(a);
 });
 
 // 名前は、開くたびに今の言葉でそろえる
