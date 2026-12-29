@@ -61,7 +61,7 @@ nav a.ct{letter-spacing:.14em;margin-right:-.08em;position:relative}
 .flow.try{grid-template-columns:repeat(3,1fr)}
 .try strong{display:block;font-weight:500;font-size:22px;line-height:1.5;letter-spacing:.04em;color:var(--oak);margin-bottom:6px}
 .note.tryn{margin:20px 0 24px}.note.tryn+.tryn{margin-top:-12px}
-.trym{margin:0 0 40px;padding:18px 0 0;border-top:1px solid var(--line)}.trym h3{margin:0 0 8px}.trym p{margin:0 0 8px}
+.trym{margin:0 0 40px;padding:18px 0 0;border-top:1px solid var(--line)}.trym h3{margin:0 0 8px}.trym p{margin:0 0 8px}.trym h4{margin:18px 0 6px;font-size:1em}.trym ol,.trym ul{margin:0 0 10px;padding-left:1.5em}.trym ol{list-style:decimal}.trym ul{list-style:disc}.trym li a{text-decoration:underline}.trym li{margin:0 0 5px;line-height:1.8}
 @media (max-width:820px){.flow.try{grid-template-columns:1fr}}
 @media (max-width:560px){.flow.try{gap:16px}.try strong{font-size:19px}}
 .ptt{font-weight:500;font-size:14px;letter-spacing:.06em;margin:0 0 10px}
