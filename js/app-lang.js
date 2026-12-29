@@ -73,6 +73,7 @@ const WORDS = {
   "体調と熱中症": ["Sức khỏe và say nắng, sốc nhiệt", "Kesehatan dan sengatan panas", "Health and heatstroke"],
   "血圧やめまい、暑い時期の備えを聞き、気をつけることを知らせます。": ["Ứng dụng hỏi về huyết áp, chóng mặt, việc chuẩn bị cho mùa nóng và cho biết những điều cần chú ý.", "Aplikasi menanyakan tekanan darah, pusing, dan persiapan di musim panas, lalu memberi tahu hal yang perlu diperhatikan.", "It asks about blood pressure, dizziness and how you prepare for hot weather, and tells you what to watch out for."],
   "お試し版を開く": ["Mở bản dùng thử", "Buka versi coba", "Open the trial version"],
+  "KYKのくわしい紹介を見る": ["Xem giới thiệu chi tiết về KYK", "Lihat penjelasan lengkap KYK", "See the full KYK introduction"],
   "試用する（60日間 0円）": ["Dùng thử thực tế (60 ngày, 0 yên)", "Uji coba sungguhan (60 hari, 0 yen)", "Working trial (60 days, ¥0)"],
   "お試し版は、登録もログインもいりません。「見本を入れてみる」を押すと、すぐに試せます。": ["Bản dùng thử không cần đăng ký hay đăng nhập. Bấm “見本を入れてみる” (Thử với dữ liệu mẫu) là dùng thử được ngay.", "Versi coba tidak perlu daftar atau login. Tekan “見本を入れてみる” (Coba dengan contoh) untuk langsung mencoba.", "The trial version needs no sign-up or login. Press “見本を入れてみる” (Try with sample answers) to try it right away."],
   "新規入場者調査票の見本": ["Mẫu phiếu người mới vào công trường", "Contoh formulir pekerja baru", "Sample of the new worker survey"],
