@@ -312,13 +312,17 @@ function hover() {
     if (x > -m && y > -m && x < panel.offsetWidth + m && y < panel.offsetHeight + m) stay(); else leave();
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', leave);
-  for (const t of ['pointerdown', 'focusin', 'keydown']) panel.addEventListener(t, () => { if (peek) { stay(); peek = false; } });
+  for (const t of ['pointerdown', 'focusin', 'keydown']) panel.addEventListener(t, e => { if (peek) { stay(); peek = false; if (!e.target.closest('.md-x') && e.key !== 'Escape') used(); } });
 }
+// 「質問する」を使った回数（js/kazoe.js）。合わせて出ただけでは数えず、押すか、中を触ったときに、閉じるまでに1回だけ数える
+let counted = false;
+function used() { if (!counted) { counted = true; window.kazoe?.('質問する'); } }
 function open(byHover) {
   const rising = peek; clearTimeout(peekT); peekT = 0; peek = byHover === true;
   if (!rising) move(true);   // 合わせて出てくる途中で押したときは、そのまま出しきる
   fab.hidden = !peek;        // 合わせただけのときは、出きるまでボタンを残す（すぐ押しても、下のページを押さないように）
   fab.setAttribute('aria-expanded', 'true'); if (!rising) fill();
+  if (!peek) used();
   if (peek) return;   // 合わせただけのときは、書いている所を動かさない
   if (matchMedia('(hover:hover)').matches) input.focus({ preventScroll: true }); else panel.focus({ preventScroll: true });   // スマホでは、いきなりキーボードを出さない
 }
@@ -331,6 +335,7 @@ function close() {
   const was = peek; clearTimeout(peekT); peekT = 0; peek = false;
   move(false); fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); place();
   if (was) return;
+  counted = false;
   quiet = Date.now() + 500;   // 閉じたとき、マウスの下にボタンが戻っても、また開かない
   fab.focus({ preventScroll: true });
 }
