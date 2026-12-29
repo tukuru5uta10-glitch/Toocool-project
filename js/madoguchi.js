@@ -296,10 +296,30 @@ function move(show) {
   slide?.cancel(); slide = null; panel.hidden = false; panel.inert = !show;
   if (reduce.matches || !panel.animate) { panel.hidden = !show; return; }
   const a = slide = panel.animate([{ transform: from }, { transform: show ? 'none' : down }], { duration: show ? 1900 : 1200, easing: show ? 'cubic-bezier(.4,.1,.15,1)' : 'cubic-bezier(.65,0,.7,.8)', fill: 'both' });
-  a.onfinish = () => { if (slide !== a) return; panel.hidden = !show; a.cancel(); slide = null; };
+  a.onfinish = () => { if (slide !== a) return; panel.hidden = !show; a.cancel(); slide = null; if (show) fab.hidden = true; };
 }
-function open() {
-  move(true); fab.hidden = true; fab.setAttribute('aria-expanded', 'true'); fill();
+// マウスは、合わせるだけで出る（peek）。離れたら仕舞うが、中を押したり書いたりしたら、×を押すまで閉じない
+let peek = false, peekT = 0, quiet = 0;
+function hover() {
+  const stay = () => { clearTimeout(peekT); peekT = 0; }, leave = () => { if (peek && !peekT) peekT = setTimeout(close, 900); };
+  // 通りすがりでは出ないように、少しとどまってから出す
+  fab.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && Date.now() > quiet && (peek || fab.getAttribute('aria-expanded') === 'false')) { stay(); peekT = setTimeout(open, 200, true); } });
+  fab.addEventListener('pointerleave', () => { if (!peek) stay(); });
+  // 出てくる途中でも閉じないように、出きったときの場所で、中か外かを見る
+  document.addEventListener('pointermove', e => {
+    if (!peek) return;
+    const x = e.clientX - panel.offsetLeft, y = e.clientY - panel.offsetTop, m = 24;
+    if (x > -m && y > -m && x < panel.offsetWidth + m && y < panel.offsetHeight + m) stay(); else leave();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', leave);
+  for (const t of ['pointerdown', 'focusin', 'keydown']) panel.addEventListener(t, () => { if (peek) { stay(); peek = false; } });
+}
+function open(byHover) {
+  const rising = peek; clearTimeout(peekT); peekT = 0; peek = byHover === true;
+  if (!rising) move(true);   // 合わせて出てくる途中で押したときは、そのまま出しきる
+  fab.hidden = !peek;        // 合わせただけのときは、出きるまでボタンを残す（すぐ押しても、下のページを押さないように）
+  fab.setAttribute('aria-expanded', 'true'); if (!rising) fill();
+  if (peek) return;   // 合わせただけのときは、書いている所を動かさない
   if (matchMedia('(hover:hover)').matches) input.focus({ preventScroll: true }); else panel.focus({ preventScroll: true });   // スマホでは、いきなりキーボードを出さない
 }
 function fill() {
@@ -307,7 +327,13 @@ function fill() {
   fab.querySelector('.md-dot').hidden = true; label(T('質問する'));
   if (conv && SEND_URL) { since = Date.now(); if (shown || sentHere) look(); else { const m = say(T('前のやりとりを読みこんでいます。'), log.firstChild); look().finally(() => m.remove()); } }
 }
-function close() { move(false); fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); place(); fab.focus({ preventScroll: true }); }
+function close() {
+  const was = peek; clearTimeout(peekT); peekT = 0; peek = false;
+  move(false); fab.hidden = false; fab.setAttribute('aria-expanded', 'false'); place();
+  if (was) return;
+  quiet = Date.now() + 500;   // 閉じたとき、マウスの下にボタンが戻っても、また開かない
+  fab.focus({ preventScroll: true });
+}
 
 // ボタンが、ページの下の文字にかからないようにする
 function place() {
@@ -342,6 +368,7 @@ function start() {
   f.onsubmit = e => { e.preventDefault(); if (e.isComposing) return; const v = input.value.trim(); if (!v) return; input.value = ''; ask(v); };
   f.append(input, go); panel.append(h, log); if (SEND_URL) panel.append(el('div', 'md-note')); panel.append(f);
   panel.onkeydown = e => { if (e.key === 'Escape' && !e.isComposing) close(); };
+  hover();
   root.append(fab, panel); document.body.append(root); words();
   setLang(want()); if (document.querySelector('.langs')) new MutationObserver(() => setLang(want())).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   place(); addEventListener('scroll', place, { passive: true }); addEventListener('resize', place); addEventListener('load', place); document.fonts?.ready.then(place);
