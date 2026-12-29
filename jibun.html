@@ -36,7 +36,8 @@ function set(off) {
   $('t').textContent = !ok ? 'ブラウザが記録を止めているようです。シークレットの画面なら、ふつうの画面で開いてください。' : off ? 'これで終わりです。閉じて大丈夫です。' : '数えないようにするには、下のボタンを押してください。';
   $('b').textContent = off ? '元に戻す（この端末も数える）' : 'この端末の分を数えない'; $('b').onclick = () => set(!off);
 }
-$('w').hidden = !/ Line\//.test(navigator.userAgent);
+const LINE = / Line\//.test(navigator.userAgent);   // LINEの中の画面は、いつものブラウザと別に覚える
+$('w').hidden = !LINE; $('t').hidden = LINE;
 set(!new URLSearchParams(location.search).has('modosu'));
 </script>
 </body>
