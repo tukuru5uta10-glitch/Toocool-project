@@ -2,6 +2,7 @@
    ・ページのどこにいても右上に出て、TOPと各アプリ、料金の所へ移れる
    ・押すと、線の絵だけが右に縦に並んで、上からゆっくり下りてくる。字と下地は付けない（2026-12-28 の決定）。
      「質問する」と同じ動き方で、もっとゆっくり（開く3.6秒、閉じる2.4秒）
+   ・マウスは、合わせるだけで出て、離れると仕舞う。押すと出たままになる。スマホは、押して出す
    ・並びはページの「アプリ一覧」（.apps）から作るので、並べ替えても、ここは直さなくてよい。足したときは ICON に絵を足す
    ・字は見せないが、読み上げと、マウスをのせたときの名前には、一覧の文字（選んだ言葉）を使う */
 (() => {
@@ -23,6 +24,7 @@ header{padding-right:calc(clamp(18px,4vw,48px) + 56px)}
 /* 絵はボタンの下から出てくる。それより上は切り取って見せない */
 .mn-w{position:absolute;top:60px;left:0;right:0;overflow:hidden;pointer-events:none}
 .mn-l{visibility:hidden;transform:translateY(-102%);transition:transform 2.4s cubic-bezier(.6,0,.6,.9),visibility 0s 2.4s}
+.op .mn-w{pointer-events:auto}
 .op .mn-l{visibility:visible;pointer-events:auto;transform:none;transition:transform 3.6s cubic-bezier(.4,.1,.2,1),visibility 0s}
 .mn-l a{display:grid;place-items:center;height:clamp(28px,calc((100vh - 140px)/11),44px)}
 .mn-l svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;transition:transform .35s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 0 1.5px var(--wall)) drop-shadow(0 0 1.5px var(--wall))}
@@ -95,7 +97,9 @@ function mark() {
   if (!now && items[1].to?.getBoundingClientRect().top > y) now = items[0];
   for (const it of items) if (it === now) it.a.setAttribute('aria-current', 'true'); else it.a.removeAttribute('aria-current');
 }
-function toggle(open) {
+let peek = false, timer = 0;   // peek＝マウスを合わせて出したところ（離れたら仕舞う）
+function toggle(open, byHover = false) {
+  clearTimeout(timer); peek = open && byHover;
   if (open) { refresh(); mark(); }
   root.classList.toggle('op', open);
   document.documentElement.classList.toggle('mn-on', open);
@@ -103,7 +107,12 @@ function toggle(open) {
 }
 const isOpen = () => root.classList.contains('op');
 
-btn.onclick = () => toggle(!isOpen());
+// 合わせて出たところを押したら、閉じずに、出たままにする
+btn.onclick = () => { if (peek) { clearTimeout(timer); peek = false; } else toggle(!isOpen()); };
+// 通りすがりでは出ないように、少しとどまってから出す。離れても、すぐ戻れば仕舞わない
+btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !isOpen()) { clearTimeout(timer); timer = setTimeout(toggle, 200, true, true); } });
+root.addEventListener('pointerenter', () => { if (peek) clearTimeout(timer); });
+root.addEventListener('pointerleave', () => { clearTimeout(timer); if (peek) timer = setTimeout(toggle, 700, false); });
 list.onclick = e => {
   const it = items.find(({ a }) => a === e.target.closest('a'));
   if (!it || e.metaKey || e.ctrlKey || e.shiftKey) return;
