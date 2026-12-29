@@ -30,6 +30,11 @@ li{margin:0 0 6px}
 [hidden]{display:none!important}
 #hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));pointer-events:none;background:none}
 #hud>*{pointer-events:auto}
+#live{position:fixed;inset:0;background:#000;z-index:5;touch-action:none}
+#live[hidden]{display:none}
+#live video,#live canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+#live video{object-fit:cover}
+#hud{z-index:6}
 #hud>.ato{position:absolute;inset:0;width:100%;height:100%;opacity:.4;pointer-events:none;z-index:-1}
 #hud>.ato[hidden]{display:none}
 .off{opacity:.4;pointer-events:none}
@@ -38,6 +43,8 @@ li{margin:0 0 6px}
 .say span{font-size:14px}
 .row{display:flex;gap:8px;margin-top:8px}
 .row button{flex:1;padding:6px 4px}
+.high span{flex:2;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border-radius:10px;font-variant-numeric:tabular-nums}
+.row[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -51,15 +58,25 @@ li{margin:0 0 6px}
 <div id="view" role="img" aria-label="洗面・トイレの図面の立体。指で回せます"></div>
 
 <div id="p-ios" hidden>
-  <p><b>立って、机から離れ、床だけを写してください。</b>最初に見つけた平らな面に置かれるので、机が写ると、図面が机の高さに浮くことがあります。</p>
-  <a id="ios" rel="ar" href="rittai.usdz#allowsContentScaling=0"><img src="btn.png" width="1200" height="180" alt="カメラで見る（実物大）"></a>
+  <button type="button" class="go" id="tatsu">立ったまま重ねて見る（実物大）</button>
+  <p id="err2" role="status"></p>
   <ol>
-    <li>上のボタンを押し、床だけを写して、スマホをゆっくり動かします。</li>
-    <li>図面が出たら、1本指で動かし、2本指で回します。</li>
-    <li>黒い十字の「基準の角」を、部屋の奥の左の角に合わせます。</li>
-    <li>図面が浮いているときは、図面を指で押さえたまま、床の方へ動かします。直らないときは一度閉じて、床だけを写して開き直します。</li>
-    <li>2本指で上へなぞると、図面が持ち上がります。回すときは気をつけてください。</li>
+    <li>「動作と方向」と「カメラ」を聞かれたら、どちらも許可します。</li>
+    <li>部屋の奥が見える所に立ち、足を動かさずに、奥の左の角へ輪を合わせて決めます。</li>
+    <li>奥の壁に沿って、右の遠い所へ輪を合わせて決めます。</li>
+    <li>図面が出ます。大きすぎる、小さすぎるときは「スマホの高さ」を、床からスマホまでの高さに直します。</li>
   </ol>
+  <p>その場で向きを変えて見る形です。歩くとずれるので、動いたら合わせ直してください。</p>
+  <h2>歩きながら見たいとき</h2>
+  <p>iPhoneの標準のARで開きます。<b>立って、机から離れ、床だけを写してください。</b>机が写ると、図面が机の高さに浮くことがあります。</p>
+  <a id="ios" rel="ar" href="rittai.usdz#allowsContentScaling=0"><img src="btn.png" width="1200" height="180" alt="カメラで見る（実物大）"></a>
+  <ul>
+    <li><b>動かす</b>：1本指で押さえて動かします。</li>
+    <li><b>回す</b>：2本指を置いて、ひねります。</li>
+    <li><b>持ち上げる</b>：2本指で上へなぞると、持ち上がります。</li>
+    <li><b>大きさ</b>：実物大のままで、変わりません。</li>
+    <li><b>浮いたとき</b>：1本指で押さえたまま床の方へ動かすか、閉じて、床だけを写して開き直します。</li>
+  </ul>
 </div>
 <div id="p-xr" hidden>
   <button type="button" class="go" id="xr">カメラで見る（実物大）</button>
@@ -89,6 +106,7 @@ li{margin:0 0 6px}
 
 <p style="margin-top:24px"><a href="../app.html#ar" style="color:inherit">アプリの紹介へ戻る</a></p>
 
+<div id="live" hidden></div>
 <div id="hud" hidden>
   <div class="say" role="status"><b id="h-t"></b><span id="h-s"></span></div>
   <div>
@@ -100,10 +118,11 @@ li{margin:0 0 6px}
         <button type="button" data-n="x,-0.01" aria-label="左へ1cm">←</button><button type="button" data-n="x,0.01" aria-label="右へ1cm">→</button><button type="button" data-n="z,-0.01" aria-label="奥へ1cm">奥</button><button type="button" data-n="z,0.01" aria-label="手前へ1cm">手前</button><button type="button" data-n="r,0.5" aria-label="左に0.5度回す">↺</button><button type="button" data-n="r,-0.5" aria-label="右に0.5度回す">↻</button>
       </div>
     </div>
+    <div class="row high" id="h-high" hidden><button type="button" data-h="-0.05" aria-label="スマホの高さを5cm下げる">−</button><span id="h-cm"></span><button type="button" data-h="0.05" aria-label="スマホの高さを5cm上げる">＋</button></div>
     <button type="button" class="go" id="h-ok" disabled>ここに決める</button>
     <div class="row"><button type="button" id="h-back" hidden>合わせ直す</button><button type="button" id="h-end">終わる</button></div>
   </div>
 </div>
-<script src="app.js?v=1229"></script>
+<script src="app.js?v=1229b"></script>
 </body>
 </html>
