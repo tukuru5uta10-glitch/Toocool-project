@@ -58,7 +58,7 @@
     <li><a href="#teirei"><b>会議資料</b><em>定例会議資料</em>前の回を引き継いで、次の会議の資料と議事録を作ります。変わった所と写真を入れるだけです。</a></li>
     <li><a href="#koutei"><b>全体工程</b><em>のび縮みする全体工程表</em>着工から引渡しまでを線でつないだ表です。線をつまんでのばすと、後ろの工程も動きます。</a></li>
     <li><a href="#ekoutei"><b>絵工程</b><em>3日先までの配置図</em>車、重機、立入禁止を図面に置くと、重なりと危ない所が分かります。</a></li>
-    <li><a href="#ar"><b>図面AR</b><em>図面を現場で実物大に</em>スマホのカメラで写した床や壁に、図面の線と寸法を実物の大きさで重ねて見られます。</a></li>
+    <li><a href="#ar"><b>図面AR</b><em>Androidで、未来の建築現場ごっこ</em>スマホのカメラで写した床や壁に、図面の線と寸法を実物の大きさで重ねて見られます。</a></li>
   </ul>
   <p class="note">入力した内容は、使っているスマホやパソコンの中だけに残ります。KYKと日誌で「AIで危険予知をする」を押したときだけ、作業の内容をGoogleのAI（Gemini）に送ります。会社名と職長の名前の欄は送りません。作業の内容には、人の名前、会社名、現場名、住所を書かないでください。新規入場者調査票、絵工程、全体工程の内容は、図面も含めて、どこにも送りません。出退勤のお試し版の時刻と位置情報、写真台帳と会議資料の写真と文字、図面ARのカメラの映像も送りません。</p>
 </section>
@@ -287,22 +287,22 @@
   <figure class="sheetfig wide"><a href="img/ekoutei-form.png"><img class="pp" src="img/ekoutei-form.png" alt="絵工程をA3横に印刷した見本" width="1600" height="1132" loading="lazy"></a><figcaption>鉄骨建て方の日の印刷見本。車と重機の寸法、通り道、旋回範囲は目安です。クレーンの能力や地盤は計算していません。必ず実際の車両の諸元と性能表、現場で確かめてください。</figcaption></figure>
 </section>
 <section class="blk" id="ar">
-  <h2 class="bh">図面AR　図面を現場で実物大に</h2>
-  <p class="lead">「ここに壁が来ます」「この高さにコンセントが付きます」を、その場で見せられます。図面を読み慣れていないお施主さんや、初めて入る職人さんへの説明に使えます。</p>
+  <h2 class="bh">図面AR　未来の建築現場ごっこ</h2>
+  <p class="lead">Androidのスマホをかざすと、まだない壁が、目の前に実物の大きさで立ちます。気分は、ちょっと未来の建築現場です。お施主さんとの打合せや、現場の休憩時間の話のタネにどうぞ。</p>
   <div class="appw">
     <div class="phone shot"><img src="img/ar-screen.png" alt="図面ARのお試し版の画面。洗面・トイレの図面が立体で出ている" width="780" height="1500" loading="lazy"></div>
     <div>
       <dl class="pts">
         <dt>床に線と寸法</dt><dd>壁の位置、出入口、器具の置き場所、排水の位置が、床に実物の大きさで出ます。</dd>
         <dt>高さも、壁の中も</dt><dd>コンセントや水栓の高さ、間柱や手すりの下地のように、仕上がると見えなくなる物も出せます。</dd>
-        <dt>2か所を合わせるだけ</dt><dd>AndroidのChromeでは、部屋の角と壁ぎわの2か所に輪を合わせると、図面が向きまでそろって置かれます。iPhoneは、形や大きさを見るための物で、部屋の角にぴったりは合わせられません。</dd>
-        <dt>御社の図面で</dt><dd>CADから出したPDFの図面があれば、部屋ごとでもフロア全体でも見られる形に仕立てます。</dd>
+        <dt>2か所を合わせるだけ</dt><dd>AndroidのChromeで、部屋の角と壁ぎわの2か所に輪を合わせると、図面が向きまでそろって置かれます。iPhoneでも形や大きさは見られます。部屋に合わせて歩いて見る形は、いま試しているところです。</dd>
+        <dt>御社の図面で</dt><dd>CADから出したPDFの図面があれば、部屋ごとでもフロア全体でも見られる形に仕立てます。図面を見せていただいて、1件ずつお見積りします。</dd>
       </dl>
       <a class="btn" href="ar/">お試し版を開く</a>
       <p class="note">登録もログインもいりません。架空の洗面・トイレの図面で試せます。2.6m×1.7mくらい床の空いた所がおすすめです。自分の図面で見たいときは、右下の「質問する」で聞いてください。</p>
     </div>
   </div>
-  <figure class="sheetfig wide"><a href="img/ar-form.png"><img class="pp" src="img/ar-form.png" alt="同じ図面の2つの見え方。左が床の線だけ、右が壁と高さも出した形" width="1600" height="800" loading="lazy"></a><figcaption>重ねる図面の見本。左が床の線だけ、右が壁と高さも出した形です。図面は架空です。Androidは、Pixelの実機で確かめています。iPhoneの実機では、立体で出ることは確かめましたが、部屋に合わせるのは難しかったため、合わせて見るときはAndroidをお使いください。位置は数cmずれることがあり、歩き回るとさらにずれます。確認と説明のための物なので、墨出しや穴あけの位置決めには使わず、必ず図面と巻尺で確かめてください。</figcaption></figure>
+  <figure class="sheetfig wide"><a href="img/ar-form.png"><img class="pp" src="img/ar-form.png" alt="同じ図面の2つの見え方。左が床の線だけ、右が壁と高さも出した形" width="1600" height="800" loading="lazy"></a><figcaption>重ねる図面の見本。左が床の線だけ、右が壁と高さも出した形です。図面は架空です。Androidは、Pixelの実機で確かめています。iPhoneで部屋に合わせて見る形は試し中なので、合わせて見るときはAndroidをお使いください。位置は数cmずれることがあり、歩き回るとさらにずれます。確認と説明のための物なので、墨出しや穴あけの位置決めには使わず、必ず図面と巻尺で確かめてください。</figcaption></figure>
 </section>
 <section class="blk" id="rendou">
   <h2 class="bh">必要な場合は、つなげます</h2>
@@ -352,7 +352,7 @@
   <h3 class="ptt">そのほか</h3>
   <ul class="price">
     <li><span>出退勤（本社で見る・1社10人ごと）</span><b>月1,980円</b></li>
-    <li><span>図面AR（図面1枚）</span><b>10,000円〜</b></li>
+    <li><span>図面AR</span><b>お見積り</b></li>
     <li><span>はじめの設定（1社・最初だけ）</span><b>4,980円</b></li>
     <li><span>絵工程の図面づくり（1現場）</span><b>15,000円〜</b></li>
     <li><span>御社独自の様式（1書類）</span><b>19,800円〜</b></li>
@@ -380,8 +380,8 @@
     <small>対応エリア：堺市（堺区・北区・西区・中区・東区・美原区・南区）和泉市・高石市・大阪狭山市・河内長野市・松原市・羽曳野市・富田林市ほか大阪全域</small>
   </div>
 </footer>
-<script src="js/app-lang.js?v=20261229g"></script>
+<script src="js/app-lang.js?v=20261229h"></script>
 <script src="js/menu.js?v=20261229d"></script>
-<script src="js/madoguchi.js?v=20261229g" defer></script>
+<script src="js/madoguchi.js?v=20261229h" defer></script>
 </body>
 </html>
