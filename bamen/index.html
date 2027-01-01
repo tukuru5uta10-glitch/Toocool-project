@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; worker-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>ためし中のページ</title>
+<style>body{margin:0;padding:32px 20px;font:17px/1.7 sans-serif;color:#16181a;background:#fff;max-width:36em}h1{font-size:22px;margin:0 0 8px}</style>
+</head><body><div id="m"><p role="status">開いています</p></div>
+<script>
+// 中身は k.bin に閉じてあり、鍵がないと読めない。鍵はアドレスの # の後ろで受け取る（サーバーには送られない）。
+// ホーム画面に追加しても開けるように、鍵はアドレスに残し、この端末の中にも覚える
+(async()=>{
+  const say=(h,t)=>{document.getElementById('m').innerHTML='<h1>'+h+'</h1><p>'+t+'</p>'},S='bamen-kagi-1';
+  if(!window.DecompressionStream||!window.crypto?.subtle)return say('開けませんでした','ブラウザを新しくしてから、もう一度開いてください。');
+  const h=location.hash.slice(1);let k=/^[\w-]{43}$/.test(h)?h:null;
+  if(!k)try{k=localStorage.getItem(S)}catch{}
+  if(!k)return say('鍵が必要です','お渡ししたQRから開いてください。');
+  let html;
+  try{
+    const r=await fetch('k.bin',{cache:'no-cache'});if(!r.ok)throw new TypeError();
+    const b=await r.arrayBuffer(),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']),b.slice(12));
+    html=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }catch(e){return e instanceof TypeError?say('つながりませんでした','電波のよい所で、もう一度開いてください。'):say('鍵が合いません','お渡ししたQRから、もう一度開いてください。')}
+  try{localStorage.setItem(S,k)}catch{}
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  document.open();document.write(html);document.close();
+})();
+</script></body></html>
